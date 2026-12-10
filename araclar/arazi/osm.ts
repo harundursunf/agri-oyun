@@ -151,6 +151,21 @@ export function cokgenAlani(p: readonly UtmXY[]): number {
   return Math.abs(a) / 2;
 }
 
+/** Çokgenin ağırlık merkezi (alan merkezi). Sayısal kararlılık için ilk köşeye göre hesaplanır. */
+export function cokgenAgirlikMerkezi(p: readonly UtmXY[]): UtmXY {
+  const o = p[0];
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const x0 = p[j].e - o.e, y0 = p[j].n - o.n, x1 = p[i].e - o.e, y1 = p[i].n - o.n;
+    const c = x0 * y1 - x1 * y0;
+    a += c;
+    cx += (x0 + x1) * c;
+    cy += (y0 + y1) * c;
+  }
+  if (Math.abs(a) < 1e-9) throw new Error('alanı sıfır olan çokgenin ağırlık merkezi yok');
+  return { e: o.e + cx / (3 * a), n: o.n + cy / (3 * a) };
+}
+
 /** Dışbükey zarf (Andrew), saat yönünün tersine */
 export function disbukeyZarf(noktalar: readonly UtmXY[]): UtmXY[] {
   const p = noktalar.slice().sort((a, b) => a.e - b.e || a.n - b.n);

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ARAC_VERI } from '../yollar.ts';
 import { baytSha256, kaynaklariOku, kaynakYolu } from './arac.ts';
 import { OSM_ALT_DOSYASI, osmAltKumesi, secimiKur } from './osm-alt.ts';
-import { anaGirisler, cokgenAlani, enKucukDikdortgen, iliskiDisHalkasi, yolParcalari, type OsmVerisi } from './osm.ts';
+import { anaGirisler, cokgenAgirlikMerkezi, cokgenAlani, enKucukDikdortgen, iliskiDisHalkasi, yolParcalari, type OsmVerisi } from './osm.ts';
 
 test('enKucukDikdortgen: döndürülmüş dikdörtgenin merkezi, kenarları ve uzun eksen azimutu', () => {
   const az = (115.7 * Math.PI) / 180;
@@ -22,6 +22,17 @@ test('enKucukDikdortgen: döndürülmüş dikdörtgenin merkezi, kenarları ve u
   assert.ok(Math.hypot(d.merkez.e - m.e, d.merkez.n - m.n) < 1e-6);
   assert.ok(Math.abs(d.uzunEksen - (az % Math.PI)) < 1e-9, `${(d.uzunEksen * 180) / Math.PI}`);
   assert.ok(Math.abs(cokgenAlani(noktalar) - 124 * 66) < 1e-3);
+});
+
+test('cokgenAgirlikMerkezi: L biçimli çokgen, köşe sırası ve büyük koordinatlar', () => {
+  // 0..20 × 0..10 dikdörtgen + 0..10 × 10..30 dikdörtgen: alanlar 200 ve 200 → merkez ((10·200 + 5·200)/400, (5·200 + 20·200)/400)
+  const o = { e: 425_000, n: 4_374_000 };
+  const L = [[0, 0], [20, 0], [20, 10], [10, 10], [10, 30], [0, 30]].map(([e, n]) => ({ e: o.e + e, n: o.n + n }));
+  for (const c of [L, L.slice().reverse()]) {
+    const m = cokgenAgirlikMerkezi(c);
+    assert.ok(Math.abs(m.e - (o.e + 7.5)) < 1e-6 && Math.abs(m.n - (o.n + 12.5)) < 1e-6, JSON.stringify(m));
+  }
+  assert.throws(() => cokgenAgirlikMerkezi([o, { e: o.e + 1, n: o.n }, { e: o.e + 2, n: o.n }]));
 });
 
 test('yolParcalari: ortak uç düğümlerinden zincirler, ters yönlü way\'i çevirir, köprüyü atlar', () => {

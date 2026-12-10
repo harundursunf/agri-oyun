@@ -78,11 +78,11 @@
         "not": "h = saray platformunun yüksekliği; P2 düzeltmeden (MIMARI.md §5.3) sonra yazar. e ve n bu değerde kalır (OSM dış halkasının en küçük dikdörtgeninin merkezine 5 m)."
       },
       "baslangic": {
-        "tarif": "saray yolu üzerinde, saraya yol boyunca ≈ 600 m",
+        "tarif": "saray yolu üzerinde, ana girişe yol boyunca ≈ 600 m",
         "yol": "saray-yolu",
         "yolBoyuM": 600,
         "yon": "saraya-dogru",
-        "kaynak": "oyun kararı (MIMARI.md §4.3, §15-7); nokta OSM \"İshak Paşa Sarayı yolu\"ndan (ref 04-28): yolun saray ucundan geriye 600 m yürünen nokta. Kuş uçuşu 600 m alınsaydı yol, saray altındaki kıvrım yüzünden 1,6 km olurdu (araclar/arazi/README.md). Yön saray merkezine (orijin) bakar.",
+        "kaynak": "oyun kararı (MIMARI.md §4.3, §15-7; kullanıcı kararı açık); nokta OSM \"İshak Paşa Sarayı yolu\"ndan (ref 04-28): yolun saray ucundan geriye 600 m yürünen nokta. Yol, OSM'deki ucundan ana girişe (node 14122206741) düz bir bağlantıyla uzatılır (duzeltmeler.geojson girisBaglantisi); 600 m girişten ölçülür. Kuş uçuşu 600 m alınsaydı yol, saray altındaki kıvrım yüzünden 1,6 km olurdu (araclar/arazi/README.md). Yön saray merkezine (orijin) bakar.",
         "durum": "tahmin"
       },
       "gorusYaricapi": {
@@ -152,7 +152,7 @@
         }
       },
       "olcumYolu": {
-        "tarif": "başlangıçtan saray yolu boyunca yolun saray ucuna, oradan tetik merkezine",
+        "tarif": "başlangıçtan saray yolu boyunca ana girişe (tetik merkezi); yol tetikte bitmiyorsa oradan tetik merkezine düz",
         "adimM": 25
       }
     }

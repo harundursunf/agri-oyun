@@ -134,7 +134,7 @@ export function bolgeKur(g: BolgeGirdisi): { bolge: BolgeTanimi; rapor: BolgeRap
     },
   ];
 
-  // Başlangıç: saray yolu üzerinde, yolun saray ucundan geriye `yolBoyuM` yürünen nokta
+  // Başlangıç: saray yolu üzerinde, yolun saray ucundan (giriş bağlantısı varsa ana girişten) geriye `yolBoyuM` yürünen nokta
   const yol = g.sarayYolu;
   const L = yol.birikimli[yol.birikimli.length - 1];
   const sBas = k.baslangic.yolBoyuM;
@@ -143,7 +143,7 @@ export function bolgeKur(g: BolgeGirdisi): { bolge: BolgeTanimi; rapor: BolgeRap
   const basYon = azimut(bq, orijin);
   const baslangic = { ...nokta(bq.e, bq.n, g.zemin(bq.e, bq.n)), yon: Math.round(basYon * 1e6) / 1e6 };
 
-  // Ölçüm yolu: başlangıçtan yol boyunca saray ucuna, sonra tetik merkezine
+  // Ölçüm yolu: başlangıçtan yol boyunca saray ucuna (giriş bağlantısıyla ana girişe), sonra gerekirse tetik merkezine
   const adim = k.olcumYolu.adimM;
   const olcumYolu: UtmNokta[] = [];
   for (let s = sBas; s > 0; s -= adim) {
@@ -152,8 +152,9 @@ export function bolgeKur(g: BolgeGirdisi): { bolge: BolgeTanimi; rapor: BolgeRap
   }
   const yolSonu = parcaNoktasi(yol, 0);
   olcumYolu.push(nokta(yolSonu.e, yolSonu.n, g.zemin(yolSonu.e, yolSonu.n)));
+  // Yol tetikte bitmiyorsa (giriş bağlantısı yoksa) tetik merkezine düz devam
   const sonaUzaklik = Math.hypot(tp.e - yolSonu.e, tp.n - yolSonu.n);
-  const araAdim = Math.max(1, Math.ceil(sonaUzaklik / adim));
+  const araAdim = sonaUzaklik < 0.01 ? 0 : Math.max(1, Math.ceil(sonaUzaklik / adim));
   for (let m = 1; m <= araAdim; m++) {
     const t = m / araAdim;
     const e = yolSonu.e + t * (tp.e - yolSonu.e);

@@ -1,8 +1,13 @@
 // Arazi düzeltmeleri (MIMARI.md §5.3 adım 5): saray platformu ve saray yolu yatağı.
 //
-// Her düzeltme, UTM düzleminde sürekli tanımlı bir "hedef yükseklik + ağırlık" alanıdır; karo örnekleri
-// bu alanın örnek noktalarındaki değeridir. Ağırlık 1 iken hedef, 0 iken taban yükseklik kalır; arada
-// yumuşak basamak (smoothstep). Düzeltmeler sırayla uygulanır: h ← h + w·(hedef − h).
+// Her düzeltme, UTM düzleminde sürekli tanımlı bir alandır; karo örnekleri bu alanın örnek noktalarındaki
+// değeridir. Düzeltmeler sırayla uygulanır: h ← uygula(düzeltme, q, h).
+//   yol:      h ← h + w·(hedef − h); w yataktan uzaklığa göre yumuşak basamak (smoothstep)
+//   platform: dikdörtgen içinde h = platform; dışında zemin, platformdan izin verilen en büyük sapmaya
+//             (şev zarfı) yumuşakça kırpılır. Zarf kenarda sıfırdır, 'gecis' metrede eğimi sıfırdan şev
+//             sınırına (dolgu ya da yarma) çıkar, sonra o eğimle büyür. Böylece düzeltilmiş yüzeyin eğimi
+//             hiçbir yerde max(ham eğim, şev sınırı)'nı aşmaz; zemin zarfın içindeyse hiç değişmez (yumuşak
+//             geçişin yamaç eğimine eklenip dik set oluşturması önlenir).
 //
 // Saf hesap: dosya okumaz; bu yüzden birim testi kolay (duzeltme.test.ts).
 
@@ -27,12 +32,23 @@ export interface PlatformDuzeltmesi {
   kisa: number;
   /** platform yüksekliği (m) */
   h: number;
-  /** kenardan dışarı yumuşak geçiş (m) */
+  /** kenardan dışarı yumuşak geçiş (m): şev zarfının eğimi bu uzaklıkta sıfırdan 'egim'e çıkar */
   gecis: number;
+  /** dolgu şevinin (zemin platformdan alçak) en büyük eğimi (tan) */
+  egim: number;
+  /** yarma şevinin (zemin platformdan yüksek) en büyük eğimi (tan) */
+  yarmaEgim: number;
+  /** yumuşak kırpmanın diz genişliği (0 < diz < 1) */
+  diz: number;
+  /** etki yarıçapı (m): platform bunun dışında zemini değiştirmez; son SONUM_M metrede etki söner */
+  etkiYaricapi: number;
 }
 
+/** Platform etkisinin söndüğü bant (m): etki yarıçapının içinde, son SONUM_M metre */
+export const SONUM_M = 10;
+
 export interface YolProfili {
-  /** merkez çizgisi boyunca uzaklık (m), artan */
+  /** merkez çizgisi boyunca uzaklık (m), artan, eşit aralıklı */
   s: Float64Array;
   /** o noktadaki hedef yükseklik (m) */
   h: Float64Array;
@@ -142,7 +158,7 @@ export function yolProfiliKur(
   return { profil: { s, h }, ham };
 }
 
-function profilDegeri(p: Readonly<YolProfili>, s: number): number {
+export function profilDegeri(p: Readonly<YolProfili>, s: number): number {
   const n = p.s.length;
   if (s <= p.s[0]) return p.h[0];
   if (s >= p.s[n - 1]) return p.h[n - 1];
@@ -209,26 +225,84 @@ export function enYakinYol(y: YolDuzeltmesi, q: UtmXY): { d: number; parca: numb
   return enIyi && enIyi.d < y.yariGenislik + y.omuz ? enIyi : null;
 }
 
-/** Tek düzeltmenin q noktasındaki hedefi ve ağırlığı (etkisizse w = 0) */
-export function duzeltmeEtkisi(dz: Duzeltme, q: UtmXY): { hedef: number; w: number } {
-  if (dz.tur === 'platform') {
-    const w = gecisAgirligi(platformUzakligi(dz, q), dz.gecis);
-    return { hedef: dz.h, w };
-  }
+/** Yol yatağının q noktasındaki hedefi ve ağırlığı (etkisizse w = 0) */
+export function yolEtkisi(dz: YolDuzeltmesi, q: UtmXY): { hedef: number; w: number } {
   const y = enYakinYol(dz, q);
   if (!y) return { hedef: 0, w: 0 };
   const w = gecisAgirligi(y.d - dz.yariGenislik, dz.omuz);
   return { hedef: profilDegeri(dz.parcalar[y.parca].profil, y.s), w };
 }
 
-/** Düzeltmeleri sırayla uygular: h ← h + w·(hedef − h) */
+/**
+ * Şev zarfı: platform kenarından d uzaklıkta, platform yüksekliğinden izin verilen en büyük sapma (m).
+ * d < gecis: egim·d²/(2·gecis) (eğim sıfırdan egim'e doğrusal artar); sonra egim·(d − gecis/2).
+ */
+export function sevZarfi(d: number, gecis: number, egim: number): number {
+  if (d <= 0) return 0;
+  return d < gecis ? (egim * d * d) / (2 * gecis) : egim * (d - gecis / 2);
+}
+
+/**
+ * Yumuşak kırpma (C¹): |u| ≤ 1 − k olduğu gibi, 1 − k < |u| < 1 + k ikinci dereceden diz, ötesinde ±1.
+ * Türevi 0–1 arasındadır; u·k' ile birlikte zarfın eğimi ağırlıklı ortalamayı aşmaz (duzeltme.test.ts).
+ */
+export function yumusakKirp(u: number, k: number): number {
+  const a = Math.abs(u);
+  const s = a <= 1 - k ? a : a < 1 + k ? 1 - (1 + k - a) ** 2 / (4 * k) : 1;
+  return u < 0 ? -s : s;
+}
+
+/** Platformun q noktasında h0 zeminine uygulanmış hâli */
+export function platformUygula(p: Readonly<PlatformDuzeltmesi>, q: UtmXY, h0: number): number {
+  const d = platformUzakligi(p, q);
+  if (d <= 0) return p.h;
+  if (d >= p.etkiYaricapi) return h0;
+  const L = sevZarfi(d, p.gecis, h0 > p.h ? p.yarmaEgim : p.egim);
+  if (!(L > 0)) return p.h;
+  const hedef = p.h + L * yumusakKirp((h0 - p.h) / L, p.diz);
+  const w = gecisAgirligi(d - (p.etkiYaricapi - SONUM_M), SONUM_M);
+  return h0 + w * (hedef - h0);
+}
+
+/** Tek düzeltmeyi q noktasındaki h yüksekliğine uygular */
+export function duzeltmeUygula(dz: Duzeltme, q: UtmXY, h: number): number {
+  if (dz.tur === 'platform') return platformUygula(dz, q, h);
+  const { hedef, w } = yolEtkisi(dz, q);
+  return w > 0 ? h + w * (hedef - h) : h;
+}
+
+/** Düzeltmeleri sırayla uygular */
 export function duzeltmeleriUygula(taban: number, q: UtmXY, duzeltmeler: readonly Duzeltme[]): number {
   let h = taban;
-  for (const dz of duzeltmeler) {
-    const { hedef, w } = duzeltmeEtkisi(dz, q);
-    if (w > 0) h += w * (hedef - h);
-  }
+  for (const dz of duzeltmeler) h = duzeltmeUygula(dz, q, h);
   return h;
+}
+
+/**
+ * Yol profilinin s = 0 ucunu (girişi) hHedef'e indirir: s < rampa aralığında profil, (rampa, P(rampa),
+ * P'(rampa)) ile (0, hHedef, eğim 0) arasındaki kübik Hermite eğrisiyle değiştirilir. Rampanın ötesi değişmez;
+ * birleşme noktasında değer ve eğim süreklidir. Profilin rampa içindeki eski değerleri kullanılmaz (girişin
+ * önündeki DSM kabarıklığı yatağa geçmez).
+ */
+export function rampaUygula(p: Readonly<YolProfili>, hHedef: number, rampa: number): YolProfili {
+  const n = p.s.length;
+  const L = p.s[n - 1];
+  const R = Math.min(rampa, L);
+  if (!(R > 0)) return { s: p.s.slice(), h: p.h.slice() };
+  const pR = profilDegeri(p, R);
+  const ds = Math.max(p.s[1] - p.s[0], 1e-6);
+  const a = profilDegeri(p, Math.max(0, R - 2 * ds));
+  const b = profilDegeri(p, Math.min(L, R + 2 * ds));
+  const egimR = (b - a) / (Math.min(L, R + 2 * ds) - Math.max(0, R - 2 * ds));
+  const h = p.h.slice();
+  for (let k = 0; k < n; k++) {
+    if (p.s[k] >= R) break;
+    const t = p.s[k] / R;
+    const t2 = t * t, t3 = t2 * t;
+    // H(t) = h00·p0 + h10·m0 + h01·p1 + h11·m1; p0 = hHedef, m0 = 0, p1 = P(R), m1 = P'(R)·R
+    h[k] = (2 * t3 - 3 * t2 + 1) * hHedef + (-2 * t3 + 3 * t2) * pR + (t3 - t2) * egimR * R;
+  }
+  return { s: p.s.slice(), h };
 }
 
 /** Düzeltmenin etki alanının (ağırlık > 0) UTM sınır kutusu */
@@ -237,7 +311,7 @@ export function etkiKutusu(dz: Duzeltme): { eMin: number; eMax: number; nMin: nu
   let pay: number;
   if (dz.tur === 'platform') {
     pts = platformKoseleri(dz);
-    pay = dz.gecis;
+    pay = dz.etkiYaricapi;
   } else {
     pts = dz.parcalar.flatMap((p) => p.noktalar);
     pay = dz.yariGenislik + dz.omuz;

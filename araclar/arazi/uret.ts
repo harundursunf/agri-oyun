@@ -22,12 +22,15 @@ import {
 import { bolgeKur, type BolgeKaydi } from './bolge.ts';
 import { DemMozaigi, karoAdindanKose, type CografiKutu } from './dem.ts';
 import {
-  duzeltmeleriUygula, etkiKutusu, platformKoseleri, yolParcasiKur, yolProfiliKur,
-  type Duzeltme, type PlatformDuzeltmesi, type YolDuzeltmesi, type YolParcasi,
+  duzeltmeleriUygula, etkiKutusu, platformKoseleri, platformUzakligi, profilDegeri, rampaUygula, sevZarfi, SONUM_M, yolParcasiKur,
+  yolProfiliKur, yumusakKirp, type Duzeltme, type PlatformDuzeltmesi, type YolDuzeltmesi, type YolParcasi,
 } from './duzeltme.ts';
 import { bilinenDosyalar, hataMetni, kaynakHazirla } from './indir.ts';
 import { kabariklikOlc } from './olc.ts';
-import { anaGirisler, cokgenAlani, cokgenKenarUzakligi, cokgendeMi, enKucukDikdortgen, iliskiDisHalkasi, osmOku, utmXY, yolParcalari, type UtmXY } from './osm.ts';
+import {
+  anaGirisler, cokgenAgirlikMerkezi, cokgenAlani, cokgenKenarUzakligi, cokgendeMi, enKucukDikdortgen, iliskiDisHalkasi, osmOku, utmXY,
+  yolParcalari, type UtmXY,
+} from './osm.ts';
 import { anaRasterKur, birime, karoBilineer, karoKes, rasterBikubik, yariyaIndir, YUKS_OLCEK, type Raster, type UtmKutu } from './raster.ts';
 
 /** Ana rasterin ufuk kutusundan taşma payı (örnek): z=3 önlüğü ve iki [1 2 1] süzgeç için 8 yeter. */
@@ -37,6 +40,11 @@ export const DUZELTME_Z = [6, 7, 8] as const;
 /** .karo bayrağı: bit0 düzeltme içerir; bit1–3 kaynak kodu. 1 = Copernicus GLO-30 DGED 2023_1 (OpenTopography). */
 export const KAYNAK_KODU_GLO30 = 1;
 export const BAYRAK_DUZELTME = 1;
+/** Platform şevinin sönüm bandında (etki yarıçapının son SONUM_M metresi) izin verilen en büyük etki (m) */
+export const SONUM_SINIRI_M = 0.1;
+/** Şev eğiminin ölçüldüğü pencere (platform merkezli kare, m) ve örnek aralığı (z=8 aralığı) */
+export const SEV_PENCERE_M = 400;
+export const SEV_ADIM_M = 3.75;
 
 export interface UretimSecenekleri {
   cikti: string;
@@ -55,10 +63,14 @@ interface DuzeltmeOzelligi {
   genislikM?: number;
   omuzM?: number;
   profil?: { adimM: number; sigmaM: number };
+  /** yolun ana girişe uzatılması: en yakın parça ucundan girişe düz bağlantı; son rampaM metre platform yüksekliğine iner */
+  girisBaglantisi?: { platform: string; giris: string; rampaM: number };
   osm?: string;
   taban?: string;
-  yukseklik?: { icM: number; disM: number };
+  merkez?: 'agirlik-merkezi' | 'en-kucuk-dikdortgen';
+  yukseklik?: { icM: number; disM: number; dilim?: { yon: 'ana-giris'; yariAciDerece: number } };
   gecisM?: number;
+  sev?: { dolguEgimSiniriDerece: number; yarmaEgimSiniriDerece: number; diz: number; etkiYaricapiM: number };
 }
 
 /** UTM kutusunun coğrafi sınır kutusu (kenarlar 1 km aralıkla örneklenir) */
@@ -112,6 +124,74 @@ function halkaOzeti(l: readonly HalkaPikseli[], yon?: number, yariAci?: number):
   const d = l.filter((p) => yon === undefined || fark(p.aci, yon) <= (yariAci as number)).map((p) => p.h);
   if (d.length < 10) throw new Error(`saray halkasında yeterli piksel yok (${d.length})`);
   return { medyan: yuzdelik(d, 50), piksel: d.length, p10: yuzdelik(d, 10), p90: yuzdelik(d, 90) };
+}
+
+/** Taban dikdörtgeninin (merkez m, eksen, uzun × kısa) OSM halkasıyla örtüşmesi; 0,5 m örnek */
+function dikdortgenHalkaOrtusmesi(m: UtmXY, eksen: number, uzun: number, kisa: number, halka: readonly UtmXY[]): { dikdortgenHalkada: number; halkaDikdortgende: number } {
+  const ux = Math.sin(eksen), uy = Math.cos(eksen);
+  let ic = 0, top = 0;
+  for (let a = -uzun / 2 + 0.25; a < uzun / 2; a += 0.5) {
+    for (let b = -kisa / 2 + 0.25; b < kisa / 2; b += 0.5) {
+      top++;
+      if (cokgendeMi({ e: m.e + a * ux - b * uy, n: m.n + a * uy + b * ux }, halka)) ic++;
+    }
+  }
+  return { dikdortgenHalkada: yuvarla(ic / top, 3), halkaDikdortgende: yuvarla((ic * 0.25) / cokgenAlani(halka), 3) };
+}
+
+/** Bir yüzeyin karede (merkez, kenar, adim) en dik eğimi (derece; merkezi farkla) ve yeri */
+function enDikEgim(f: (e: number, n: number) => number, m: UtmXY, kenarM: number, adim: number): { derece: number; e: number; n: number } {
+  const N = Math.round(kenarM / adim);
+  const e0 = m.e - kenarM / 2, n0 = m.n - kenarM / 2;
+  const g = new Float64Array((N + 1) * (N + 1));
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) g[i + j * (N + 1)] = f(e0 + i * adim, n0 + j * adim);
+  let enB = 0, ye = 0, yn = 0;
+  for (let j = 1; j < N; j++) {
+    for (let i = 1; i < N; i++) {
+      const gx = (g[i + 1 + j * (N + 1)] - g[i - 1 + j * (N + 1)]) / (2 * adim);
+      const gy = (g[i + (j + 1) * (N + 1)] - g[i + (j - 1) * (N + 1)]) / (2 * adim);
+      const t = Math.hypot(gx, gy);
+      if (t > enB) { enB = t; ye = e0 + i * adim; yn = n0 + j * adim; }
+    }
+  }
+  return { derece: (Math.atan(enB) * 180) / Math.PI, e: ye, n: yn };
+}
+
+/**
+ * Platform şevinin ölçümü (rapor ve güvenlik denetimi): platform dışında en büyük dolgu ve yarma, etkinin
+ * (> 0,05 m) en uzak noktası, sönüm bandındaki en büyük etki ve saray çevresinde ham ile düzeltilmiş en dik eğim.
+ */
+function sevOlc(p: Readonly<PlatformDuzeltmesi>, oncesi: (e: number, n: number) => number, ham: (e: number, n: number) => number, son: (e: number, n: number) => number) {
+  const k = platformKoseleri(p, p.etkiYaricapi);
+  const eMin = Math.min(...k.map((q) => q.e)), eMax = Math.max(...k.map((q) => q.e));
+  const nMin = Math.min(...k.map((q) => q.n)), nMax = Math.max(...k.map((q) => q.n));
+  let dolgu = 0, yarma = 0, uzak = 0, sonum = 0;
+  for (let n = nMin; n <= nMax; n += 2) {
+    for (let e = eMin; e <= eMax; e += 2) {
+      const q = { e, n };
+      const d = platformUzakligi(p, q);
+      if (d <= 0 || d >= p.etkiYaricapi) continue;
+      const h0 = oncesi(e, n);
+      // Yalnız platformun etkisi (sönümsüz hedef): sönüm bandında sıfıra yakın olmalı
+      const L = sevZarfi(d, p.gecis, h0 > p.h ? p.yarmaEgim : p.egim);
+      const tamHedef = p.h + L * yumusakKirp((h0 - p.h) / L, p.diz);
+      if (d >= p.etkiYaricapi - SONUM_M) sonum = Math.max(sonum, Math.abs(tamHedef - h0));
+      const etki = tamHedef - h0;
+      dolgu = Math.max(dolgu, etki);
+      yarma = Math.max(yarma, -etki);
+      if (Math.abs(etki) > 0.05) uzak = Math.max(uzak, d);
+    }
+  }
+  const hamE = enDikEgim(ham, p.merkez, SEV_PENCERE_M, SEV_ADIM_M);
+  const sonE = enDikEgim(son, p.merkez, SEV_PENCERE_M, SEV_ADIM_M);
+  const yer = (x: { e: number; n: number }) => ({ dE: yuvarla(x.e - p.merkez.e, 1), dN: yuvarla(x.n - p.merkez.n, 1) });
+  return {
+    enBuyukDolguM: yuvarla(dolgu), enBuyukYarmaM: yuvarla(yarma), etkiUzakligiM: yuvarla(uzak, 1), sonumBandiEnBuyukM: yuvarla(sonum, 3),
+    enDikEgim: {
+      pencere: `platform merkezli ${SEV_PENCERE_M} × ${SEV_PENCERE_M} m, ${SEV_ADIM_M} m ızgara, merkezi fark`,
+      hamDerece: yuvarla(hamE.derece, 1), hamYer: yer(hamE), duzeltilmisDerece: yuvarla(sonE.derece, 1), duzeltilmisYer: yer(sonE),
+    },
+  };
 }
 
 /** z seviyesinde bir kutuyu (önlük dahil) kesen karolar */
@@ -214,130 +294,204 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
   log(`ana raster ${z5.genislik} × ${z5.yukseklik}`);
   const tabanM = (e: number, n: number) => rasterBikubik(z5, e, n) * YUKS_OLCEK;
 
-  // 5. Düzeltmeler
+  // 5. Düzeltmeler. Önce platform kurulur (yol bağlantısı platform yüksekliğini ister), sonra yollar;
+  //    uygulama sırası duzeltmeler.geojson'daki sıradır.
   const osm = osmOku(osmHazir.yol);
   const geo = JSON.parse(fs.readFileSync(veriDosyalari[2], 'utf8')) as { features: { properties: DuzeltmeOzelligi }[] };
   const olculer = JSON.parse(fs.readFileSync(veriDosyalari[1], 'utf8')) as { olculer: { taban: { deger: [number, number] } } };
   const taban = olculer.olculer.taban.deger;
-  const duzeltmeler: Duzeltme[] = [];
+  const ozellikler = geo.features.map((f) => f.properties);
   const duzeltmeKayitlari: DuzeltmeKaydi[] = [];
   const duzeltmeRaporu: Record<string, unknown> = {};
   const uygulananGeo: unknown[] = [];
-  let platform: PlatformDuzeltmesi | null = null;
-  let sarayYolu: Omit<YolParcasi, 'profil'> | null = null;
-  for (const f of geo.features) {
-    const p = f.properties;
+  const kurulan = new Map<string, Duzeltme>();
+  for (const p of ozellikler) {
     if (!p.kaynak || !p.durum) throw new Error(`duzeltmeler.geojson: ${p.id} kaynak ya da durum eksik`);
+    if (p.tur !== 'yol' && p.tur !== 'platform') throw new Error(`duzeltmeler.geojson: bilinmeyen tür ${String((p as { tur: string }).tur)}`);
     duzeltmeKayitlari.push({ id: p.id, aciklama: p.aciklama, kaynak: p.kaynak, durum: p.durum });
-    if (p.tur === 'yol') {
-      const secim = p.osmSecim as NonNullable<DuzeltmeOzelligi['osmSecim']>;
-      const { parcalar, atlanan, secilen } = yolParcalari(osm, secim);
-      const yol: YolDuzeltmesi = { tur: 'yol', id: p.id, parcalar: [], yariGenislik: (p.genislikM as number) / 2, omuz: p.omuzM as number };
-      const parcaRaporu = [];
-      for (const pr of parcalar) {
-        const kurulu = yolParcasiKur(pr.noktalar);
-        const { profil, ham } = yolProfiliKur(kurulu, tabanM, (p.profil as { adimM: number }).adimM, (p.profil as { sigmaM: number }).sigmaM);
-        yol.parcalar.push({ ...kurulu, profil });
-        let enBuyuk = 0, toplam = 0;
-        for (let k = 0; k < ham.length; k++) {
-          const f2 = Math.abs(profil.h[k] - ham[k]);
-          enBuyuk = Math.max(enBuyuk, f2);
-          toplam += f2;
+  }
+  const tumGirisler = anaGirisler(osm);
+
+  // 5a. Saray platformu
+  const pOz = ozellikler.filter((p) => p.tur === 'platform');
+  if (pOz.length !== 1) throw new Error(`duzeltmeler.geojson: tek platform bekleniyor (${pOz.length})`);
+  const p = pOz[0];
+  const relId = Number(/relation\/(\d+)/.exec(p.osm ?? '')?.[1]);
+  const disHalka = iliskiDisHalkasi(osm, relId);
+  const dd = enKucukDikdortgen(disHalka);
+  const yk0 = p.yukseklik as NonNullable<DuzeltmeOzelligi['yukseklik']>;
+  const sev = p.sev as NonNullable<DuzeltmeOzelligi['sev']>;
+  // Merkez: dış halkanın ağırlık merkezi (bina kütlesinin ortası); eksen: en küçük dikdörtgenin uzun ekseni
+  const agirlik = cokgenAgirlikMerkezi(disHalka);
+  const merkez = p.merkez === 'agirlik-merkezi' ? agirlik : dd.merkez;
+  const uzun = Math.max(...taban), kisa = Math.min(...taban);
+  const ortusme = (m: UtmXY) => dikdortgenHalkaOrtusmesi(m, dd.uzunEksen, uzun, kisa, disHalka);
+  const pikseller = halkaPikselleri(mozaik, disHalka, merkez, yk0.icM, yk0.disM);
+  // Saraya en yakın ana giriş (entrance=main): kapı zemin seviyesindedir
+  const giris = tumGirisler.slice().sort((a, b) => Math.hypot(a.konum.e - merkez.e, a.konum.n - merkez.n) - Math.hypot(b.konum.e - merkez.e, b.konum.n - merkez.n))[0];
+  const girisYonu = azimut(merkez, giris.konum);
+  const tumHalka = halkaOzeti(pikseller);
+  const halka = yk0.dilim ? halkaOzeti(pikseller, girisYonu, (yk0.dilim.yariAciDerece * Math.PI) / 180) : tumHalka;
+  const dilimler: Record<string, HalkaOzeti & { merkezDerece: number }> = {};
+  for (let k = 0; k < 4; k++) {
+    const y = (dd.uzunEksen + (k * Math.PI) / 2) % (2 * Math.PI);
+    dilimler[['eksen+', 'dik+', 'eksen−', 'dik−'][k]] = { merkezDerece: yuvarla((y * 180) / Math.PI, 1), ...yuvarlaOzet(halkaOzeti(pikseller, y, Math.PI / 4)) };
+  }
+  const platform: PlatformDuzeltmesi = {
+    tur: 'platform', id: p.id, merkez, eksen: dd.uzunEksen, uzun, kisa, h: Math.round(halka.medyan * 10) / 10,
+    gecis: p.gecisM as number, egim: Math.tan((sev.dolguEgimSiniriDerece * Math.PI) / 180), yarmaEgim: Math.tan((sev.yarmaEgimSiniriDerece * Math.PI) / 180),
+    diz: sev.diz, etkiYaricapi: sev.etkiYaricapiM,
+  };
+  kurulan.set(p.id, platform);
+
+  // 5b. Yollar (giriş bağlantısı varsa yol, ana girişe uzatılır ve son 'rampaM' metresi platform yüksekliğine iner)
+  let sarayYolu: Omit<YolParcasi, 'profil'> | null = null;
+  for (const py of ozellikler.filter((x) => x.tur === 'yol')) {
+    const secim = py.osmSecim as NonNullable<DuzeltmeOzelligi['osmSecim']>;
+    const { parcalar, atlanan, secilen } = yolParcalari(osm, secim);
+    const yol: YolDuzeltmesi = { tur: 'yol', id: py.id, parcalar: [], yariGenislik: (py.genislikM as number) / 2, omuz: py.omuzM as number };
+    const bg = py.girisBaglantisi;
+    let baglanti: { parca: number; ters: boolean; giris: (typeof tumGirisler)[number] } | null = null;
+    if (bg) {
+      if (bg.platform !== platform.id) throw new Error(`${py.id}: girisBaglantisi.platform '${bg.platform}' bilinmiyor`);
+      const gid = Number(/node\/(\d+)/.exec(bg.giris)?.[1]);
+      const g = tumGirisler.find((x) => x.id === gid);
+      if (!g) throw new Error(`${py.id}: ${bg.giris} OSM'de entrance=main olarak yok`);
+      let enIyi = Infinity;
+      parcalar.forEach((pr, i) => {
+        for (const [uc, ters] of [[pr.noktalar[0], false], [pr.noktalar[pr.noktalar.length - 1], true]] as const) {
+          const d = Math.hypot(uc.e - g.konum.e, uc.n - g.konum.n);
+          if (d < enIyi) { enIyi = d; baglanti = { parca: i, ters, giris: g }; }
         }
-        let egim = 0;
-        for (let k = 1; k < profil.h.length; k++) egim = Math.max(egim, Math.abs(profil.h[k] - profil.h[k - 1]) / (profil.s[k] - profil.s[k - 1]));
-        parcaRaporu.push({
-          wayler: pr.wayler,
-          uzunlukM: yuvarla(kurulu.birikimli[kurulu.birikimli.length - 1], 1),
-          profilHamFarkiM: { enBuyuk: yuvarla(enBuyuk), ortalama: yuvarla(toplam / ham.length) },
-          enDikBoyunaEgimYuzde: yuvarla(egim * 100, 1),
-        });
-        uygulananGeo.push({
-          type: 'Feature',
-          properties: { id: p.id, wayler: pr.wayler },
-          geometry: { type: 'LineString', coordinates: pr.noktalar.map((q) => { const c = cografiye(q.e, q.n); return [yuvarla(c.boylam, 7), yuvarla(c.enlem, 7)]; }) },
-        });
+      });
+    }
+    const parcaRaporu = [];
+    for (let i = 0; i < parcalar.length; i++) {
+      const pr = parcalar[i];
+      const bag = baglanti as { parca: number; ters: boolean; giris: (typeof tumGirisler)[number] } | null;
+      const bagli = bag !== null && bag.parca === i;
+      let noktalar = pr.noktalar.slice();
+      let baglantiM = 0;
+      if (bagli) {
+        if (bag.ters) noktalar.reverse();
+        baglantiM = Math.hypot(noktalar[0].e - bag.giris.konum.e, noktalar[0].n - bag.giris.konum.n);
+        if (baglantiM > 0.5) noktalar = [{ ...bag.giris.konum }, ...noktalar];
       }
-      duzeltmeler.push(yol);
-      duzeltmeRaporu[p.id] = { tur: 'yol', secilenWayler: secilen, atlananKopruler: atlanan, genislikM: p.genislikM, omuzM: p.omuzM, profil: p.profil, parcalar: parcaRaporu, durum: p.durum };
-    } else if (p.tur === 'platform') {
-      const relId = Number(/relation\/(\d+)/.exec(p.osm ?? '')?.[1]);
-      const disHalka = iliskiDisHalkasi(osm, relId);
-      const dd = enKucukDikdortgen(disHalka);
-      const yk = p.yukseklik as { icM: number; disM: number; dilim?: { yon: 'ana-giris'; yariAciDerece: number } };
-      const pikseller = halkaPikselleri(mozaik, disHalka, dd.merkez, yk.icM, yk.disM);
-      // Saraya en yakın ana giriş (entrance=main): kapı zemin seviyesindedir
-      const giris = anaGirisler(osm).sort((a, b) => Math.hypot(a.konum.e - dd.merkez.e, a.konum.n - dd.merkez.n) - Math.hypot(b.konum.e - dd.merkez.e, b.konum.n - dd.merkez.n))[0];
-      const girisYonu = azimut(dd.merkez, giris.konum);
-      const tumHalka = halkaOzeti(pikseller);
-      const halka = yk.dilim ? halkaOzeti(pikseller, girisYonu, (yk.dilim.yariAciDerece * Math.PI) / 180) : tumHalka;
-      const dilimler: Record<string, HalkaOzeti & { merkezDerece: number }> = {};
-      for (let k = 0; k < 4; k++) {
-        const y = (dd.uzunEksen + (k * Math.PI) / 2) % (2 * Math.PI);
-        dilimler[['eksen+', 'dik+', 'eksen−', 'dik−'][k]] = { merkezDerece: yuvarla((y * 180) / Math.PI, 1), ...yuvarlaOzet(halkaOzeti(pikseller, y, Math.PI / 4)) };
+      const kurulu = yolParcasiKur(noktalar);
+      const pf = py.profil as NonNullable<DuzeltmeOzelligi['profil']>;
+      const { profil: yumusak, ham } = yolProfiliKur(kurulu, tabanM, pf.adimM, pf.sigmaM);
+      const rampaM = bagli && bg ? bg.rampaM : 0;
+      const profil = rampaM > 0 ? rampaUygula(yumusak, platform.h, rampaM) : yumusak;
+      yol.parcalar.push({ ...kurulu, profil });
+      let enBuyuk = 0, toplam = 0, sayi = 0, rampaEnBuyuk = 0;
+      for (let k = 0; k < ham.length; k++) {
+        const f2 = Math.abs(profil.h[k] - ham[k]);
+        if (profil.s[k] < rampaM) { rampaEnBuyuk = Math.max(rampaEnBuyuk, f2); continue; }
+        enBuyuk = Math.max(enBuyuk, f2);
+        toplam += f2;
+        sayi++;
       }
-      platform = {
-        tur: 'platform', id: p.id, merkez: dd.merkez, eksen: dd.uzunEksen,
-        uzun: Math.max(...taban), kisa: Math.min(...taban), h: Math.round(halka.medyan * 10) / 10, gecis: p.gecisM as number,
-      };
-      duzeltmeler.push(platform);
-      const c = cografiye(dd.merkez.e, dd.merkez.n);
-      const gama = (meridyenYakinsamasi(c.enlem, c.boylam) * 180) / Math.PI;
-      const izgaraDerece = (dd.uzunEksen * 180) / Math.PI;
-      const cografiDerece = izgaraDerece + gama;
-      const doguBatiFarki = Math.abs(((cografiDerece % 180) + 180) % 180 - 90);
-      duzeltmeRaporu[p.id] = {
-        tur: 'platform',
-        merkez: { e: yuvarla(dd.merkez.e, 2), n: yuvarla(dd.merkez.n, 2) },
-        osmDikdortgen: { uzunM: yuvarla(dd.uzun, 1), kisaM: yuvarla(dd.kisa, 1), disHalkaAlaniM2: Math.round(cokgenAlani(disHalka)) },
-        taban: { uzunM: platform.uzun, kisaM: platform.kisa, kaynak: 'araclar/veri/saray-olculer.json#taban' },
-        eksen: {
-          izgaraAzimutuDerece: yuvarla(izgaraDerece, 2),
-          meridyenYakinsamasiDerece: yuvarla(gama, 3),
-          cografiAzimutDerece: yuvarla(cografiDerece, 2),
-          kaynakIfadesi: "doğu–batı (TDV İA, Eyice; saray-olculer.json#dogrultu)",
-          doguBatiyaFarkDerece: yuvarla(doguBatiFarki, 2),
-          not: "Uzun eksen OSM dış halkasının (way 95822585) en küçük dikdörtgeninden. S0 notundaki '≈65°', bu açının 180°'ye tümleyeni (180° − 115,7°) gibi görünüyor; ızgara azimutu saat yönünde kuzeyden ölçülür.",
-        },
-        yukseklik: {
-          hM: platform.h,
-          kaynak: yk.dilim
-            ? `Copernicus GLO-30 DSM: OSM dış halkasının ${yk.icM}–${yk.disM} m dışındaki halkanın, ana girişe (osm:node/${giris.id}, merkezden ${yuvarla((girisYonu * 180) / Math.PI, 1)}°) bakan ±${yk.dilim.yariAciDerece}° dilimindeki ${halka.piksel} ham pikselin medyanı`
-            : `Copernicus GLO-30 DSM: OSM dış halkasının ${yk.icM}–${yk.disM} m dışındaki ${halka.piksel} ham pikselin medyanı`,
-          p10M: yuvarla(halka.p10), p90M: yuvarla(halka.p90),
-          tumHalka: yuvarlaOzet(tumHalka),
-          dilimler,
-          merkezdeDsmM: yuvarla(tabanM(dd.merkez.e, dd.merkez.n)),
-          durum: p.durum,
-        },
-        gecisM: platform.gecis,
-      };
+      let egim = 0;
+      for (let k = 1; k < profil.h.length; k++) egim = Math.max(egim, Math.abs(profil.h[k] - profil.h[k - 1]) / (profil.s[k] - profil.s[k - 1]));
+      const uzunlukM = kurulu.birikimli[kurulu.birikimli.length - 1];
+      parcaRaporu.push({
+        wayler: pr.wayler,
+        uzunlukM: yuvarla(uzunlukM, 1),
+        profilHamFarkiM: { enBuyuk: yuvarla(enBuyuk), ortalama: yuvarla(toplam / Math.max(1, sayi)), not: rampaM > 0 ? 'rampa dışında' : undefined },
+        enDikBoyunaEgimYuzde: yuvarla(egim * 100, 1),
+        ...(bagli && bag ? {
+          girisBaglantisi: {
+            giris: `osm:node/${bag.giris.id}`, baglantiM: yuvarla(baglantiM, 1), rampaM,
+            giristeM: yuvarla(profilDegeri(profil, 0)), platformM: platform.h,
+            yolUcundaM: { onceki: yuvarla(profilDegeri(yumusak, baglantiM)), sonraki: yuvarla(profilDegeri(profil, baglantiM)), ham: yuvarla(ham[Math.min(ham.length - 1, Math.round(baglantiM / pf.adimM))]) },
+            rampaBasindaM: yuvarla(profilDegeri(profil, Math.min(rampaM, uzunlukM))),
+            rampaIcindeHamdanEnBuyukFarkM: yuvarla(rampaEnBuyuk),
+          },
+        } : {}),
+      });
+      if (bagli) sarayYolu = kurulu;
       uygulananGeo.push({
         type: 'Feature',
-        properties: { id: p.id, h: platform.h },
-        geometry: { type: 'Polygon', coordinates: [platformKoseleri(platform).concat(platformKoseleri(platform).slice(0, 1)).map((q) => { const c2 = cografiye(q.e, q.n); return [yuvarla(c2.boylam, 7), yuvarla(c2.enlem, 7)]; })] },
+        properties: { id: py.id, wayler: pr.wayler, ...(bagli ? { girisBaglantisiM: yuvarla(baglantiM, 1) } : {}) },
+        geometry: { type: 'LineString', coordinates: noktalar.map((q) => { const c = cografiye(q.e, q.n); return [yuvarla(c.boylam, 7), yuvarla(c.enlem, 7)]; }) },
       });
-    } else {
-      throw new Error(`duzeltmeler.geojson: bilinmeyen tür ${String((p as { tur: string }).tur)}`);
     }
+    kurulan.set(py.id, yol);
+    duzeltmeRaporu[py.id] = { tur: 'yol', secilenWayler: secilen, atlananKopruler: atlanan, genislikM: py.genislikM, omuzM: py.omuzM, profil: py.profil, girisBaglantisi: bg ?? null, parcalar: parcaRaporu, durum: py.durum };
   }
-  if (!platform) throw new Error('duzeltmeler.geojson: saray platformu yok');
-  // Saray yolu: platforma en yakın ucu olan parça; noktalar saray ucundan başlar
-  const yolDz = duzeltmeler.find((d): d is YolDuzeltmesi => d.tur === 'yol');
-  if (yolDz) {
+  const duzeltmeler: Duzeltme[] = ozellikler.map((x) => kurulan.get(x.id) as Duzeltme);
+  // Saray yolu (bölge: başlangıç ve ölçüm yolu): giriş bağlantılı parça; yoksa platforma en yakın ucu olan parça
+  if (!sarayYolu) {
     let enIyi = Infinity;
-    for (const pr of yolDz.parcalar) {
-      for (const [uc, ters] of [[pr.noktalar[0], false], [pr.noktalar[pr.noktalar.length - 1], true]] as const) {
-        const d = Math.hypot(uc.e - platform.merkez.e, uc.n - platform.merkez.n);
-        if (d < enIyi) {
-          enIyi = d;
-          sarayYolu = yolParcasiKur(ters ? pr.noktalar.slice().reverse() : pr.noktalar.slice());
+    for (const d of duzeltmeler) {
+      if (d.tur !== 'yol') continue;
+      for (const pr of d.parcalar) {
+        for (const [uc, ters] of [[pr.noktalar[0], false], [pr.noktalar[pr.noktalar.length - 1], true]] as const) {
+          const u = Math.hypot(uc.e - platform.merkez.e, uc.n - platform.merkez.n);
+          if (u < enIyi) {
+            enIyi = u;
+            sarayYolu = yolParcasiKur(ters ? pr.noktalar.slice().reverse() : pr.noktalar.slice());
+          }
         }
       }
     }
   }
   if (!sarayYolu) throw new Error('saray yolu bulunamadı');
   const inceAlanM = (e: number, n: number) => duzeltmeleriUygula(tabanM(e, n), { e, n }, duzeltmeler);
+  // Platformdan önceki yüzey (yalnız platformdan önce gelen düzeltmeler): şev ölçümleri için
+  const platformSirasi = duzeltmeler.indexOf(platform);
+  const platformOncesiM = (e: number, n: number) => duzeltmeleriUygula(tabanM(e, n), { e, n }, duzeltmeler.slice(0, platformSirasi));
+  const sevOlcumu = sevOlc(platform, platformOncesiM, tabanM, inceAlanM);
+  if (sevOlcumu.sonumBandiEnBuyukM > SONUM_SINIRI_M) {
+    throw new Error(`saray platformu: şevin etkisi etki yarıçapına (${platform.etkiYaricapi} m) taşıyor (sönüm bandında ${sevOlcumu.sonumBandiEnBuyukM} m); duzeltmeler.geojson sev.etkiYaricapiM büyütülmeli`);
+  }
+
+  {
+    const c = cografiye(merkez.e, merkez.n);
+    const gama = (meridyenYakinsamasi(c.enlem, c.boylam) * 180) / Math.PI;
+    const izgaraDerece = (dd.uzunEksen * 180) / Math.PI;
+    const cografiDerece = izgaraDerece + gama;
+    const doguBatiFarki = Math.abs(((cografiDerece % 180) + 180) % 180 - 90);
+    const girisUzak = platformUzakligi(platform, giris.konum);
+    duzeltmeRaporu[p.id] = {
+      tur: 'platform',
+      merkez: {
+        e: yuvarla(merkez.e, 2), n: yuvarla(merkez.n, 2), yontem: p.merkez ?? 'en-kucuk-dikdortgen',
+        dikdortgenMerkezi: { e: yuvarla(dd.merkez.e, 2), n: yuvarla(dd.merkez.n, 2) },
+        agirlikMerkezi: { e: yuvarla(agirlik.e, 2), n: yuvarla(agirlik.n, 2), dikdortgenMerkezineM: yuvarla(Math.hypot(agirlik.e - dd.merkez.e, agirlik.n - dd.merkez.n)) },
+        ortusme: { not: '115 × 50 tabanın OSM dış halkasıyla örtüşmesi (0,5 m örnek)', dikdortgenMerkezinde: ortusme(dd.merkez), agirlikMerkezinde: ortusme(agirlik) },
+      },
+      osmDikdortgen: { uzunM: yuvarla(dd.uzun, 1), kisaM: yuvarla(dd.kisa, 1), disHalkaAlaniM2: Math.round(cokgenAlani(disHalka)) },
+      taban: { uzunM: platform.uzun, kisaM: platform.kisa, kaynak: 'araclar/veri/saray-olculer.json#taban' },
+      eksen: {
+        izgaraAzimutuDerece: yuvarla(izgaraDerece, 2),
+        meridyenYakinsamasiDerece: yuvarla(gama, 3),
+        cografiAzimutDerece: yuvarla(cografiDerece, 2),
+        kaynakIfadesi: "doğu–batı (TDV İA, Eyice; saray-olculer.json#dogrultu)",
+        doguBatiyaFarkDerece: yuvarla(doguBatiFarki, 2),
+        not: "Uzun eksen OSM dış halkasının (way 95822585) en küçük dikdörtgeninden. MIMARI.md §5.3'teki ve saray-olculer.json'daki '≈65°' bu açıyla uyuşmuyor (180° − 115,7° = 64,3°); ızgara azimutu kuzeyden saat yönünde ölçülür.",
+      },
+      giris: { osm: `osm:node/${giris.id}`, merkezeM: yuvarla(Math.hypot(giris.konum.e - merkez.e, giris.konum.n - merkez.n), 1), platformKenarinaM: yuvarla(girisUzak, 2), yonDerece: yuvarla((girisYonu * 180) / Math.PI, 1) },
+      yukseklik: {
+        hM: platform.h,
+        kaynak: yk0.dilim
+          ? `Copernicus GLO-30 DSM: OSM dış halkasının ${yk0.icM}–${yk0.disM} m dışındaki halkanın, ana girişe (osm:node/${giris.id}, merkezden ${yuvarla((girisYonu * 180) / Math.PI, 1)}°) bakan ±${yk0.dilim.yariAciDerece}° dilimindeki ${halka.piksel} ham pikselin medyanı`
+          : `Copernicus GLO-30 DSM: OSM dış halkasının ${yk0.icM}–${yk0.disM} m dışındaki ${halka.piksel} ham pikselin medyanı`,
+        p10M: yuvarla(halka.p10), p90M: yuvarla(halka.p90),
+        tumHalka: yuvarlaOzet(tumHalka),
+        dilimler,
+        merkezdeDsmM: yuvarla(tabanM(merkez.e, merkez.n)),
+        durum: p.durum,
+      },
+      gecisM: platform.gecis,
+      sev: { dolguEgimSiniriDerece: sev.dolguEgimSiniriDerece, yarmaEgimSiniriDerece: sev.yarmaEgimSiniriDerece, diz: sev.diz, etkiYaricapiM: sev.etkiYaricapiM, ...sevOlcumu },
+    };
+    uygulananGeo.push({
+      type: 'Feature',
+      properties: { id: p.id, h: platform.h },
+      geometry: { type: 'Polygon', coordinates: [platformKoseleri(platform).concat(platformKoseleri(platform).slice(0, 1)).map((q) => { const c2 = cografiye(q.e, q.n); return [yuvarla(c2.boylam, 7), yuvarla(c2.enlem, 7)]; })] },
+    });
+  }
   sure.adim('duzeltmeler');
 
   // 6. Ölç: DSM kabarıklığı (oynanabilir alan)

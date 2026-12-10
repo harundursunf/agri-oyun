@@ -129,6 +129,7 @@ test('dogubayazit.json: test kameraları ve ölçüm yolu', () => {
   if (t.tur === 'daire') assert.ok(Math.hypot(son.e - t.e, son.n - t.n) < 0.01);
   for (let i = 1; i < b.olcumYolu.length; i++) {
     const a = b.olcumYolu[i - 1], c = b.olcumYolu[i];
-    assert.ok(Math.hypot(c.e - a.e, c.n - a.n) <= 25.01);
+    const d = Math.hypot(c.e - a.e, c.n - a.n);
+    assert.ok(d <= 25.01 && d > 0.01, `ölçüm yolu ${i}: ${d} m`);
   }
 });

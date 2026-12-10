@@ -3,13 +3,12 @@
 //   npm run denetle:arazi -- --belirleyicilik      ayrıca iki üretimin sha256 listelerini karşılaştırır (ikincisinin
 //                                                  duvar saati 400 gün ileride: çıktı saate bağlıysa yakalanır)
 //   node araclar/arazi/denetle.ts --cikti <klasör>
-//   npm run denetle:arazi -- --kati                'karar bekliyor' ölçütleri de 1 ile çıkarır
 // Bir ölçüt bile tutmazsa 1 ile çıkar. Sonuç: ciktilar/arazi/denetim.json.
 //
-// Eşikler MIMARI.md §10.3'te ve planda YAZILDIĞI GİBİDİR; bu pakette gevşetilmez. Yazılı bir ölçüt yalnız
-// bilinen ve belgelenmiş bir nedenle tutmuyorsa (KARAR_BEKLEYEN), ayrı durumla ('karar-bekliyor') raporlanır:
-// çıktıda ve denetim.json'da görünür, karar seçeneklerinin her biri ayrıca hesaplanır; --kati ile 1 ile çıkar.
-// Karar bütünleştirmede MIMARI.md ile birlikte verilir; o zaman yalnız BILINEN_NOKTALAR değişir.
+// Eşikler MIMARI.md §10.3'te ve planda YAZILDIĞI GİBİDİR; bu pakette gevşetilmez ve tutmayan ölçüt geçmiş
+// sayılmaz. Yazılı bir ölçüt bilinen bir nedenle tutmuyorsa (BilinenNokta.karar) satır yine KALDI'dır; neden
+// ve karar seçenekleri (her biri ayrıca hesaplanır) çıktıya ve denetim.json'a yazılır. Karar kullanıcıda ya da
+// bütünleştirmededir; MIMARI.md §10.3 ve Ek A.2 değişince yalnız BILINEN_NOKTALAR değişir.
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -24,20 +23,19 @@ import { DemMozaigi, karoAdindanKose } from './dem.ts';
 import { dosyaListesi, katmaniOku, type KaroKumesi } from './karolar.ts';
 import { anaGirisler, osmOku } from './osm.ts';
 
-export type OlcutDurumu = 'gecti' | 'kaldi' | 'karar-bekliyor';
+export type OlcutDurumu = 'gecti' | 'kaldi';
 
 interface Olcut {
   ad: string;
-  /** yalnız durum 'gecti' ise true */
   gecti: boolean;
   durum: OlcutDurumu;
   deger: unknown;
   esik: string;
-  /** durum 'karar-bekliyor' ise: neden ve seçenekler */
+  /** yazılı ölçüt bilinen bir nedenle tutmuyorsa: neden ve karar seçenekleri (bilgi; satır yine kaldı) */
   karar?: unknown;
 }
 
-/** Yazılı ölçütü tutmayan noktanın, karar verilince geçebileceği seçenekler (her biri ayrıca hesaplanır) */
+/** Yazılı ölçütü tutmayan noktanın, karar verilirse geçebileceği seçenekler (her biri ayrıca hesaplanır) */
 export interface KararSecenegi {
   ad: string;
   /** başvuru değeri (m) */
@@ -58,12 +56,13 @@ export interface BilinenNokta {
   /** MIMARI.md §10.3'teki eşik (m); değiştirilmez */
   tolerans: number;
   kaynak: string;
-  /** Yazılı ölçüt bilinen bir nedenle tutmuyorsa: karar bütünleştirmede verilir */
+  /** Yazılı ölçüt bilinen bir nedenle tutmuyorsa: karar kullanıcıda ya da bütünleştirmede */
   karar?: { neden: string; secenekler: readonly KararSecenegi[] };
 }
 
 /**
  * Bilinen noktalar (MIMARI.md §10.3, Ek A.2). Başvuru değerleri ve eşikler MIMARI.md'de yazıldığı gibidir.
+ * İshak Paşa satırı karar verilene kadar KALDI'dır (aşağıda); B seçilirse h: 1938.3 yazılır ve karar alanı silinir.
  * Başvuru değerleri GLO-30'un bu noktalardaki BİLİNEER değerleridir (Ek A.2 "bilineer"); bu denetim
  * aynısını yeniden hesaplar ve ± BASVURU_TOLERANS_M içinde tuttuğunu ayrıca denetler (1.591,36 / 1.443,11 /
  * 1.936,71). z=5 ise §10.3 gereği bikübikle (Catmull-Rom) okunur.
@@ -72,7 +71,8 @@ export interface BilinenNokta {
  * değil, ara değerleme çekirdeği: nokta DSM'de binanın durduğu sırtın üstünde ve aynı GLO-30'un bu noktadaki
  * bilineer ve bikübik değerleri 1,57 m ayrışıyor (1.936,71 / 1.938,28). z=5 aynı çekirdekle DEM'den yalnız
  * 0,32 m farklı; z=5 bilineer bile 1.937,82 (+1,12). Veri düzeltilmez, çekirdek ya da nokta eşiğe sığsın diye
- * değiştirilmez; MIMARI.md §10.3 bütünleştirmede iki seçenekten biriyle güncellenir.
+ * değiştirilmez. MIMARI.md §10.3 ve Ek A.2 kullanıcı ya da bütünleştirme kararıyla iki seçenekten biriyle
+ * güncellenene kadar bu satır KALDI'dır ve denetim 1 ile çıkar.
  */
 export const BILINEN_NOKTALAR: readonly BilinenNokta[] = [
   { ad: 'Doğubayazıt', enlem: 39.548337, boylam: 44.079359, h: 1591.4, tolerans: 1.5, kaynak: 'agri-ham.json (OSM); MIMARI.md §10.3, Ek A.2' },
@@ -88,6 +88,15 @@ export const BILINEN_NOKTALAR: readonly BilinenNokta[] = [
     },
   },
 ];
+/** Saray çevresi şev denetimi: düzeltilmiş yüzeyin en dik eğimi ham yüzeyinkini en çok bu kadar aşabilir (derece) */
+export const SEV_ASIM_DERECE = 1;
+export const SEV_PENCERE_M = 400;
+export const SEV_ADIM_M = 3.75;
+/** Giriş yaklaşımı: ölçüm yolunun son YAKLASIM_M metresinde tümsek (uçların en yükseğinin üstü) sınırı */
+export const YAKLASIM_M = 150;
+export const TUMSEK_M = 0.3;
+/** Tetik merkezinde zemin ile platform yüksekliği arasındaki en büyük fark */
+export const TETIK_ZEMIN_M = 0.3;
 /** Başvuru değeri (0,1 m'ye yuvarlanmış) ile DEM'in yeniden hesaplanan bilineer değeri arasındaki en büyük fark */
 export const BASVURU_TOLERANS_M = 0.05;
 export const AYNI_CEKIRDEK_TOLERANS_M = 1;
@@ -243,11 +252,15 @@ export async function denetle(cikti: string, belirleyicilikIste: boolean): Promi
       ekle(ad, yazili, deger, esik);
       continue;
     }
-    // Yazılı ölçüt tutmuyor ve bilinen bir nedeni var: seçeneklerin her birini hesapla
+    // Yazılı ölçüt tutmuyor ve bilinen bir nedeni var: satır KALDI; seçeneklerin her biri bilgi olarak hesaplanır.
+    // Neden ancak gerçekten buysa yazılır: başvuru DEM'le tutarlı, aynı çekirdekle fark küçük.
     const secenekler = p.karar.secenekler.map((k) => ({ ad: k.ad, h: k.h, tolerans: k.tolerans, farkM: yuvarla(h - k.h, 2), gecer: Math.abs(h - k.h) <= k.tolerans, degisir: k.degisir, onerilen: k.onerilen ?? false }));
-    // Karar ancak neden gerçekten bu ise beklenir: başvuru DEM'le tutarlı, aynı çekirdekle fark küçük, bir seçenek geçiyor
-    const bekler = ekTamam && secenekler.some((k) => k.gecer);
-    olcutler.push({ ad, gecti: false, durum: bekler ? 'karar-bekliyor' : 'kaldi', deger, esik, karar: { neden: p.karar.neden, secenekler } });
+    olcutler.push({
+      ad, gecti: false, durum: 'kaldi', deger, esik,
+      karar: ekTamam
+        ? { neden: p.karar.neden, secenekler, not: 'Yazılı ölçüt kaldı. Karar kullanıcıda ya da bütünleştirmede: MIMARI.md §10.3 ve Ek A.2 güncellenince BILINEN_NOKTALAR değişir.' }
+        : { neden: 'bilinen neden doğrulanamadı (başvuru DEM bilineeriyle ya da aynı çekirdekle tutmuyor)', secenekler },
+    });
   }
   ekle(
     `bilinen noktalar (ek): başvuru değeri = DEM bilineer ± ${BASVURU_TOLERANS_M} m; z=5 bikübik − DEM bikübik ± ${AYNI_CEKIRDEK_TOLERANS_M} m`,
@@ -435,43 +448,92 @@ export async function denetle(cikti: string, belirleyicilikIste: boolean): Promi
   const yapiH = Math.abs((zemin(y0.konum.e, y0.konum.n) ?? Infinity) - y0.konum.h);
   ekle('bölge: saray yapısı platforma oturuyor (merkezde zemin = platform ± 0,1 m)', yapiH <= 0.1 && Math.abs(b.orijin.h - y0.konum.h) < 1e-9, { farkM: yuvarla(yapiH, 3), platformM: y0.konum.h }, '≤ 0,1 m');
 
+  // 9b. Saray platformu şevi: saray çevresinde (yapı merkezli kare) düzeltilmiş yüzeyin en dik eğimi, ham yüzeyin
+  //     (z=5 bikübik) en dik eğimini SEV_ASIM_DERECE'den fazla aşmaz. Eski 15 m'lik karıştırma 64–67° set üretiyordu.
+  const enDik = (f: (e: number, n: number) => number | null) => {
+    const N = Math.round(SEV_PENCERE_M / SEV_ADIM_M);
+    const e0 = y0.konum.e - SEV_PENCERE_M / 2, n0 = y0.konum.n - SEV_PENCERE_M / 2;
+    const g = new Float64Array((N + 1) * (N + 1));
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) g[i + j * (N + 1)] = f(e0 + i * SEV_ADIM_M, n0 + j * SEV_ADIM_M) ?? NaN;
+    let enB = 0, ye = 0, yn = 0, bos = 0;
+    for (let j = 1; j < N; j++) {
+      for (let i = 1; i < N; i++) {
+        const t = Math.hypot((g[i + 1 + j * (N + 1)] - g[i - 1 + j * (N + 1)]) / (2 * SEV_ADIM_M), (g[i + (j + 1) * (N + 1)] - g[i + (j - 1) * (N + 1)]) / (2 * SEV_ADIM_M));
+        if (Number.isNaN(t)) { bos++; continue; }
+        if (t > enB) { enB = t; ye = e0 + i * SEV_ADIM_M - y0.konum.e; yn = n0 + j * SEV_ADIM_M - y0.konum.n; }
+      }
+    }
+    return { derece: (Math.atan(enB) * 180) / Math.PI, dE: yuvarla(ye, 1), dN: yuvarla(yn, 1), bos };
+  };
+  const sevHam = enDik((e, n) => z5.bikubik(e, n));
+  const sevSon = enDik(zemin);
+  ekle(
+    `saray çevresi (${SEV_PENCERE_M} × ${SEV_PENCERE_M} m): düzeltilmiş en dik eğim ≤ ham en dik + ${SEV_ASIM_DERECE}°`,
+    sevHam.bos === 0 && sevSon.bos === 0 && sevSon.derece <= sevHam.derece + SEV_ASIM_DERECE,
+    { hamDerece: yuvarla(sevHam.derece, 1), hamYer: { dE: sevHam.dE, dN: sevHam.dN }, duzeltilmisDerece: yuvarla(sevSon.derece, 1), duzeltilmisYer: { dE: sevSon.dE, dN: sevSon.dN }, adimM: SEV_ADIM_M },
+    `≤ ham + ${SEV_ASIM_DERECE}°`,
+  );
+  // 9c. Giriş yaklaşımı: ölçüm yolunun son YAKLASIM_M metresinde zemin, uçların en yükseğini TUMSEK_M'den fazla aşmaz;
+  //     tetikte zemin platform yüksekliğinde (yol ucu ile kapı arasındaki DSM kabarıklığı yatağa geçmemeli)
+  {
+    const yolNoktalari = b.olcumYolu;
+    const ornekler: { s: number; h: number }[] = [];
+    let s = 0;
+    for (let i = yolNoktalari.length - 1; i > 0 && s < YAKLASIM_M; i--) {
+      const a = yolNoktalari[i], c = yolNoktalari[i - 1];
+      const L = Math.hypot(c.e - a.e, c.n - a.n);
+      for (let t = 0; t < L && s + t <= YAKLASIM_M; t += 1) {
+        const e = a.e + ((c.e - a.e) * t) / L, n = a.n + ((c.n - a.n) * t) / L;
+        ornekler.push({ s: s + t, h: zemin(e, n) ?? NaN });
+      }
+      s += L;
+    }
+    const uc = Math.max(ornekler[0].h, ornekler[ornekler.length - 1].h);
+    const tepe = ornekler.reduce((m, o) => (o.h > m.h ? o : m), ornekler[0]);
+    const tumsek = tepe.h - uc;
+    ekle(`giriş yaklaşımı: ölçüm yolunun son ${YAKLASIM_M} m'sinde tümsek ≤ ${TUMSEK_M} m`, Number.isFinite(tumsek) && tumsek <= TUMSEK_M, {
+      tumsekM: yuvarla(tumsek, 2), tepe: { girisM: yuvarla(tepe.s, 0), hM: yuvarla(tepe.h, 2) }, girisM: yuvarla(ornekler[0].h, 2), uzaktaM: yuvarla(ornekler[ornekler.length - 1].h, 2),
+      profil: ornekler.filter((_, k) => k % 10 === 0).map((o) => [yuvarla(o.s, 0), yuvarla(o.h, 2)]),
+    }, `≤ ${TUMSEK_M} m`);
+    const tetikZemin = t0.alan.tur === 'daire' ? zemin(t0.alan.e, t0.alan.n) : null;
+    const tetikFark = tetikZemin === null ? Infinity : tetikZemin - y0.konum.h;
+    ekle(`tetikte zemin = platform ± ${TETIK_ZEMIN_M} m`, Math.abs(tetikFark) <= TETIK_ZEMIN_M, { zeminM: tetikZemin === null ? null : yuvarla(tetikZemin, 2), platformM: y0.konum.h, farkM: yuvarla(tetikFark, 2) }, `± ${TETIK_ZEMIN_M} m`);
+  }
+
   // 10. Belirleyicilik (isteğe bağlı)
   if (belirleyicilikIste) {
     const r = await belirleyicilik();
     ekle('belirleyicilik: iki ardışık üretimde yuks/** ve bolge/** sha256 listeleri aynı', r.ayni, r.ayrinti, 'aynı');
   }
 
-  return { olcutler, gecti: olcutler.every((o2) => o2.durum !== 'kaldi') };
+  return { olcutler, gecti: olcutler.every((o2) => o2.gecti) };
 }
 
 if (import.meta.main) {
   const arg = argumanlar();
   const cikti = path.resolve(arg.deger('cikti') ?? DUNYA_V1);
-  const kati = arg.var('kati');
   try {
     const bas = performance.now();
     const { olcutler, gecti } = await denetle(cikti, arg.var('belirleyicilik'));
-    const etiket: Record<OlcutDurumu, string> = { gecti: 'GEÇTİ', kaldi: 'KALDI', 'karar-bekliyor': 'KARAR BEKLİYOR' };
+    const etiket: Record<OlcutDurumu, string> = { gecti: 'GEÇTİ', kaldi: 'KALDI' };
     for (const o of olcutler) {
       console.log(`${etiket[o.durum]}  ${o.ad}: ${JSON.stringify(o.deger)} (eşik ${o.esik})`);
       if (o.karar) console.log(`    karar: ${JSON.stringify(o.karar)}`);
     }
-    const bekleyen = olcutler.filter((o) => o.durum === 'karar-bekliyor');
-    const kalan = olcutler.filter((o) => o.durum === 'kaldi');
-    const sonuc = gecti && (!kati || bekleyen.length === 0);
+    const kalan = olcutler.filter((o) => !o.gecti);
+    const kararli = kalan.filter((o) => o.karar);
     const sure = yuvarla((performance.now() - bas) / 1000, 1);
     jsonYaz(path.join(CIKTILAR, 'arazi', 'denetim.json'), {
-      tarih: new Date().toISOString(), cikti: path.relative(DEPO_KOKU, cikti).replaceAll('\\', '/'), kati,
-      gecti: sonuc, yaziliOlcutlerinHepsiGecti: kalan.length === 0 && bekleyen.length === 0,
-      sayi: { olcut: olcutler.length, gecti: olcutler.filter((o) => o.durum === 'gecti').length, kararBekliyor: bekleyen.length, kaldi: kalan.length },
-      kararBekleyen: bekleyen.map((o) => o.ad),
+      tarih: new Date().toISOString(), cikti: path.relative(DEPO_KOKU, cikti).replaceAll('\\', '/'),
+      gecti, sayi: { olcut: olcutler.length, gecti: olcutler.length - kalan.length, kaldi: kalan.length },
+      kalan: kalan.map((o) => o.ad), kararGereken: kararli.map((o) => o.ad),
       sureS: sure, tepeBellekMB: tepeBellekMB(), olcutler,
     });
-    console.log(`denetle:arazi: ${olcutler.length - bekleyen.length - kalan.length}/${olcutler.length} ölçüt geçti, ${bekleyen.length} karar bekliyor, ${kalan.length} kaldı; ${sure} s, tepe bellek ${tepeBellekMB()} MB`);
-    if (bekleyen.length > 0) {
-      console.log(`KARAR BEKLİYOR (bütünleştirmede MIMARI.md §10.3): ${bekleyen.map((o) => o.ad).join('; ')}. Yazılı eşik tutmuyor; seçenekler yukarıda.${kati ? ' --kati: 1 ile çıkılıyor.' : ' --kati verilirse 1 ile çıkar.'}`);
+    console.log(`denetle:arazi: ${olcutler.length - kalan.length}/${olcutler.length} ölçüt geçti, ${kalan.length} kaldı; ${sure} s, tepe bellek ${tepeBellekMB()} MB`);
+    if (kararli.length > 0) {
+      console.log(`KALDI, KARAR GEREKİYOR (kullanıcı ya da bütünleştirme; MIMARI.md §10.3 ve Ek A.2): ${kararli.map((o) => o.ad).join('; ')}. Seçenekler yukarıda.`);
     }
-    process.exit(sonuc ? 0 : 1);
+    process.exit(gecti ? 0 : 1);
   } catch (h) {
     console.error(h instanceof Error ? h.stack ?? h.message : h);
     process.exit(1);
