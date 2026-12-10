@@ -6,9 +6,9 @@
  "uretim": {
   "blender": "5.2.5 LTS",
   "mpfb": "2.0.18",
-  "is_akisi": "48647028834",
-  "commit": "d83ad5aae877452f2fc99861c85cfec4e7137e44",
-  "tarih": "2026-12-10T21:04:33Z"
+  "is_akisi": "48651774044",
+  "commit": "40aa9f9ad8e67a4a0d2566e86bbbf310b72e0fc0",
+  "tarih": "2026-12-10T21:29:48Z"
  },
  "boy_m": 1.762,
  "taban_z_m": 0,
@@ -642,6 +642,7 @@
   },
   "sac": {
    "en_cok_uzaklik_m": 0.025,
+   "ince_haric_m": 0.02,
    "agirlik": 0.9,
    "kazanc": 1.3,
    "koyulastir": 0.85
@@ -677,10 +678,10 @@
     },
     "sac": {
      "ucgen": 1050,
-     "islenen": 890,
+     "islenen": 891,
      "uzak": 0,
-     "dikis": 160,
-     "piksel": 419240,
+     "dikis": 159,
+     "piksel": 419077,
      "silindi": false
     }
    },
@@ -691,8 +692,8 @@
   "dosyalar": {
    "webp": {
     "dosya": "oyuncu-male_generic.glb",
-    "bayt": 849236,
-    "doku_bayt": 421296,
+    "bayt": 849292,
+    "doku_bayt": 421352,
     "ucgen": 28976,
     "cizim": 6,
     "gpu_doku_mb": 30.76,
@@ -703,8 +704,8 @@
    },
    "ktx2": {
     "dosya": "oyuncu-male_generic.ktx2.glb",
-    "bayt": 1438984,
-    "doku_bayt": 1010983,
+    "bayt": 1439056,
+    "doku_bayt": 1011053,
     "ucgen": 28976,
     "cizim": 6,
     "gpu_doku_mb": 7.69,
