@@ -68,7 +68,8 @@ interface DuzeltmeOzelligi {
   osm?: string;
   taban?: string;
   merkez?: 'agirlik-merkezi' | 'en-kucuk-dikdortgen';
-  yukseklik?: { icM: number; disM: number; dilim?: { yon: 'ana-giris'; yariAciDerece: number } };
+  /** giris-pikselleri: ana girişi çevreleyen dört ham DEM pikselinin medyanı; halka(-dilimi)-medyani: karşılaştırma */
+  yukseklik?: { yontem: 'giris-pikselleri' | 'halka-dilimi-medyani' | 'halka-medyani'; giris?: string; icM: number; disM: number; dilim?: { yon: 'ana-giris'; yariAciDerece: number } };
   gecisM?: number;
   sev?: { dolguEgimSiniriDerece: number; yarmaEgimSiniriDerece: number; diz: number; etkiYaricapiM: number };
 }
@@ -116,6 +117,30 @@ function halkaPikselleri(m: DemMozaigi, halka: readonly UtmXY[], merkez: UtmXY, 
     }
   }
   return l;
+}
+
+/** OSM halkasının içine düşen ham DEM piksellerinin değerleri */
+function halkaIciPikseller(m: DemMozaigi, halka: readonly UtmXY[]): number[] {
+  const es = halka.map((p) => p.e), ns = halka.map((p) => p.n);
+  const kutu = cografiKutu({ eMin: Math.min(...es) - 40, eMax: Math.max(...es) + 40, nMin: Math.min(...ns) - 40, nMax: Math.max(...ns) + 40 });
+  const a = m.pikselKoordinati(kutu.bati, kutu.kuzey);
+  const b = m.pikselKoordinati(kutu.dogu, kutu.guney);
+  const l: number[] = [];
+  for (let r = Math.floor(a.fr); r <= Math.ceil(b.fr); r++) {
+    for (let s = Math.floor(a.fs); s <= Math.ceil(b.fs); s++) {
+      const c = m.merkez(s, r);
+      if (cokgendeMi(utmXY({ lat: c.enlem, lon: c.boylam }), halka)) l.push(m.deger(s, r));
+    }
+  }
+  return l;
+}
+
+/** Bir noktayı çevreleyen dört ham DEM pikseli (artan sırada) ve o noktadaki bilineer değer */
+function girisPikselleri(m: DemMozaigi, g: { lat: number; lon: number }): { degerler: number[]; bilineer: number } {
+  const { fs: x, fr: y } = m.pikselKoordinati(g.lon, g.lat);
+  const s = Math.floor(x), r = Math.floor(y);
+  const degerler = [m.deger(s, r), m.deger(s + 1, r), m.deger(s, r + 1), m.deger(s + 1, r + 1)].sort((a, b) => a - b);
+  return { degerler, bilineer: m.bilineer(g.lon, g.lat) };
 }
 
 /** Halka piksellerinin özeti; yon verilirse yalnız merkezden o yöne ±yariAci dilimdekiler */
@@ -331,14 +356,25 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
   const giris = tumGirisler.slice().sort((a, b) => Math.hypot(a.konum.e - merkez.e, a.konum.n - merkez.n) - Math.hypot(b.konum.e - merkez.e, b.konum.n - merkez.n))[0];
   const girisYonu = azimut(merkez, giris.konum);
   const tumHalka = halkaOzeti(pikseller);
-  const halka = yk0.dilim ? halkaOzeti(pikseller, girisYonu, (yk0.dilim.yariAciDerece * Math.PI) / 180) : tumHalka;
+  const girisDilimi = yk0.dilim ? halkaOzeti(pikseller, girisYonu, (yk0.dilim.yariAciDerece * Math.PI) / 180) : null;
+  // Karşılaştırma: aynı dilim en küçük dikdörtgenin merkezinden (dilim kestiriminin merkeze duyarlılığı)
+  const dmPikseller = halkaPikselleri(mozaik, disHalka, dd.merkez, yk0.icM, yk0.disM);
+  const dmDilim = yk0.dilim ? halkaOzeti(dmPikseller, azimut(dd.merkez, giris.konum), (yk0.dilim.yariAciDerece * Math.PI) / 180) : null;
+  const icPikseller = halkaIciPikseller(mozaik, disHalka);
+  // Ana girişi çevreleyen dört ham piksel (kapı eşiği zemin seviyesindedir)
+  const gid = Number(/node\/(\d+)/.exec(yk0.giris ?? '')?.[1] ?? giris.id);
+  const yGiris = tumGirisler.find((x) => x.id === gid);
+  if (!yGiris) throw new Error(`${p.id}: yükseklik girişi ${yk0.giris} OSM'de entrance=main olarak yok`);
+  const dort = girisPikselleri(mozaik, yGiris);
+  const girisMedyani = (dort.degerler[1] + dort.degerler[2]) / 2;
+  const hSecilen = yk0.yontem === 'giris-pikselleri' ? girisMedyani : yk0.yontem === 'halka-dilimi-medyani' && girisDilimi ? girisDilimi.medyan : tumHalka.medyan;
   const dilimler: Record<string, HalkaOzeti & { merkezDerece: number }> = {};
   for (let k = 0; k < 4; k++) {
     const y = (dd.uzunEksen + (k * Math.PI) / 2) % (2 * Math.PI);
     dilimler[['eksen+', 'dik+', 'eksen−', 'dik−'][k]] = { merkezDerece: yuvarla((y * 180) / Math.PI, 1), ...yuvarlaOzet(halkaOzeti(pikseller, y, Math.PI / 4)) };
   }
   const platform: PlatformDuzeltmesi = {
-    tur: 'platform', id: p.id, merkez, eksen: dd.uzunEksen, uzun, kisa, h: Math.round(halka.medyan * 10) / 10,
+    tur: 'platform', id: p.id, merkez, eksen: dd.uzunEksen, uzun, kisa, h: Math.round(hSecilen * 10) / 10,
     gecis: p.gecisM as number, egim: Math.tan((sev.dolguEgimSiniriDerece * Math.PI) / 180), yarmaEgim: Math.tan((sev.yarmaEgimSiniriDerece * Math.PI) / 180),
     diz: sev.diz, etkiYaricapi: sev.etkiYaricapiM,
   };
@@ -474,12 +510,21 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
       giris: { osm: `osm:node/${giris.id}`, merkezeM: yuvarla(Math.hypot(giris.konum.e - merkez.e, giris.konum.n - merkez.n), 1), platformKenarinaM: yuvarla(girisUzak, 2), yonDerece: yuvarla((girisYonu * 180) / Math.PI, 1) },
       yukseklik: {
         hM: platform.h,
-        kaynak: yk0.dilim
-          ? `Copernicus GLO-30 DSM: OSM dış halkasının ${yk0.icM}–${yk0.disM} m dışındaki halkanın, ana girişe (osm:node/${giris.id}, merkezden ${yuvarla((girisYonu * 180) / Math.PI, 1)}°) bakan ±${yk0.dilim.yariAciDerece}° dilimindeki ${halka.piksel} ham pikselin medyanı`
-          : `Copernicus GLO-30 DSM: OSM dış halkasının ${yk0.icM}–${yk0.disM} m dışındaki ${halka.piksel} ham pikselin medyanı`,
-        p10M: yuvarla(halka.p10), p90M: yuvarla(halka.p90),
-        tumHalka: yuvarlaOzet(tumHalka),
-        dilimler,
+        yontem: yk0.yontem,
+        kaynak: yk0.yontem === 'giris-pikselleri'
+          ? `Copernicus GLO-30 DSM: ana girişi (osm:node/${yGiris.id}) çevreleyen dört ham pikselin medyanı (${dort.degerler.map((v) => yuvarla(v, 2)).join(' / ')} m)`
+          : yk0.yontem === 'halka-dilimi-medyani'
+            ? `Copernicus GLO-30 DSM: OSM dış halkasının ${yk0.icM}–${yk0.disM} m dışındaki halkanın ana girişe bakan ±${yk0.dilim?.yariAciDerece}° dilimindeki ham piksellerin medyanı`
+            : `Copernicus GLO-30 DSM: OSM dış halkasının ${yk0.icM}–${yk0.disM} m dışındaki halkanın ham piksellerinin medyanı`,
+        girisPikselleri: { giris: `osm:node/${yGiris.id}`, degerlerM: dort.degerler.map((v) => yuvarla(v, 2)), medyanM: yuvarla(girisMedyani), bilineerM: yuvarla(dort.bilineer) },
+        karsilastirma: {
+          not: 'Seçilmeyen kestirimler. Halka (MIMARI.md §5.3) sırtın dik yamaçlarına düşüyor; giriş dilimi 18 piksellik iki tepeli bir dağılımın medyanı ve merkeze duyarlı (merkez 5,7 m kayınca 1.935,5 → 1.938,4 m).',
+          tumHalka: yuvarlaOzet(tumHalka),
+          girisDilimiAgirlikMerkezinden: girisDilimi ? { ...yuvarlaOzet(girisDilimi), yonDerece: yuvarla((girisYonu * 180) / Math.PI, 1) } : null,
+          girisDilimiDikdortgenMerkezinden: dmDilim ? yuvarlaOzet(dmDilim) : null,
+          halkaIcindekiPiksellerinMedyani: { medyanM: yuvarla(yuzdelik(icPikseller, 50)), piksel: icPikseller.length, not: 'bina çatıları da içinde (DSM)' },
+          dilimler,
+        },
         merkezdeDsmM: yuvarla(tabanM(merkez.e, merkez.n)),
         durum: p.durum,
       },
