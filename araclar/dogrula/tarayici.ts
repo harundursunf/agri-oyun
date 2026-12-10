@@ -58,6 +58,20 @@ export async function tarayiciAc(gpu: GpuKipi = 'yerel'): Promise<Browser> {
   return chromium.launch({ channel: 'msedge', headless: true, args });
 }
 
+/**
+ * CSS geçişleri ve animasyonları sayfa yüklenmeden kapatılır (Playwright'ın animations: 'disabled'
+ * seçeneğine benzer, ama görüntü anında değil baştan). Neden [ölçüldü, 2026-12-10, eski server.js ile]:
+ * 2B'de .y-yer yazılarının opaklık geçişi bitse de Edge "Doğubayazıt" yazısını kimi çalıştırmada
+ * ~0,2 px kaymış tarıyor (aynı DOM, aynı getBoundingClientRect); taze sayfaların yaklaşık yarısında
+ * 715 piksel fark çıkıyordu. Ayrıca 2B ilçeye girerken paftayı geçişin ortasında ölçüyor; görüntü
+ * zamanlamaya bağlı kalıyor. Geçişler ve CSS animasyonları kapalıyken üç 2B sayfasında 8/8 çalıştırma
+ * birebir aynı. 2B dosyalarına dokunulmaz; yalnız test tarayıcısına bir <style> eklenir. Web Animations
+ * API (element.animate) etkilenmez; 2B onu reducedMotion ile zaten 1 ms'ye indiriyor.
+ * Taban görüntüleri (taban/2b-*.png) de bu kipte, taşımadan önceki kodla (0950cbc, eski server.js) alındı.
+ */
+const GECIS_KAPAT_CSS =
+  '*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}';
+
 /** Sayfa hatalarını toplar: konsol hatası ya da pageerror tek başına başarısızlıktır. */
 export async function sayfaAc(tarayici: Browser, hatalar: string[]): Promise<Page> {
   const baglam = await tarayici.newContext({
@@ -67,6 +81,16 @@ export async function sayfaAc(tarayici: Browser, hatalar: string[]): Promise<Pag
     locale: 'tr-TR',
     timezoneId: 'Europe/Istanbul',
   });
+  await baglam.addInitScript((css: string) => {
+    const ekle = () => {
+      const s = document.createElement('style');
+      s.dataset.agriTest = 'gecis-kapat';
+      s.textContent = css;
+      document.head.append(s);
+    };
+    if (document.head) ekle();
+    else document.addEventListener('DOMContentLoaded', ekle, { once: true });
+  }, GECIS_KAPAT_CSS);
   const sayfa = await baglam.newPage();
   sayfa.on('console', (m) => {
     if (m.type() === 'error') hatalar.push(`konsol: ${m.text()}`);
