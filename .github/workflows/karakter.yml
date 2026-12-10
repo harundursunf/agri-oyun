@@ -1,0 +1,36 @@
+# S0 saplaması → P7. Oyuncu karakteri: MPFB + Blender 5.2.5, elle tetiklenir (MIMARI.md §8.1, §8.2).
+# workflow_dispatch'in GitHub'da görünmesi için dosyanın main'de olması gerekir; bu yüzden S0 ekledi.
+# P7 gerçek adımları yazar (Blender, MPFB, UAL, gltf-transform, KTX2); girdi adları sabittir.
+name: karakter
+
+on:
+  workflow_dispatch:
+    inputs:
+      karakterler:
+        description: "Üretilecek karakterler, virgülle (araclar/veri/karakterler.json anahtarları)"
+        required: false
+        type: string
+        default: "deneme-kadin,deneme-erkek"
+      proxy_karsilastirma:
+        description: "Karşılaştırma için *_generic proxy ile de üret (evet/hayir)"
+        required: false
+        type: choice
+        options:
+          - evet
+          - hayir
+        default: evet
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender
+  cancel-in-progress: false
+
+jobs:
+  karakter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Saplama
+        run: echo saplama
