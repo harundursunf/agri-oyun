@@ -1,0 +1,9 @@
+{
+  "aciklama": "Performans bütçesi (MIMARI.md §9; değerler ortak/sozlesme.ts KADEMELER ile aynı). olcum.ts ve boyut.ts okur. cpuP95Ms: CPU kare süresinin 95. yüzdeliği (güncelleme + gönderim), cpuYavaslatma kat CPU yavaşlatmalı ölçümde; farklı yavaşlatmayla ölçülürse CPU denetimi atlanır. cagriEnCok ve ucgenEnCok gölge geçişleri dahil karedeki en büyük değer. inenMB: ilk girişte inen toplam (sıkıştırılmış aktarım).",
+  "jsGzKB": { "dunya": 300 },
+  "kademeler": {
+    "dusuk": { "cpuP95Ms": 20, "cpuYavaslatma": 4, "cagriEnCok": 100, "ucgenEnCok": 300000, "inenMB": 25 },
+    "orta": { "cpuP95Ms": 8, "cpuYavaslatma": 1, "cagriEnCok": 200, "ucgenEnCok": 750000, "inenMB": 25 },
+    "yuksek": { "cpuP95Ms": 8, "cpuYavaslatma": 1, "cagriEnCok": 400, "ucgenEnCok": 1500000, "inenMB": 25 }
+  }
+}

@@ -22,7 +22,7 @@ S0 (ortak sözleşme ve yürüyen iskelet) bitti; aşağıdaki paketler birbirin
 | **P6** Etkileşim, kayıt, yer bilgisi | `paket/p6-etkilesim` | `web/dunya/src/{etkilesim,icerik,kayit,arayuz}/**` (`icerik/yerler.json` dahil), `ortak/kayit/**`, `araclar/dogrula/senaryolar/etkilesim.ts` | tetik → yer bilgisi → ziyaret → yenilemede geri gelir; her bilgi kaynaklı; `agri-kayit-1`'e dokunulmaz; künyede bütün atıflar; 2B farkı 0 |
 | **P7** Bulut modelleri | `paket/p7-bulut` | `.github/workflows/{karakter,saray}.yml`, `blender/**`, `araclar/bulut.mjs`, `araclar/model/{sikistir,denetle}.ts`, `araclar/model/butce.json`, `araclar/veri/{saray-olculer,karakterler}.json`, `statik/model/{oyuncu,saray}.*`, `statik/model/deneme/**`, `web/deneme/**` | iş akışı ≤ 30 dk yeşil; `model:denetle` geçer; saray tabanı json'daki ölçüye ± 0,1 m |
 
-`araclar/veri/veri.test.ts` bu iki veri dosyasının biçimini denetler; `bolgeler.json` bölümü P2'nin, `saray-olculer.json` bölümü P7'nin. Testler kaynağın yanında `*.test.ts` olarak durur ve kaynağın sahibine aittir.
+`araclar/veri/veri.test.ts` bu iki veri dosyasının biçimini denetler; `bolgeler.json` bölümü P2'nin, `saray-olculer.json` bölümü P7'nin. Testler kaynağın yanında `*.test.ts` olarak durur ve kaynağın sahibine aittir. `npm test` `araclar/onbellek/**` ve `araclar/_arastirma/**` altını çalıştırmaz (önbellekteki indirilmiş dosyalar güvenilmez veridir).
 
 **Kimsenin değiştirmediği dosyalar:**
 - 2B prototip: `web/index.html`, `web/css/**`, `web/js/**`, `web/fonts/**`, `statik/veri/harita.json` (yalnız `npm run harita` üretir). İçeriği değişmez (MIMARI.md §0, §7).
@@ -80,9 +80,11 @@ Sonra paketin kendi kabulü (yukarıdaki tablo; ayrıntısı `belgeler/ilk-dilim
 - **`goruntu.ts`**: `npm run goruntu -- --sayfa <yol> [--cikti <png>] [--kok <url>] [--gpu yerel|yazilim] [--bekle hazir|yukleme] [--taban <png> --esik 0]`. `--kok` verilmezse rastgele portta kendi Vite sunucusunu açar. 3B sayfalarında `<html data-durum="hazir">` bekler. Konsol hatası, `pageerror`, `data-durum="hata"`, zaman aşımı ya da tek renk görüntü çıkış kodunu 1 yapar. Çıktı: `ciktilar/goruntu/`.
 - **`senaryo.ts`**: `npm run senaryo -- <ad> [--veri ornek|sentetik|v1] [--kademe dusuk|orta|yuksek] [--yavaslat 4] [--kok <url>] [--gpu yerel|yazilim]`. `senaryolar/<ad>.ts` dosyasının `export async function calistir(b: SenaryoBaglami)` fonksiyonunu çalıştırır. Bağlam (`tipler.ts`): `sayfa`, `ac(url)`, `dunyaAdresi(ek)`, `goruntu(ad)`, `testIslevi(ad, ...arg)`, `bekle(ms)`, `basKlavye(tus, ms)`, `kanit(kosul, ileti)`, `olc()`, `rapor(ad, deger)`. Örnek: `senaryolar/iskelet.ts`. Çıktı: `ciktilar/senaryo/<ad>/`.
 - **`karsilastir.ts`**: iki PNG'nin piksel farkı (sharp). `node araclar/dogrula/karsilastir.ts a.png b.png [--fark fark.png] [--esik 0]`.
+- **`olcum.ts`**: `npm run olcum -- [--veri ornek|sentetik|v1] [--kademe orta] [--sure 120] [--yavaslat 4] [--derinlik …] [--butce-dosyasi <json>] [--kok <url>]`. Sayfayı `?olcum` ile açar (oyuncu `bolge.olcumYolu` boyunca hızlı koşar); CPU kare süresi (p50/p95/en büyük), GPU süresi, `renderer.info` (gölge geçişleri dahil çağrı ve üçgen), doku ve geometri sayısı, inen bayt → `ciktilar/olcum/<tarih>.json`. `butce.json`'daki kademe sınırları aşılırsa 1 ile çıkar. Yayın baytı için `--kok` ile `npm start`'a bağlanın.
+- **`boyut.ts`**: `npm run build && npm run boyut [-- --sayfa hepsi]`. Derlenmiş sayfanın JS'i (gzip): ilk yükleme + ertelenen parçalar; `rapier-*.js` ayrı ve bütçe dışı. dunya > 300 KB ise 1.
 - Görüntüler 1280 × 720, `deviceScaleFactor` 1, `reducedMotion: 'reduce'` ile alınır. Araç sayfaya CSS geçişlerini ve animasyonlarını kapatan bir `<style>` ekler: 2B yazılarının taranması geçişlerle kararsız kalıyordu (ayrıntı `tarayici.ts`'te). Taban görüntüleri de bu kipte, taşımadan önceki kodla alındı.
 
-**Test kancası.** `/dunya/?test` ile `window.__agriTest` açılır. S0 iskeletinin işlevleri: `konum()`, `anlik()`, `isinla(e, n, h?, yon?)`, `kademe()`, `orijin()`, `arazi()`, `yukseklik(e, n)`, `etkin()`, `ziyaretler()`, `kare()`, `cizim()`, `son()`. Paketler yenilerini `b.test?.islevEkle(ad, f)` ile kendi modüllerinden ekler; var olanların anlamını değiştirmez.
+**Test kancası.** `/dunya/?test` ile `window.__agriTest` açılır. S0 iskeletinin işlevleri: `konum()`, `anlik()`, `isinla(e, n, h?, yon?)`, `kademe()`, `orijin()`, `arazi()`, `yukseklik(e, n)`, `etkin()`, `ziyaretler()`, `kare()`, `cizim()`, `son()`. P1'in ekledikleri: `duraklat(neden)`, `surdur(neden)`, `durakli()`, `kademeKaynagi()`, `kaliteSec(ad|null)`, `baglamKaybet()`, `kareHizi()`, `pikselOrani()`, `kuyruk()`, `olcumYolu()`, `olcumAl(sifirla?)`, `dokuDizisiDene(boy)`, `gorsel()`, `derinlikKipi()`, `derinlikTesti()`, `gunesTesti()` (ayrıntı: `web/dunya/src/cekirdek/README.md`). `son().kareMs` karenin CPU süresidir, RAF aralığı değil. Test kipinde saat sabittir: her karede tam bir sabit adım. Paketler yenilerini `b.test?.islevEkle(ad, f)` ile kendi modüllerinden ekler; var olanların anlamını değiştirmez.
 
 ## Kod kuralları
 
@@ -98,4 +100,4 @@ Sonra paketin kendi kabulü (yukarıdaki tablo; ayrıntısı `belgeler/ilk-dilim
 
 - `C:\KürtçeReels`'e yalnız okunur; hiçbir dosyası değiştirilmez, `.gemini-key*` açılmaz.
 - Gizli bilgi (anahtar, `.env`) commit edilmez.
-- `.github/workflows/dogrula.yml` P1'indir; push'larda Actions dakikası harcar, bilinçli eklenir.
+- `.github/workflows/dogrula.yml` P1'indir. Yalnız `main`'e push, PR ve elle tetiklenir; yalnız `.md` değişikliğinde çalışmaz (gizli depo, ayda 2.000 dakika). Yeni tetik eklemeyin.
