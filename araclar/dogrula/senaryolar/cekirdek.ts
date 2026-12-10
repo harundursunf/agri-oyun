@@ -3,7 +3,8 @@
 //      ?kalite yokken bir sonraki açılışta geçerli olur.
 //   2. Derinlik: varsayılan kip bu makinede 'ters-f32'; 25 km'de 20 m aralıklı iki düzlemde öndekinin rengi
 //      piksellerin ≥ %99,9'unda. Üç kipin kare süresi ve test sonucu ciktilar/olcum/derinlik-<kip>.json'a.
-//   3. Duraklatma: duraklat('gizli') ve duraklat('menu') sonrası 1 s'de çizilen kare 0; surdur sonrası > 0.
+//   3. Duraklatma: duraklat('gizli') ve duraklat('menu') sonrası 1 s'de çizilen kare 0; surdur sonrası > 0 (ilk kare
+//      en çok 10 s beklenir: GPU'suz sunucuda SwiftShader ile bir kare ≈ 0,8 s sürüyor, 1 s'de kare çıkmayabiliyor).
 //      (Plandaki 'sahne' nedeni kullanıcı kararıyla kalktı: iframe sahne köprüsü yok; MIMARI.md §6.2.)
 //   4. Bağlam kaybı: WEBGL_lose_context.loseContext() → sayfa yeniden yüklenir → data-durum yeniden 'hazir'.
 //   5. Veri yok: ?veri=sentetik ile olmayan bir bölge → data-durum 'hata' ve ayrıntıda '?veri=ornek' yolu
@@ -147,7 +148,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
 
   // 3. Duraklatma
   await b.ac(dunya(''));
-  const duraklatma: Record<string, { durakken: number; surunce: number }> = {};
+  const duraklatma: Record<string, { durakken: number; surunce: number; ilkKareMs: number }> = {};
   for (const neden of ['gizli', 'menu'] as const) {
     await b.testIslevi('duraklat', neden);
     await b.bekle(100); // çizilmekte olan kare bitsin
@@ -155,11 +156,15 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
     await b.bekle(1000);
     const k1 = await b.testIslevi<number>('kare');
     await b.testIslevi('surdur', neden);
-    await b.bekle(1000);
-    const k2 = await b.testIslevi<number>('kare');
-    duraklatma[neden] = { durakken: k1 - k0, surunce: k2 - k1 };
+    const t0 = Date.now();
+    let k2 = k1;
+    while (k2 === k1 && Date.now() - t0 < 10_000) {
+      await b.bekle(100);
+      k2 = await b.testIslevi<number>('kare');
+    }
+    duraklatma[neden] = { durakken: k1 - k0, surunce: k2 - k1, ilkKareMs: Date.now() - t0 };
     b.kanit(k1 - k0 === 0, `duraklat('${neden}') sonrası 1 s'de ${k1 - k0} kare çizildi`);
-    b.kanit(k2 - k1 > 0, `surdur('${neden}') sonrası kare çizilmedi`);
+    b.kanit(k2 - k1 > 0, `surdur('${neden}') sonrası 10 s'de kare çizilmedi`);
   }
   b.rapor('duraklatma', duraklatma);
 

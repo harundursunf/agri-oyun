@@ -18,9 +18,10 @@
 //     farklı piksel ≤ %0,5 (4.608). Neden [ölçüldü, uzak koşular 2026-12-10/11]: sahne sayfası kimi makine ve
 //     oturumlarda tek bir satırda (y = 701, sayfa kenarının hemen altı; kenar alt-piksel konumda) ±1–2 düzey
 //     farklı taranıyor: 1.236 piksel (bir oturumda 1.256 ve 1.490). Bir koşuda 22 oturumun hepsinde, başka
-//     bir koşuda iki oturumdan birinde görüldü; aynı makinede yeni tarayıcı açmak düzeltmiyor. 2B dosyalarına
-//     dokunulamadığı için (sayfa animasyonu, alt-piksel kenar) ölçüt bu gürültüye göre konur. Gerçek bir
-//     gerileme (eksik yazı tipi, CSS, yanlış MIME, kayan öğe) birkaç düzeyden büyük fark verir.
+//     bir koşuda iki oturumdan birinde görüldü (iki ayrı EPYC makinesinde de); aynı makinede yeni tarayıcı açmak
+//     düzeltmiyor, CSS animasyonlarını tamamen kapatmak da (animation: none → 1.265 piksel, ±2) [denendi]. 2B
+//     dosyalarına dokunulamadığı için ölçüt bu gürültüye göre konur. Gerçek bir gerileme (eksik yazı tipi, CSS,
+//     yanlış MIME, kayan öğe) birkaç düzeyden büyük fark verir.
 //   - Soğuk Vite sunucusunda (bağımlılıklar ilk kez hazırlanırken) atla sayfasının üst döşeme satırı (y < 256)
 //     ±14 düzeyle farklı taranabiliyor (5.879 piksel). Bu yüzden ölçütü geçemeyen sayfa YENİ bir tarayıcıda en
 //     çok `deneme` tura kadar yeniden alınır.
