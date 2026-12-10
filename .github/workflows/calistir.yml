@@ -22,6 +22,11 @@ on:
         required: false
         type: string
         default: ""
+      dal:
+        description: "Kodu alınacak dal (boşsa iş akışının başlatıldığı dal). İş akışı main'den başlar, kod bu daldan gelir."
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -36,6 +41,8 @@ jobs:
       AGRI_ONBELLEK: ${{ github.workspace }}/araclar/onbellek
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.dal || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24

@@ -2,11 +2,14 @@
 // Geliştirme bilgisayarı (7,4 GB RAM, ayrı GPU yok) yorulmasın diye kurulum, build, tarayıcı görüntüleri ve veri üretimi buradan yapılır.
 //
 // Kullanım:
-//   node araclar/uzak.mjs "<komut>" [--ref <dal>] [--cikti "<yol> <yol>"] [--bekle-dk 9]
+//   node araclar/uzak.mjs "<komut>" [--dal <dal>] [--cikti "<yol> <yol>"] [--bekle-dk 9]
 //   node araclar/uzak.mjs --izle <calisma_id> [--bekle-dk 9]     → yarıda kalan beklemeyi sürdürür
 //
 // Notlar:
-// - --ref verilmezse geçerli dal kullanılır. Dal GitHub'a gönderilmiş (push) olmalı; uzakta o daldaki kod çalışır.
+// - --dal verilmezse komutun çalıştırıldığı klasörün (worktree dahil) geçerli dalı kullanılır. Dal GitHub'a
+//   gönderilmiş (push) olmalı; uzakta o daldaki kod çalışır. İş akışı dosyası her zaman main'den gelir, bu yüzden
+//   calistir.yml'si olmayan eski dallar da çalıştırılabilir. Başka bir worktree'den çağırırken mutlak yol ver:
+//   node c:/agrioyun/araclar/uzak.mjs "<komut>" --dal paket/p1-cekirdek
 // - Uzakta önce 'npm ci' yapılır; komut depo kökünde bash ile çalışır. Ham veri önbelleği koşular arasında saklanır.
 // - Çıktı ciktilar/uzak/<calisma_id>/ altına açılır (uzaktaki ciktilar/ klasörü + calistir-gunluk.txt).
 // - Tek çağrı en çok --bekle-dk dakika bekler (varsayılan 9). Bitmediyse --izle ile sürdürülür. Çıkış kodu:
@@ -112,15 +115,15 @@ const izleId = secenek('--izle', null);
 if (izleId) {
   await izle(izleId, bekleDk);
 } else {
-  const ref = secenek('--ref', spawnSync('git', ['branch', '--show-current'], { encoding: 'utf8', cwd: KOK }).stdout.trim());
+  const dal = secenek('--dal', secenek('--ref', spawnSync('git', ['branch', '--show-current'], { encoding: 'utf8', cwd: process.cwd() }).stdout.trim()));
   const cikti = secenek('--cikti', '');
   const komut = argv.join(' ').trim();
   if (!komut) { console.error('komut verilmedi. Kullanım: node araclar/uzak.mjs "<komut>" [--ref <dal>]'); process.exit(2); }
-  const etiket = `${ref.replace(/[^\w.-]+/g, '-')}-${Date.now().toString(36)}`;
+  const etiket = `${dal.replace(/[^\w.-]+/g, '-')}-${Date.now().toString(36)}`;
   await ist(`/actions/workflows/${IS_AKISI}/dispatches`, {
-    method: 'POST', body: JSON.stringify({ ref, inputs: { komut, cikti, etiket } }),
+    method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { komut, cikti, etiket, dal } }),
   });
-  console.log(`[${saat()}] başlatıldı: dal ${ref} · ${komut}`);
+  console.log(`[${saat()}] başlatıldı: dal ${dal} · ${komut}`);
   const c = await calismayiBul(etiket, Date.now() + 120000);
   console.log(`koşu: ${c.id}  ${c.html_url}`);
   await izle(c.id, bekleDk);
