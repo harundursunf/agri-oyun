@@ -1,0 +1,417 @@
+{
+  "surum": 1,
+  "id": "dogubayazit",
+  "ad": "Doğubayazıt",
+  "ilce": "dogubayazit",
+  "kokler": [
+    {
+      "z": 3,
+      "x": 4,
+      "y": 2
+    },
+    {
+      "z": 3,
+      "x": 5,
+      "y": 2
+    },
+    {
+      "z": 3,
+      "x": 6,
+      "y": 2
+    },
+    {
+      "z": 3,
+      "x": 7,
+      "y": 2
+    },
+    {
+      "z": 3,
+      "x": 4,
+      "y": 3
+    },
+    {
+      "z": 3,
+      "x": 5,
+      "y": 3
+    },
+    {
+      "z": 3,
+      "x": 6,
+      "y": 3
+    },
+    {
+      "z": 3,
+      "x": 7,
+      "y": 3
+    },
+    {
+      "z": 3,
+      "x": 4,
+      "y": 4
+    },
+    {
+      "z": 3,
+      "x": 5,
+      "y": 4
+    },
+    {
+      "z": 3,
+      "x": 6,
+      "y": 4
+    },
+    {
+      "z": 3,
+      "x": 7,
+      "y": 4
+    },
+    {
+      "z": 3,
+      "x": 4,
+      "y": 5
+    },
+    {
+      "z": 3,
+      "x": 5,
+      "y": 5
+    },
+    {
+      "z": 3,
+      "x": 6,
+      "y": 5
+    },
+    {
+      "z": 3,
+      "x": 7,
+      "y": 5
+    }
+  ],
+  "oynanabilir": [
+    [
+      417000,
+      4371000
+    ],
+    [
+      429000,
+      4371000
+    ],
+    [
+      429000,
+      4383000
+    ],
+    [
+      417000,
+      4383000
+    ]
+  ],
+  "orijin": {
+    "e": 425142,
+    "n": 4374888,
+    "h": 1935.5
+  },
+  "baslangic": {
+    "e": 424901.117,
+    "n": 4374498.229,
+    "h": 1905.226,
+    "yon": 0.553559
+  },
+  "gorusYaricapi": 56000,
+  "tetikler": [
+    {
+      "id": "ishak-pasa-sarayi",
+      "tur": "yer",
+      "yer": "ishak-pasa-sarayi",
+      "alan": {
+        "tur": "daire",
+        "e": 425196.744,
+        "n": 4374861.281,
+        "yaricap": 12
+      },
+      "istem": "İshak Paşa Sarayı · incele [E]",
+      "kaynak": "osm:node/14122206741"
+    }
+  ],
+  "yapilar": [
+    {
+      "id": "ishak-pasa-sarayi",
+      "model": "model/saray.glb",
+      "konum": {
+        "e": 425139.078,
+        "n": 4374884.241,
+        "h": 1935.5
+      },
+      "yon": 2.019549,
+      "taban": {
+        "en": 50,
+        "boy": 115
+      },
+      "olcuKaynagi": "araclar/veri/saray-olculer.json#taban",
+      "durum": "taslak"
+    }
+  ],
+  "testKameralari": {
+    "saray-onu": {
+      "konum": {
+        "e": 425252.488,
+        "n": 4374839.087,
+        "h": 1936.264
+      },
+      "hedef": {
+        "e": 425139.078,
+        "n": 4374884.241,
+        "h": 1945.5
+      }
+    },
+    "ust-2km": {
+      "konum": {
+        "e": 424727.684,
+        "n": 4374323.782,
+        "h": 3935.5
+      },
+      "hedef": {
+        "e": 425142,
+        "n": 4374888,
+        "h": 1935.5
+      }
+    },
+    "dogubayazit-300m": {
+      "konum": {
+        "e": 420898,
+        "n": 4378034,
+        "h": 1891.843
+      },
+      "hedef": {
+        "e": 439846.04,
+        "n": 4394912.067,
+        "h": 5118.5
+      }
+    },
+    "karakter": {
+      "konum": {
+        "e": 424898.751,
+        "n": 4374494.401,
+        "h": 1907.426
+      },
+      "hedef": {
+        "e": 424906.374,
+        "n": 4374506.736,
+        "h": 1908.344
+      }
+    }
+  },
+  "olcumYolu": [
+    {
+      "e": 424901.117,
+      "n": 4374498.229,
+      "h": 1905.226
+    },
+    {
+      "e": 424912.834,
+      "n": 4374476.145,
+      "h": 1908.037
+    },
+    {
+      "e": 424924.551,
+      "n": 4374454.061,
+      "h": 1910.46
+    },
+    {
+      "e": 424936.525,
+      "n": 4374432.116,
+      "h": 1912.686
+    },
+    {
+      "e": 424954.874,
+      "n": 4374419.446,
+      "h": 1914.795
+    },
+    {
+      "e": 424968.485,
+      "n": 4374437.61,
+      "h": 1916.704
+    },
+    {
+      "e": 424967.207,
+      "n": 4374462.531,
+      "h": 1918.356
+    },
+    {
+      "e": 424962.372,
+      "n": 4374487.011,
+      "h": 1919.739
+    },
+    {
+      "e": 424962.107,
+      "n": 4374511.929,
+      "h": 1920.824
+    },
+    {
+      "e": 424969.432,
+      "n": 4374535.737,
+      "h": 1921.568
+    },
+    {
+      "e": 424982.376,
+      "n": 4374557.027,
+      "h": 1921.986
+    },
+    {
+      "e": 424998.471,
+      "n": 4374576.127,
+      "h": 1922.193
+    },
+    {
+      "e": 425017.414,
+      "n": 4374592.402,
+      "h": 1922.278
+    },
+    {
+      "e": 425037.636,
+      "n": 4374607.1,
+      "h": 1922.522
+    },
+    {
+      "e": 425057.549,
+      "n": 4374622.214,
+      "h": 1923.51
+    },
+    {
+      "e": 425076.362,
+      "n": 4374638.631,
+      "h": 1925.457
+    },
+    {
+      "e": 425092.209,
+      "n": 4374657.872,
+      "h": 1927.893
+    },
+    {
+      "e": 425103.529,
+      "n": 4374680.07,
+      "h": 1930.1
+    },
+    {
+      "e": 425111.551,
+      "n": 4374703.74,
+      "h": 1931.661
+    },
+    {
+      "e": 425121.08,
+      "n": 4374726.821,
+      "h": 1932.671
+    },
+    {
+      "e": 425133.909,
+      "n": 4374748.271,
+      "h": 1933.393
+    },
+    {
+      "e": 425147.55,
+      "n": 4374769.218,
+      "h": 1934.067
+    },
+    {
+      "e": 425162.005,
+      "n": 4374789.59,
+      "h": 1934.992
+    },
+    {
+      "e": 425180.834,
+      "n": 4374805.966,
+      "h": 1936.326
+    },
+    {
+      "e": 425202.794,
+      "n": 4374817.569,
+      "h": 1937.967
+    },
+    {
+      "e": 425199.769,
+      "n": 4374839.425,
+      "h": 1937.79
+    },
+    {
+      "e": 425196.744,
+      "n": 4374861.281,
+      "h": 1935.819
+    }
+  ],
+  "duzeltmeler": [
+    {
+      "id": "saray-yolu",
+      "aciklama": "İshak Paşa Sarayı yolu yatağı: 8 m genişlikte enine eğimi sıfır, boyuna eğimi yumuşatılmış yatak; kenarlarda 8 m yumuşak geçiş. Köprü parçaları atlanır.",
+      "kaynak": "geometri: OpenStreetMap 'İshak Paşa Sarayı yolu' (ref 04-28, highway=secondary), anlık görüntü 2026-12-10T13:46Z; genişlik, omuz ve yumuşatma ölçeği tahmin (OSM'de width yok)",
+      "durum": "tahmin"
+    },
+    {
+      "id": "saray-platformu",
+      "aciklama": "İshak Paşa Sarayı platformu: 115 × 50 m düz taban; merkez ve uzun eksen OSM dış halkasının en küçük dikdörtgeninden; yükseklik, sarayın 40–100 m dışındaki halkanın ana girişe bakan diliminin DSM medyanı; kenarda 15 m yumuşak geçiş.",
+      "kaynak": "taban 115 × 50 m: TDV İslâm Ansiklopedisi (Eyice), Yıldırım 2011, Kültür Portalı (saray-olculer.json#taban); merkez ve eksen: osm:relation/1382693; ana giriş: osm:node/14122206741; yükseklik: Copernicus GLO-30 DSM, giriş dilimi medyanı (hesap)",
+      "durum": "tahmin"
+    }
+  ],
+  "uretim": {
+    "tarih": "2026-12-10",
+    "arac": "araclar/arazi/uret.ts",
+    "gitSha": "a53d51d823a0d790fe7c1a4a67f436ac423b0c5d",
+    "girdiler": [
+      {
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
+        "sha256": "5c48413dd42583cc5a34ab13370d3383f8d25274b94e1eb52ab7c74cc2f36649",
+        "lisans": "Copernicus DEM EULA (GLO-30); atıf metni ortak/atiflar.ts 'copernicus-dem'"
+      },
+      {
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E044_00_DEM.tif",
+        "sha256": "ede200d13e34f3007e343946e66b872daf0ba998873e28bc92fe37c616b9fcab",
+        "lisans": "Copernicus DEM EULA (GLO-30); atıf metni ortak/atiflar.ts 'copernicus-dem'"
+      },
+      {
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N39_00_E043_00_DEM.tif",
+        "sha256": "5ed5cfe70ab0c83afdbd342000d3a6bcbff29e92eb2d78aa617f13d5d5855874",
+        "lisans": "Copernicus DEM EULA (GLO-30); atıf metni ortak/atiflar.ts 'copernicus-dem'"
+      },
+      {
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N39_00_E044_00_DEM.tif",
+        "sha256": "611e6b7a5238a3cf041aa337a75c5fb706b3ea276280285c9801f5d75dc2ea2c",
+        "lisans": "Copernicus DEM EULA (GLO-30); atıf metni ortak/atiflar.ts 'copernicus-dem'"
+      },
+      {
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N40_00_E043_00_DEM.tif",
+        "sha256": "618e8f8c33d741a4cd0e51d4b4ce8c43964655d65b18b044fbaedf1efab43d23",
+        "lisans": "Copernicus DEM EULA (GLO-30); atıf metni ortak/atiflar.ts 'copernicus-dem'"
+      },
+      {
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N40_00_E044_00_DEM.tif",
+        "sha256": "69ef18ef453ce180337774a790a04d004e262a580ef102505eed32d2e278c2ed",
+        "lisans": "Copernicus DEM EULA (GLO-30); atıf metni ortak/atiflar.ts 'copernicus-dem'"
+      },
+      {
+        "url": "git:araclar/arazi/anlik/osm-dogubayazit.json",
+        "sha256": "a15b9d5fd9d497f76a6492899182b7917cf6316f69c858dbcfacc00f0c3bd967",
+        "lisans": "ODbL 1.0; © OpenStreetMap katkıda bulunanları"
+      },
+      {
+        "url": "git:araclar/veri/bolgeler.json",
+        "sha256": "644704e9134acbea3cafe819c8863bb9f05d2c3bd55f91c1313840d199a7c3e5",
+        "lisans": "proje verisi"
+      },
+      {
+        "url": "git:araclar/veri/saray-olculer.json",
+        "sha256": "7606b49703502e5a8fe2d52a537342ec24ba04db70fc56616a22a4fd03e79875",
+        "lisans": "proje verisi"
+      },
+      {
+        "url": "git:araclar/veri/duzeltmeler.geojson",
+        "sha256": "b3869897d8ecbd9849ce4add07cb6eb0223b436a5a419d14bfb490231907820a",
+        "lisans": "proje verisi"
+      },
+      {
+        "url": "git:araclar/veri/agri-ham.json",
+        "sha256": "ace7d2da434194426c43ea85e8d0de664c169e7b27065b647ade6990b02c240b",
+        "lisans": "ODbL 1.0; © OpenStreetMap katkıda bulunanları"
+      }
+    ],
+    "parametre": {
+      "bolgeler": "araclar/veri/bolgeler.json#dogubayazit"
+    }
+  }
+}
