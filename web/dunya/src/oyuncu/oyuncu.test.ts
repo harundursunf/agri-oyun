@@ -1,4 +1,4 @@
-// P5 oyuncu testleri: hareket modeli ve animasyon karışımı; gerçek fizik modülü (fizik/index.ts) Rapier'i
+// P5 oyuncu testleri: hareket modeli; gerçek fizik modülü (fizik/index.ts) Rapier'i
 // Node'da dinamik import ile yükler. 3 km yürüyüşte orijin kayar ve hiçbir adımda konum sıçramaz.
 
 import assert from 'node:assert/strict';
@@ -11,7 +11,6 @@ import type { DunyaBaglami, FizikDunyasi } from '../cekirdek/arayuzler.ts';
 import { kareButcesiKur } from '../cekirdek/kareButcesi.ts';
 import { kayanOrijinKur } from '../cekirdek/kayanOrijin.ts';
 import { fizikEki, fizikKur } from '../fizik/index.ts';
-import { ANIMASYON, ayakKaymasi, fazHizi, karisim, oynatmaOrani } from './animasyon.ts';
 import { aciFarki, AYAK_MERKEZ, HIZ, hizdanDurum, KAPSUL, yayaKontrolcuKur, type YayaKontrolcu } from './hareket.ts';
 
 const M = ANALITIK.merkez;
@@ -82,6 +81,25 @@ async function dunyaKur(bas: { dx: number; dn: number }, yon: number): Promise<D
   return { b, fizik, k, parcalar };
 }
 
+test('fizik.hazir Rapier\'i beklemez (yedek kip); rapierBekle yüklemeyi başlatmaz, kurulunca çözülür', async () => {
+  const b = { orijin: kayanOrijinKur(ORIJIN), kuyruk: kareButcesiKur(), test: null } as unknown as DunyaBaglami;
+  const fizik = fizikKur(b);
+  const ek = fizikEki(fizik)!;
+  let kuruldu = false;
+  void ek.rapierBekle().then(() => {
+    kuruldu = true;
+  });
+  await fizik.hazir;
+  assert.equal(ek.rapierHazir, false);
+  assert.equal(ek.rapierYukleniyor, false);
+  await new Promise((coz) => setTimeout(coz, 30));
+  assert.equal(kuruldu, false);
+  await ek.rapierBaslat();
+  await ek.rapierBekle();
+  assert.equal(ek.rapierHazir, true);
+  assert.equal(kuruldu, true);
+});
+
 test('açı farkı ve hız → durum', () => {
   assert.ok(Math.abs(aciFarki(0.1, 2 * Math.PI - 0.1) - 0.2) < 1e-12);
   assert.ok(Math.abs(aciFarki(Math.PI, 0) - Math.PI) < 1e-12);
@@ -91,34 +109,7 @@ test('açı farkı ve hız → durum', () => {
   assert.equal(hizdanDurum(HIZ.hizliKos), 'hizli_kos');
 });
 
-test('animasyon karışımı: ağırlıklar toplamı 1; oyun hızlarında tek klip', () => {
-  for (let h = 0; h <= 7; h += 0.05) {
-    const w = karisim(h);
-    const t = w.bekle + w.yuru + w.kos + w.hizli_kos;
-    assert.ok(Math.abs(t - 1) < 1e-12, `${h}: toplam ${t}`);
-  }
-  assert.equal(karisim(0).bekle, 1);
-  assert.equal(karisim(HIZ.yuru).yuru, 1);
-  assert.equal(karisim(HIZ.kos).kos, 1);
-  assert.equal(karisim(HIZ.hizliKos).hizli_kos, 1);
-});
-
-test('oynatma oranı: hız / adım hızı, sınırlar içinde; yürüyüşte ayak kaymaz', () => {
-  // UAL yürüyüşü 1,055 m/s (bilgi.json): 1,4 m/s'de oran 1,33, kayma 0
-  assert.ok(Math.abs(oynatmaOrani(1.4, 1.055) - 1.4 / 1.055) < 1e-12);
-  assert.ok(Math.abs(ayakKaymasi(1.4, 1.055)) < 1e-12);
-  assert.equal(oynatmaOrani(0.1, 5.894), ANIMASYON.enAzOran);
-  assert.equal(oynatmaOrani(20, 1), ANIMASYON.enCokOran);
-  const sure = { yuru: 1.3333, kos: 0.9333, hizli_kos: 0.6667 };
-  const adim = { yuru: 1.055, kos: 5.894, hizli_kos: 8.989 };
-  // Faz hızı hızla birlikte süreklidir (geçiş bantlarında sıçramaz)
-  let onceki = fazHizi(0.3, karisim(0.3), sure, adim);
-  for (let h = 0.31; h < 6.5; h += 0.01) {
-    const f = fazHizi(h, karisim(h), sure, adim);
-    assert.ok(Math.abs(f - onceki) < 0.02, `${h.toFixed(2)} m/s'de faz hızı sıçradı: ${onceki} → ${f}`);
-    onceki = f;
-  }
-});
+// Animasyon karışımı ve ayak kayması testleri: animasyon.test.ts
 
 test('10 s ileri (yürüyüş) 13–15 m yol alır; hızlanma ve yavaşlama ani değildir', async () => {
   const d = await dunyaKur({ dx: 60, dn: -40 }, 0);

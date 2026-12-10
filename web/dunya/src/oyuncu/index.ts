@@ -2,7 +2,8 @@
 //
 // - Kontrolcü 'yaya' (hareket.ts): ivmeli hız, yumuşak dönüş, elle yerçekimi, KCC.
 // - Karakter: statik/model/yer-tutucu.glb (UAL1 mankeni); yüklenemezse kapsül ve konsol uyarısı.
-//   Animasyon karışımı animasyon.ts'te (bekle ↔ yuru ↔ kos ↔ hizli_kos, adım hızına göre, ortak fazlı).
+//   Animasyon karışımı animasyon.ts'te (bekle ↔ yuru ↔ kos ↔ hizli_kos, adım hızına göre, ortak fazlı,
+//   temas fazında kaymasız; ayak teması yüklemede adim.ts ile ölçülür).
 // - Görüntü: sabit adımlar arası ara değerleme; ayak zemine (fizik ışınıyla) oturtulur, KCC'nin otomatik
 //   basamak sıçraması kısa sürede yumuşatılır. Gölge haritası yokken (düşük kademe) gölge lekesi.
 // - Rapier'i ilk görüntü hazır olduktan sonra bu modül başlatır (fizik/index.ts, fizikEki).
@@ -66,7 +67,7 @@ export async function oyuncuKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: Ara
   try {
     yuklenen = await karakterYukle(secilen.glb, secilen.bilgi);
     egim.add(yuklenen.model.kok);
-    anim = animasyonDenetcisiKur(yuklenen.model, yuklenen.bilgi.ayak_fazi ?? {});
+    anim = animasyonDenetcisiKur(yuklenen.model, yuklenen.ayakFazi, yuklenen.adim);
   } catch (h) {
     modelHatasi = h instanceof Error ? h.message : String(h);
     console.warn(`Oyuncu modeli yüklenemedi (${secilen.glb}); kapsül çiziliyor:`, modelHatasi);
@@ -293,7 +294,7 @@ export async function oyuncuKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: Ara
       model: yuklenen
         ? { url: yuklenen.url, ucgen: yuklenen.ucgen, boy: yuklenen.model.boy, adimHizi: yuklenen.model.adimHizi }
         : { hata: modelHatasi },
-      animasyon: anim ? { agirlik: { ...anim.agirlik }, faz: anim.faz, hiz: anim.hiz } : null,
+      animasyon: anim ? { agirlik: { ...anim.agirlik }, faz: anim.faz, hiz: anim.hiz, temasFazli: anim.temasFazli } : null,
       egim: { yan: yanEgim, one: oneEgim },
       rapier: ek?.rapierHazir ?? false,
       rapierIstendi,

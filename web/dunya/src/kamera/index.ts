@@ -30,6 +30,8 @@ export function kameraKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSist
   let dikey = KAMERA.ilkDikeyDerece * DERECE;
   let kol: number = KAMERA.kol;
   let kolHedef: number = KAMERA.kol;
+  /** Kolun en uzun hâli; yalnız test kipinde kamera.ayarla ile kısaltılabilir (uzaklık testi yakın plan) */
+  let kolUst: number = KAMERA.kol;
   let elleBakisSonrasi = 0;
   let ilk = true;
   let zeminFarki = Number.NaN;
@@ -57,7 +59,7 @@ export function kameraKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSist
   function engel(): number | null {
     // Merkez ışını ve iki yan ışın; en yakını
     let enAz: number | null = null;
-    const ust = KAMERA.kol + KAMERA.engelPayi;
+    const ust = kolUst + KAMERA.engelPayi;
     for (const k of [0, -1, 1]) {
       bas.copy(pivot).addScaledVector(yan, k * YAN_ISIN);
       const v = fizik.isin(bas, geri, ust);
@@ -110,7 +112,7 @@ export function kameraKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSist
       const c = Math.cos(dikey);
       geri.set(-ileri.x * c, Math.sin(dikey), -ileri.z * c);
       yan.set(-ileri.z, 0, ileri.x); // yatay, sağa
-      kolHedef = engelliKol(engel());
+      kolHedef = engelliKol(engel(), kolUst);
       kol = dt > 0 ? kolGuncelle(kol, kolHedef, dt) : Math.min(kol, kolHedef);
       kamera.position.copy(pivot).addScaledVector(geri, kol);
 
@@ -144,14 +146,21 @@ export function kameraKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSist
         otomatikDonus,
       };
     });
-    /** Sabit bakış (görüntü testleri): yatay yön (radyan), dikey açı (derece); kendiliğinden dönüş kapanır */
-    b.test.islevEkle('kamera.ayarla', (yon, dikeyDerece) => {
+    /**
+     * Sabit bakış (görüntü testleri): yatay yön (radyan), dikey açı (derece), isteğe bağlı kol (m, en çok 4);
+     * kendiliğinden dönüş kapanır
+     */
+    b.test.islevEkle('kamera.ayarla', (yon, dikeyDerece, kolM) => {
+      if (kolM !== undefined && kolM !== null) {
+        kolUst = sinirla(Number(kolM), KAMERA.enKisaKol, KAMERA.kol);
+        kol = Math.min(kol, kolUst);
+      }
       if (yon !== undefined && yon !== null) yatayYon = yonuIndirge(Number(yon));
       if (dikeyDerece !== undefined && dikeyDerece !== null) {
         dikey = sinirla(Number(dikeyDerece) * DERECE, KAMERA.enAltDerece * DERECE, KAMERA.enUstDerece * DERECE);
       }
       otomatikDonus = false;
-      return { yatayYon, dikeyDerece: dikey / DERECE };
+      return { yatayYon, dikeyDerece: dikey / DERECE, kolUst };
     });
   }
 

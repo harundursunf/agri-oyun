@@ -11,8 +11,14 @@
 //    3 km'de ≥ 3 kayma.
 // 7. Ölçüm: sabitAdim + fizik.adim ortalaması ≤ 0,5 ms.
 // 8. Uzaklık: 20 km ötedeki karakter görüntüsü orijindekinden piksellerin < %0,5'i kadar farklı
-//    (kayan orijinle); denetim için aynı çizim kayan orijinsiz de alınır ve farkı raporlanır.
+//    (kayan orijinle). Karakter yakın planda (kol 2,2 m) karenin ≈ %5'ini kaplar; ayrıca fark, karakterin
+//    piksellerinin < %5'i olmalı. Denetim: aynı çizim kayan orijinsiz alınır; o ölçütleri GEÇMEMELİ
+//    (test sorunu görebiliyor mu).
 // Konsol hatası 0 (senaryo aracı denetler; dokunmatik sayfanın hataları da aynı listeye yazılır).
+//
+// Bekleme KARE sayısıyla yapılır: test kipinde her kare tam bir sabit adım (1/60 s) ilerler; yavaş
+// makinede (GPU'suz sunucu, yazılım çizici ≈ 4 fps) gerçek zamanlı bekleme daha az yol aldırır.
+// Duvar saati yalnız üst sınırdır (takılırsa hata).
 
 import path from 'node:path';
 import type { Page } from 'playwright-core';
@@ -20,13 +26,28 @@ import sharp from 'sharp';
 import type { UtmNokta } from '../../../ortak/sozlesme.ts';
 import { ANALITIK, analitikYukseklik } from '../../../ortak/test/analitik-arazi.ts';
 import { karsilastir } from '../karsilastir.ts';
-import type { SenaryoBaglami } from '../tipler.ts';
+import { EYLEM_TUSLARI, type SenaryoBaglami } from '../tipler.ts';
 
 const M = ANALITIK.merkez;
 const H0 = ANALITIK.duzH;
 
 interface KameraDurumu { konum: UtmNokta; hedef: UtmNokta; yatayYon: number; dikeyDerece: number; kol: number; zeminFarki: number }
 interface FizikDurumu { kip: 'rapier' | 'yedek'; yuklemeMs: number | null }
+
+/** Uzaklık testinde kamera kolu (m): karakter karenin ≈ %5'ini kaplar */
+const UZAKLIK_KOLU = 2.2;
+
+/** Çok yavaş çizimde bile (≈ 2 fps) kare beklemesinin duvar saati üst sınırı (ms) */
+const KARE_UST_MS = 600;
+
+/**
+ * Ağ kaydında Rapier modülü: geliştirmede node_modules/.vite/deps/@dimforge_rapier3d-compat.js, yapıda
+ * assets/rapier-<hash>.js (vite.config.ts'in 'rapier' parçası). Kaynak dosyalar (fizik/rapierDunya.ts) sayılmaz.
+ */
+export function rapierModuluMu(url: string): boolean {
+  const ad = url.replace(/[?#].*$/, '').replace(/^.*\//, '');
+  return /rapier/i.test(ad) && /\.(m?js|wasm)$/i.test(ad) && !/^rapierDunya/i.test(ad);
+}
 
 export async function calistir(b: SenaryoBaglami): Promise<void> {
   // İlk "hazir" anı (sayfa saatine göre) ve Rapier isteğinin başlangıcı karşılaştırılacak
@@ -43,9 +64,10 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   const kare = () => islev<number>('kare');
   async function kareBekle(n: number): Promise<void> {
     const bas = await kare();
-    for (let i = 0; i < 400; i++) {
+    const son = Date.now() + 30_000 + n * KARE_UST_MS;
+    while (Date.now() < son) {
       if ((await kare()) >= bas + n) return;
-      await b.bekle(25);
+      await b.bekle(10);
     }
     throw new Error(`${n} kare çizilmedi`);
   }
@@ -55,15 +77,16 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
     if (Number.isFinite(k.zeminFarki)) kameraOrnekleri.push(k.zeminFarki);
     return k;
   }
-  /** Betikli girdiyi sürer; bitene dek kamerayı örnekler */
+  /** Betikli girdiyi sürer (sure · 60 kare); bitene dek kamerayı örnekler */
   async function benzet(d: Record<string, unknown>, sure: number, ara?: () => Promise<void>): Promise<void> {
     await islev('girdi.benzet', d, sure);
-    for (let i = 0; i < 4_000; i++) {
+    const son = Date.now() + 30_000 + sure * 60 * KARE_UST_MS;
+    while (Date.now() < son) {
       await kameraOrnekle();
       if (ara) await ara();
       const g = await islev<{ benzetKalan: number }>('girdi.durum');
       if (g.benzetKalan <= 0) return;
-      await b.bekle(120);
+      await b.bekle(100);
     }
     throw new Error('benzetim bitmedi');
   }
@@ -77,18 +100,24 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
 
   // --- 1. Rapier ilk "hazir"dan sonra ---
   let fizik: FizikDurumu = await islev<FizikDurumu>('fizik.durum');
-  for (let i = 0; i < 300 && fizik.kip !== 'rapier'; i++) {
+  for (const son = Date.now() + 120_000; fizik.kip !== 'rapier' && Date.now() < son;) {
     await b.bekle(50);
     fizik = await islev<FizikDurumu>('fizik.durum');
   }
   b.kanit(fizik.kip === 'rapier', `Rapier yüklenmedi: ${JSON.stringify(fizik)}`);
-  const ag = await b.sayfa.evaluate(() => {
+  const kayit = await b.sayfa.evaluate(() => {
     const kaynak = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
     return {
       hazirMs: (window as unknown as { __p5HazirMs?: number }).__p5HazirMs ?? null,
-      rapier: kaynak.filter((r) => /rapier3d/i.test(r.name)).map((r) => ({ ad: r.name.replace(/^.*\//, ''), baslaMs: r.startTime, bitisMs: r.responseEnd, bayt: r.transferSize })),
+      kaynak: kaynak.map((r) => ({ url: r.name, baslaMs: r.startTime, bitisMs: r.responseEnd, bayt: r.transferSize })),
     };
   });
+  const ag = {
+    hazirMs: kayit.hazirMs,
+    rapier: kayit.kaynak.filter((r) => rapierModuluMu(r.url)).map((r) => ({ ...r, url: r.url.replace(/^.*\//, '') })),
+    // Ad eşlemesinin kaçırdığı bir Rapier isteği olmasın diye: adında "rapier" geçen bütün istekler
+    rapierGecen: kayit.kaynak.filter((r) => /rapier/i.test(r.url)).map((r) => r.url.replace(/^.*\//, '')),
+  };
   b.rapor('ag', { ...ag, fizikYuklemeMs: fizik.yuklemeMs });
   b.kanit(ag.hazirMs !== null, 'hazir anı kaydedilmedi');
   b.kanit(ag.rapier.length > 0, 'ağ kaydında Rapier modülü yok');
@@ -99,10 +128,19 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   await konumla(-60, -40, 0);
   const p0 = await islev<UtmNokta>('konum');
   const k0 = await kare();
+  // 10 s = 600 kare (test kipinde kare başına bir 1/60 s adımı): tuş 600 kare basılı tutulur.
   // Görüntü alınırken kare atlanabilir; bu yüzden yürüyüş görüntüsü ayrı (aşağıda, benzetimle)
-  await b.basKlavye('ileri', 10_000);
+  await b.sayfa.keyboard.down(EYLEM_TUSLARI.ileri);
+  try {
+    for (const son = Date.now() + 30_000 + 600 * KARE_UST_MS; (await kare()) < k0 + 600;) {
+      if (Date.now() > son) throw new Error('600 kare çizilmedi');
+      await b.bekle(5);
+    }
+  } finally {
+    await b.sayfa.keyboard.up(EYLEM_TUSLARI.ileri);
+  }
   const k1 = await kare();
-  await b.bekle(400);
+  await kareBekle(30);
   const p1 = await islev<UtmNokta>('konum');
   const yol = Math.hypot(p1.e - p0.e, p1.n - p0.n);
   b.rapor('klavye10s', { yolM: Number(yol.toFixed(3)), kare: k1 - k0, benzetimSaniyesi: Number(((k1 - k0) / 60).toFixed(2)) });
@@ -212,7 +250,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   await islev('oyuncu.pozSabitle', 'yuru', 0.45);
   const uzak = async (dn: number, ad: string) => {
     await islev('oyuncu.isinla', M.e + 60, M.n + dn, null, Math.PI / 4);
-    await islev('kamera.ayarla', 0, 10);
+    await islev('kamera.ayarla', 0, 10, UZAKLIK_KOLU);
     await kareBekle(45);
     return b.goruntu(ad);
   };
@@ -229,6 +267,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   const denetim = await karsilastir(a, d, path.join(b.cikti, '08-uzaklik-kaymasiz-fark.png'));
   await islev('oyuncu.uzaklikKipi', false);
   await islev('oyuncu.pozSabitle', null);
+  await islev('kamera.ayarla', null, null, 4);
   // Karakterin kapladığı piksel (arka plandan ayrışan): farkı karakter alanına göre de raporla
   const { data, info } = await sharp(a).raw().toBuffer({ resolveWithObject: true });
   let karakterPiksel = 0;
@@ -237,7 +276,9 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
     if (Math.abs(data[o] - data[0]) + Math.abs(data[o + 1] - data[1]) + Math.abs(data[o + 2] - data[2]) > 12) karakterPiksel++;
   }
   b.rapor('uzaklik', {
+    kolM: UZAKLIK_KOLU,
     karakterPiksel,
+    karakterKareOrani: karakterPiksel / (info.width * info.height),
     kayanOrijinle: {
       oran: fark.oran, farkliPiksel: fark.farkliPiksel, karakterOrani: fark.farkliPiksel / karakterPiksel,
       enBuyukFark: fark.enBuyukFark, orijin: orijin20,
@@ -248,7 +289,13 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
     },
   });
   b.kanit(Math.abs(orijin20.n - (M.n - 20_040 - 40)) < 2, `20 km ötede orijin kaymadı: ${JSON.stringify(orijin20)}`);
+  const karakterOrani = karakterPiksel / (info.width * info.height);
+  b.kanit(karakterOrani > 0.03, `karakter karenin yalnız %${(karakterOrani * 100).toFixed(2)}'sini kaplıyor (yakın plan bekleniyordu)`);
   b.kanit(fark.oran < 0.005, `20 km görüntü farkı %${(fark.oran * 100).toFixed(3)} (≥ %0,5)`);
+  b.kanit(fark.farkliPiksel / karakterPiksel < 0.05, `20 km farkı karakterin piksellerinin %${((100 * fark.farkliPiksel) / karakterPiksel).toFixed(2)}'si (≥ %5)`);
+  // Ayırt etme gücü: kayan orijinsiz çizim iki ölçütte de kalmalı
+  b.kanit(denetim.oran >= 0.005 && denetim.farkliPiksel / karakterPiksel >= 0.05,
+    `kayan orijinsiz denetim de geçti (%${(denetim.oran * 100).toFixed(3)}); test 20 km titremesini ayırt edemiyor`);
 
   // --- 9. Dokunmatik ---
   await dokunmatik(b);
@@ -279,10 +326,20 @@ async function dokunmatik(b: SenaryoBaglami): Promise<void> {
         const t = (window as unknown as { __agriTest: Record<string, (...x: unknown[]) => unknown> }).__agriTest;
         return t[n as string](...(arg as unknown[]));
       }, [ad, a] as const) as Promise<T>;
-    for (let i = 0; i < 200 && (await islev<{ kip: string }>('fizik.durum')).kip !== 'rapier'; i++) await sayfa.waitForTimeout(50);
+    for (const son = Date.now() + 120_000; (await islev<{ kip: string }>('fizik.durum')).kip !== 'rapier' && Date.now() < son;) {
+      await sayfa.waitForTimeout(50);
+    }
+    /** n kare bekler (test kipinde kare başına 1/60 s); duvar saati yalnız üst sınır */
+    const kareBekle = async (n: number) => {
+      const bas = await islev<number>('kare');
+      for (const son = Date.now() + 30_000 + n * KARE_UST_MS; (await islev<number>('kare')) < bas + n;) {
+        if (Date.now() > son) throw new Error(`dokunmatik: ${n} kare çizilmedi`);
+        await sayfa.waitForTimeout(5);
+      }
+    };
     await islev('oyuncu.isinla', M.e - 60, M.n - 40, null, 0);
     await islev('kamera.ayarla', 0, 14);
-    await sayfa.waitForTimeout(400);
+    await kareBekle(24);
     const cdp = await baglam.newCDPSession(sayfa);
     const dokun = (type: 'touchStart' | 'touchMove' | 'touchEnd', noktalar: { x: number; y: number; id: number }[]) =>
       cdp.send('Input.dispatchTouchEvent', { type, touchPoints: noktalar.map((p) => ({ ...p, radiusX: 4, radiusY: 4, force: 1 })) });
@@ -294,10 +351,10 @@ async function dokunmatik(b: SenaryoBaglami): Promise<void> {
     // Yukarı 80 px: yarıçap 56 px, %85 eşiğinin ötesi → koşu
     for (let i = 1; i <= 8; i++) {
       await dokun('touchMove', [{ ...sol, y: sol.y - i * 10 }]);
-      await sayfa.waitForTimeout(16);
+      await kareBekle(1);
     }
     const solSon = { ...sol, y: sol.y - 80 };
-    await sayfa.waitForTimeout(600);
+    await kareBekle(36);
     const cubuk = await islev<{ kos: boolean; ileri: number; cubuk: unknown; kaynak: string }>('girdi.durum');
     await sayfa.screenshot({ path: path.join(b.cikti, '09-dokunmatik-cubuk.png') });
     // Sağ yarıda ikinci parmak: 100 px sağa sürükle (çubuk basılıyken; çoklu dokunma)
@@ -305,12 +362,12 @@ async function dokunmatik(b: SenaryoBaglami): Promise<void> {
     await dokun('touchStart', [solSon, sag]);
     for (let i = 1; i <= 10; i++) {
       await dokun('touchMove', [solSon, { ...sag, x: sag.x + i * 10 }]);
-      await sayfa.waitForTimeout(16);
+      await kareBekle(1);
     }
     // Çubuk basılı kalır, kamera dönmüş yönde koşu sürer; sonra iki parmak birlikte kalkar
-    await sayfa.waitForTimeout(1_200);
+    await kareBekle(72);
     await dokun('touchEnd', []);
-    await sayfa.waitForTimeout(500);
+    await kareBekle(30);
     const sonra = await islev<UtmNokta>('konum');
     const yonSonra = (await islev<KameraDurumu>('kamera.durum')).yatayYon;
     const yol = Math.hypot(sonra.e - once.e, sonra.n - once.n);
@@ -323,7 +380,7 @@ async function dokunmatik(b: SenaryoBaglami): Promise<void> {
 
     // Dik telefon: "yan çevir" uyarısı (yalnız CSS, pointer: coarse + portrait)
     await sayfa.setViewportSize({ width: 390, height: 844 });
-    await sayfa.waitForTimeout(300);
+    await kareBekle(6);
     const uyari = await sayfa.evaluate(() => {
       const e = document.querySelector('.p5-yan-cevir');
       return { coarse: matchMedia('(pointer: coarse)').matches, gorunur: e ? getComputedStyle(e).display !== 'none' : false, metin: e?.textContent ?? '' };

@@ -6,6 +6,20 @@ import { CUBUK, cubukDurumu, merkeziSurukle } from './cubuk.ts';
 const yakin = (a: number, b: number, e = 1e-9) => Math.abs(a - b) < e;
 const R = CUBUK.yaricap;
 
+test('ayarlar plandaki değerler: %85 ötesi koşu, yarıçap 56 px, ölü bölge %12', () => {
+  // Plan (P5 ayrıntısı) ve MIMARI.md §6.7: koşu eşiği %85. Sabitten okuyan testler eşik değişince de geçer;
+  // bu yüzden değerler burada sayıyla sabitlenir.
+  assert.equal(CUBUK.kosEsigi, 0.85);
+  assert.equal(CUBUK.yaricap, 56);
+  assert.equal(CUBUK.oluBolge, 0.12);
+  // Varsayılan ayarla, sayılarla: 56 px'in %84'ü yürüyüş, %86'sı koşu
+  assert.equal(cubukDurumu(0, -56 * 0.84).kos, false);
+  assert.equal(cubukDurumu(0, -56 * 0.86).kos, true);
+  assert.equal(cubukDurumu(0, -56 * 0.6).kos, false);
+  // Yürüyüş bölgesinin ortası (%48,5) yarım hız
+  assert.ok(yakin(cubukDurumu(0, -56 * 0.485).ileri, 0.5));
+});
+
 test('ölü bölgede hareket yok', () => {
   const d = cubukDurumu(R * 0.05, -R * 0.05);
   assert.equal(d.ileri, 0);

@@ -1,8 +1,15 @@
 // P5. Fizik dünyası (MIMARI.md §6.7).
 //
+// `hazir` ANLAMI (sözleşmedeki "dinamik import + init" yorumundan farklı; sozlesme isteği yapıldı):
+//   "fizik kullanılabilir" demektir ve hemen çözülür. Bütün yöntemler (adim, araziEkle, yapiEkle, isin,
+//   karakterKur) Rapier'den önce de çalışır. ana.ts (S0 ve P1) `await fizik.hazir`'dan sonra oyuncuyu kurup
+//   kare döngüsünü başlatır; hazir Rapier'i bekleseydi döngü Rapier gelene dek durur ve Rapier ilk
+//   data-durum="hazir"dan ÖNCE yüklenirdi (P5 kabulü ve §6.7 tersini ister). Rapier'in durumu:
+//   fizikEki(f).rapierHazir, fizikEki(f).rapierBekle().
+//
 // İki kip:
 //   1) Yedek (açılıştan Rapier yüklenene dek): karakter, arazinin çarpışma parçalarının üçgenlerine
-//      kenetlenir (yedek.ts). `hazir` hemen çözülür; ana.ts ilk kareyi Rapier'i beklemeden çizer.
+//      kenetlenir (yedek.ts). Işın da bu üçgenlere atılır.
 //   2) Rapier: @dimforge/rapier3d-compat 0.21.0 ilk görüntü hazır olduktan SONRA dinamik import ile yüklenir
 //      (≈1,2 MB br). Tetiği oyuncu modülü verir (fizikEki(f).rapierBaslat()): en az 3 kare çizilmiş, arazi
 //      boşta ve test kipinde <html data-durum="hazir">. Yüklenince yükseklik alanları, yapı şekilleri ve KCC
@@ -28,6 +35,8 @@ export interface FizikEki {
   readonly rapierYukleniyor: boolean;
   /** Rapier'i yükler ve dünyayı kurar; ikinci çağrı aynı sözü döner. */
   rapierBaslat(): Promise<void>;
+  /** Rapier kurulunca çözülür; yüklemeyi BAŞLATMAZ (başlatan oyuncu modülüdür) */
+  rapierBekle(): Promise<void>;
   /** Test kipinde fizik.adim süreleri (ms) */
   readonly adimOlcumu: { toplamMs: number; adet: number; enCokMs: number };
   olcumuSifirla(): void;
@@ -54,6 +63,10 @@ export function fizikKur(b: DunyaBaglami): FizikDunyasi {
   const govdeler: Govde[] = [];
   let rd: RapierDunyasi | null = null;
   let yukleme: Promise<void> | null = null;
+  let rapierCoz: () => void = () => {};
+  const rapierSozu = new Promise<void>((coz) => {
+    rapierCoz = coz;
+  });
   let yuklemeMs = Number.NaN;
   let yuklemeBasi = Number.NaN;
   const olcum = { toplamMs: 0, adet: 0, enCokMs: 0 };
@@ -118,11 +131,13 @@ export function fizikKur(b: DunyaBaglami): FizikDunyasi {
       dunya.sorgulariGuncelle();
       for (const g of govdeler) g.rapier = dunya.karakterKur(g.yaricap, g.yarimBoy, g.konum);
       yuklemeMs = performance.now() - yuklemeBasi;
+      rapierCoz();
     })();
     return yukleme;
   }
 
   const fizik: FizikDunyasi = {
+    /** Fizik kullanılabilir (yedek kip); Rapier'i beklemez. Bkz. dosya başı. */
     hazir: Promise.resolve(),
 
     adim(dt) {
@@ -211,6 +226,7 @@ export function fizikKur(b: DunyaBaglami): FizikDunyasi {
       return yukleme !== null && rd === null;
     },
     rapierBaslat,
+    rapierBekle: () => rapierSozu,
     adimOlcumu: olcum,
     olcumuSifirla() {
       olcum.toplamMs = 0;

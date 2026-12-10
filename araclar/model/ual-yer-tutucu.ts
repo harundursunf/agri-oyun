@@ -1,6 +1,7 @@
 // P5. UAL1 mankeninden geçici oyuncu modeli (MIMARI.md §8.3). npm run model:yer-tutucu
 //
 // Girdi: <AGRI_ONBELLEK>/quaternius-ual/universal_animation_librarystandard.zip (CC0, sha256 Ek A.1).
+//   Önbellekte yoksa KAYNAK.url'den indirilir; sha256 tutmazsa diske yazılmaz ve araç 1 ile çıkar.
 //   Zip YALNIZ OKUNUR: içindeki AnimationLibrary_Godot_Standard.glb belleğe açılır (diske yazılmaz),
 //   yalnız ayrıştırılır; zipten hiçbir şey çalıştırılmaz.
 // İşlem (gltf-transform):
@@ -9,8 +10,10 @@
 //   - dokusuz model olduğu için UV'ler atılır;
 //   - klipler Idle_Loop → bekle, Walk_Loop → yuru, Jog_Fwd_Loop → kos, Sprint_Loop → hizli_kos; diğer 42 klip silinir;
 //   - dört klipte de dinlenme değerinde sabit kalan kanallar atılır, resample, meshopt.
-// Ölçüm (three AnimationMixer, Node'da): her yürüyüş klibinde ayağın (ayak tabanı: DEF-toe kökü) köke göre
-//   yatay hızı, yere bastığı fazda ölçülür → adim_hizi_m_sn. Sol ayağın yere değdiği döngü oranı → ayak_fazi.
+// Ölçüm (three AnimationMixer, Node'da; web/dunya/src/oyuncu/adim.ts, oyunun yüklemede kullandığı kodun aynısı):
+//   temas = parmak kökü (DEF-toe) ya da topuk noktası (bileğin altındaki zemin noktası, ayağa bağlı) dinlenme
+//   yüksekliğinin 1 cm içinde. Adım hızı: temas noktasının köke göre geriye hızının ortancası → adim_hizi_m_sn.
+//   Bağımsız doğrulama: her temas penceresinde yer değiştirme / süre. Sol ayağın değdiği faz → ayak_fazi.
 // Çıktı: statik/model/yer-tutucu.glb ve statik/model/yer-tutucu.bilgi.json.
 //
 // Çıkış kodu: 0 tamam; 1 girdi ya da denetim hatası.
@@ -27,6 +30,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { AnimationMixer, Box3, Vector3, type AnimationClip, type Object3D, type SkinnedMesh } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder as UcMeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { yuruyusOlc, type AdimOlcumu } from '../../web/dunya/src/oyuncu/adim.ts';
 import { DEPO_KOKU, MODEL, ONBELLEK } from '../yollar.ts';
 
 /** Ek A.1 */
@@ -41,6 +45,7 @@ export const KAYNAK = {
 /** Kaynak klip → oyun klibi (MIMARI.md §8.2) */
 export const KLIPLER = { Idle_Loop: 'bekle', Walk_Loop: 'yuru', Jog_Fwd_Loop: 'kos', Sprint_Loop: 'hizli_kos' } as const;
 const YURUYUS = ['yuru', 'kos', 'hizli_kos'] as const;
+type YuruyusKlibi = (typeof YURUYUS)[number];
 
 /** Mankenin malzemesi: alçı/boyalı ahşap gibi mat; eklemler koyu grafit. Kaynaktaki turuncu-mor yerine
  *  nötr tonlar (geçici karakter; gerçek karakter MPFB'den gelir). Doğrusal renk. */
@@ -228,97 +233,30 @@ async function isle(doc: Document): Promise<{ atilanKanal: number }> {
 // Ölçüm (three)
 // ---------------------------------------------------------------------------
 
-export interface YuruyusOlcumu {
-  /** m/s: yere basan ayağın köke göre yatay hızının ortancası */
-  adimHizi: number;
-  /** sol ayak tabanının yere değdiği an, döngü oranı [0, 1) */
-  solAyakFazi: number;
-  /** yere basma oranı (iki ayak ortalaması) */
-  basmaOrani: number;
-  /** yere basma fazındaki hızların çeyrekler arası genişliği (m/s); küçükse ölçüm tutarlı */
-  hizYayilimi: number;
-  /** ileri ekseni: basan ayağın hız yönünün tersi (birim, yatay) */
-  ileri: [number, number];
-  /** kalçanın (DEF-hips) döngüdeki yatay kayması (m) */
-  kokKaymasi: number;
-}
-
-function ortanca(d: number[]): number {
-  const s = [...d].sort((a, b) => a - b);
-  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-}
-function ceyrek(d: number[], q: number): number {
-  const s = [...d].sort((a, b) => a - b);
-  return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))];
-}
-
-/** Bir yürüyüş klibini 240 Hz'de örnekleyip ayak tabanı hızını ölçer. */
-function yuruyusOlc(kok: Object3D, klip: AnimationClip): YuruyusOlcumu {
+/** Kalçanın (DEF-hips) döngüdeki en büyük yatay kayması (m): klipler yerinde mi */
+function kokKaymasi(kok: Object3D, klip: AnimationClip): number {
+  const kalca = kok.getObjectByName('DEF-hips');
+  if (!kalca) throw new Error('DEF-hips yok');
   const mixer = new AnimationMixer(kok);
-  const eylem = mixer.clipAction(klip);
-  eylem.play();
-  // Döngü boyunca eşit aralıklı örnekler (≈240 Hz); komşuluklar döngüseldir
-  const adet = Math.max(32, Math.round(klip.duration * 240));
-  const hz = adet / klip.duration;
-  const ad = (s: string) => kok.getObjectByName(s) ?? null;
-  const ayaklar = [ad('DEF-toeL'), ad('DEF-toeR')];
-  const kalca = ad('DEF-hips');
-  if (ayaklar.some((a) => !a) || !kalca) throw new Error('ayak ya da kalça kemiği yok (DEF-toeL/R, DEF-hips)');
-  const konum: Vector3[][] = [[], []];
-  const kalcaYolu: Vector3[] = [];
-  for (let i = 0; i < adet; i++) {
-    mixer.setTime((i * klip.duration) / adet);
+  mixer.clipAction(klip).play();
+  const ilk = new Vector3();
+  const v = new Vector3();
+  let kayma = 0;
+  for (let i = 0; i < 64; i++) {
+    mixer.setTime((i * klip.duration) / 64);
     kok.updateMatrixWorld(true);
-    for (let a = 0; a < 2; a++) konum[a].push(ayaklar[a]!.getWorldPosition(new Vector3()));
-    kalcaYolu.push(kalca.getWorldPosition(new Vector3()));
+    kalca.getWorldPosition(v);
+    if (i === 0) ilk.copy(v);
+    kayma = Math.max(kayma, Math.hypot(v.x - ilk.x, v.z - ilk.z));
   }
   mixer.stopAllAction();
   mixer.uncacheRoot(kok);
-
-  const once = (i: number) => (i - 1 + adet) % adet;
-  const sonra = (i: number) => (i + 1) % adet;
-  const hizlar: number[] = [];
-  const yonler: Vector3[] = [];
-  let basma = 0;
-  let solFaz = Number.NaN;
-  for (let a = 0; a < 2; a++) {
-    const y = konum[a].map((v) => v.y);
-    const enAz = Math.min(...y);
-    // Yere basma: ayak tabanı en alçak noktasının 2 cm içinde
-    const basiyor = y.map((v) => v < enAz + 0.02);
-    for (let i = 0; i < adet; i++) {
-      if (!basiyor[i] || !basiyor[once(i)] || !basiyor[sonra(i)]) continue;
-      basma++;
-      const v = new Vector3().subVectors(konum[a][sonra(i)], konum[a][once(i)]).multiplyScalar(hz / 2);
-      v.y = 0;
-      hizlar.push(v.length());
-      yonler.push(v);
-    }
-    if (a === 0) {
-      for (let i = 0; i < adet; i++) {
-        if (basiyor[i] && !basiyor[once(i)]) {
-          solFaz = i / adet;
-          break;
-        }
-      }
-    }
-  }
-  if (hizlar.length < 10) throw new Error(`${klip.name}: yere basma fazı bulunamadı`);
-  const ort = yonler.reduce((t, v) => t.add(v), new Vector3()).normalize();
-  let kayma = 0;
-  for (const k of kalcaYolu) kayma = Math.max(kayma, Math.hypot(k.x - kalcaYolu[0].x, k.z - kalcaYolu[0].z));
-  return {
-    adimHizi: ortanca(hizlar),
-    solAyakFazi: Number.isNaN(solFaz) ? 0 : solFaz,
-    basmaOrani: basma / (2 * adet),
-    hizYayilimi: ceyrek(hizlar, 0.75) - ceyrek(hizlar, 0.25),
-    ileri: [-ort.x, -ort.z],
-    kokKaymasi: kayma,
-  };
+  return kayma;
 }
 
 async function olc(glb: Uint8Array): Promise<{
-  klipler: { ad: string; sure: number }[]; yuruyus: Record<string, YuruyusOlcumu>; boy: number; ayakY: number;
+  klipler: { ad: string; sure: number }[]; yuruyus: Record<YuruyusKlibi, AdimOlcumu>; kokKaymasi: Record<YuruyusKlibi, number>;
+  boy: number; ayakY: number;
   ucgen: number; kose: number; kemik: number; skin: number; cizimCagrisi: number;
 }> {
   await UcMeshoptDecoder.ready;
@@ -340,6 +278,16 @@ async function olc(glb: Uint8Array): Promise<{
     if (m.isSkinnedMesh) skinliler.push(m);
   });
   const klipler = gltf.animations.map((k) => ({ ad: k.name, sure: Number(k.duration.toFixed(4)) }));
+  const klip = (ad: string) => {
+    const k = gltf.animations.find((c) => c.name === ad);
+    if (!k) throw new Error(`${ad} klibi yok`);
+    return k;
+  };
+
+  // Ayak teması: kök henüz dinlenme pozundayken (hiçbir klip oynamadan) ölçülür
+  const yuruyus = yuruyusOlc(kok, { yuru: klip('yuru'), kos: klip('kos'), hizli_kos: klip('hizli_kos') }, 240);
+  if (!yuruyus) throw new Error('ayak kemikleri yok (DEF-footL/R, DEF-toeL/R)');
+  const kayma = { yuru: kokKaymasi(kok, klip('yuru')), kos: kokKaymasi(kok, klip('kos')), hizli_kos: kokKaymasi(kok, klip('hizli_kos')) };
 
   // Boy: bekle klibinin ilk karesinde iskeletli sınır kutusu
   const bekle = gltf.animations.find((k) => k.name === 'bekle');
@@ -355,14 +303,8 @@ async function olc(glb: Uint8Array): Promise<{
   }
   mixer.stopAllAction();
 
-  const yuruyus: Record<string, YuruyusOlcumu> = {};
-  for (const ad of YURUYUS) {
-    const k = gltf.animations.find((c) => c.name === ad);
-    if (!k) throw new Error(`${ad} klibi yok`);
-    yuruyus[ad] = yuruyusOlc(kok, k);
-  }
   return {
-    klipler, yuruyus, boy: kutu.max.y - kutu.min.y, ayakY: kutu.min.y, ucgen, kose,
+    klipler, yuruyus, kokKaymasi: kayma, boy: kutu.max.y - kutu.min.y, ayakY: kutu.min.y, ucgen, kose,
     kemik: skinliler[0]?.skeleton.bones.length ?? 0, skin: new Set(skinliler.map((s) => s.skeleton)).size, cizimCagrisi: cizim,
   };
 }
@@ -377,12 +319,41 @@ function gitSha(): string {
 
 const yuvarla = (x: number, b = 3) => Number(x.toFixed(b));
 
+/** İndirmede kabul edilen en büyük boyut (zip 14,5 MB) */
+const EN_BUYUK_INDIRME = 64 * 1024 * 1024;
+
+/**
+ * Zip'i önbellekten okur; yoksa KAYNAK.url'den indirir. sha256 tutmazsa dosya diske yazılmaz (indirilen)
+ * ya da olduğu gibi bırakılır (önbellekteki) ve hata fırlatılır. İndirilen veri yalnız okunur.
+ */
+export async function zipHazirla(onbellek: string = ONBELLEK, indir: typeof fetch = fetch): Promise<Buffer> {
+  const zipYolu = path.join(onbellek, KAYNAK.dosya);
+  const ozet = (b: Buffer) => crypto.createHash('sha256').update(b).digest('hex');
+  if (fs.existsSync(zipYolu)) {
+    const zip = fs.readFileSync(zipYolu);
+    const sha = ozet(zip);
+    if (sha !== KAYNAK.sha256) throw new Error(`önbellekteki zip'in sha256'sı tutmadı: ${sha} (${zipYolu}; silip yeniden çalıştırın)`);
+    return zip;
+  }
+  console.log(`önbellekte yok, indiriliyor: ${KAYNAK.url}`);
+  const yanit = await indir(KAYNAK.url, { redirect: 'follow', headers: { 'user-agent': 'agri-oyun-arac/1' } });
+  if (!yanit.ok) throw new Error(`indirme başarısız: ${yanit.status} ${yanit.statusText} (${KAYNAK.url})`);
+  const uzunluk = Number(yanit.headers.get('content-length') ?? 0);
+  if (uzunluk > EN_BUYUK_INDIRME) throw new Error(`indirme beklenenden büyük: ${uzunluk} B`);
+  const zip = Buffer.from(await yanit.arrayBuffer());
+  if (zip.length > EN_BUYUK_INDIRME) throw new Error(`indirme beklenenden büyük: ${zip.length} B`);
+  const sha = ozet(zip);
+  if (sha !== KAYNAK.sha256) throw new Error(`indirilen zip'in sha256'sı tutmadı: ${sha} (beklenen ${KAYNAK.sha256}); diske yazılmadı`);
+  fs.mkdirSync(path.dirname(zipYolu), { recursive: true });
+  const gecici = `${zipYolu}.${process.pid}.indiriliyor`;
+  fs.writeFileSync(gecici, zip);
+  fs.renameSync(gecici, zipYolu);
+  console.log(`indirildi: ${zipYolu} (${zip.length} B, sha256 doğrulandı)`);
+  return zip;
+}
+
 async function ana(): Promise<void> {
-  const zipYolu = path.join(ONBELLEK, KAYNAK.dosya);
-  if (!fs.existsSync(zipYolu)) throw new Error(`girdi yok: ${zipYolu} (AGRI_ONBELLEK=${process.env.AGRI_ONBELLEK ?? '-'})`);
-  const zip = fs.readFileSync(zipYolu);
-  const sha = crypto.createHash('sha256').update(zip).digest('hex');
-  if (sha !== KAYNAK.sha256) throw new Error(`sha256 tutmadı: ${sha}`);
+  const zip = await zipHazirla();
   const glbHam = zipGirdisi(zip, KAYNAK.icerik);
   console.log(`girdi: ${KAYNAK.icerik} (${glbHam.length} B, sha256 doğrulandı)`);
 
@@ -405,13 +376,22 @@ async function ana(): Promise<void> {
   if (cikti.byteLength > 0.6 * 1024 * 1024) hatalar.push(`GLB ${cikti.byteLength} B > 0,6 MB`);
   const uyarilar: string[] = [];
   for (const ad of YURUYUS) {
-    const v = o.yuruyus[ad].adimHizi;
+    const y = o.yuruyus[ad];
+    const v = y.adimHizi;
     // Kaba ölçüm hatası (yanlış kemik, yanlış eksen): insan yürüyüşü ve koşusu için anlamsız değer
     if (!(v >= 0.3 && v <= 12)) hatalar.push(`${ad} adım hızı ${v} m/s anlamsız (0,3–12 dışında)`);
     // Planın beklediği aralık (ilk-dilim-plani.json, P5 kabulü): dışındaysa uyarılır; ölçüm değiştirilmez
     else if (!(v >= 0.5 && v <= 8)) uyarilar.push(`${ad} adım hızı ${v.toFixed(3)} m/s, planın beklediği 0,5–8 aralığının dışında`);
+    // Bağımsız doğrulama: iki ayağın temas pencereleri (yer değiştirme / süre) bulunmalı ve en az biri
+    // ortancanın %10'u içinde olmalı (yanlış kemik, yanlış temas tanımı bunu bozar)
+    const ayaklar = new Set(y.pencereler.map((p) => p.ayak));
+    if (ayaklar.size !== 2) hatalar.push(`${ad}: iki ayağın temas penceresi yok`);
+    if (!y.pencereler.some((p) => Math.abs(p.ortalamaHiz / v - 1) < 0.1)) {
+      hatalar.push(`${ad}: temas pencerelerinin ortalama hızı ortancayla uyuşmuyor (${y.pencereler.map((p) => p.ortalamaHiz.toFixed(2))})`);
+    }
     // Model +z'ye bakmalı (glTF; yonSahneDonusu bunu varsayar)
-    if (!(o.yuruyus[ad].ileri[1] > 0.95)) hatalar.push(`${ad}: ileri ekseni +z değil (${o.yuruyus[ad].ileri})`);
+    if (!(y.ileri[1] > 0.95)) hatalar.push(`${ad}: ileri ekseni +z değil (${y.ileri})`);
+    if (!(o.kokKaymasi[ad] < 0.1)) hatalar.push(`${ad}: kök yerinde değil (kalça ${o.kokKaymasi[ad]} m kayıyor)`);
   }
   if (!(o.boy > 1.5 && o.boy < 2.0)) hatalar.push(`boy ${o.boy} m (1,5–2,0 bekleniyordu)`);
 
@@ -441,13 +421,21 @@ async function ana(): Promise<void> {
     ileri: '+z',
     olcum: {
       yontem:
-        'three AnimationMixer, 240 Hz; ayak tabanı = DEF-toe kemiğinin kökü; yere basma = en alçak noktanın 2 cm içi; ' +
-        'hız = yere basan ayağın köke göre yatay hızının ortancası',
+        'web/dunya/src/oyuncu/adim.ts; three AnimationMixer, 240 Hz, kök uzayı, zemin y = 0. Temas: parmak kökü (DEF-toe) ' +
+        'dinlenme yüksekliğinin 1 cm içinde YA DA topuk noktası (dinlenmede bileğin altındaki zemin noktası, DEF-foot\'a bağlı) ' +
+        '1 cm içinde. Temas noktası: parmak yerdeyse parmak kökü, değilse topuk. adimHizi = temas noktasının köke göre ' +
+        'geriye hızının ortancası (iki ayak). Doğrulama: her temas penceresinde yer değiştirme / süre (pencereler[].ortalamaHiz); ' +
+        'adimBoyuM = adimHizi · süre / 2 (oran 1). Oyun aynı kodla yüklemede parça tablosu çıkarır (temas fazlı oynatma).',
       klipler: Object.fromEntries(YURUYUS.map((a) => {
         const y = o.yuruyus[a];
         return [a, {
-          adimHizi: yuvarla(y.adimHizi, 4), hizYayilimi: yuvarla(y.hizYayilimi, 4), basmaOrani: yuvarla(y.basmaOrani),
-          solAyakFazi: yuvarla(y.solAyakFazi, 4), ileri: y.ileri.map((v) => yuvarla(v, 4)), kokKaymasiM: yuvarla(y.kokKaymasi, 4),
+          adimHizi: yuvarla(y.adimHizi, 4), hizYayilimi: yuvarla(y.hizYayilimi, 4), temasOrani: yuvarla(y.temasOrani),
+          solAyakFazi: yuvarla(y.solAyakFazi, 4), ileri: y.ileri.map((v) => yuvarla(v, 4)), kokKaymasiM: yuvarla(o.kokKaymasi[a], 4),
+          adimBoyuM: yuvarla((y.adimHizi * y.sure) / 2),
+          pencereler: y.pencereler.map((p) => ({
+            ayak: p.ayak, bas: yuvarla(p.bas, 4), son: yuvarla(p.son, 4), sure: yuvarla(p.sure, 4), yolM: yuvarla(p.yolM, 4),
+            ortalamaHiz: yuvarla(p.ortalamaHiz, 4),
+          })),
         }];
       })),
       atilanSabitKanal: atilanKanal,

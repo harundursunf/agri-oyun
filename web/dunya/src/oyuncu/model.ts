@@ -10,6 +10,7 @@
 import { AnimationMixer, type AnimationClip, type Mesh, type Object3D } from 'three';
 import { siteAdresi } from '../cekirdek/adres.ts';
 import type { HareketKlibi, KarakterModeli } from '../cekirdek/arayuzler.ts';
+import { yuruyusOlc, type AdimOlcumu } from './adim.ts';
 import type { YuruyusKlibi } from './animasyon.ts';
 
 /** Oyuncu modelinin yeri (site köküne göre) */
@@ -44,6 +45,10 @@ export interface YuklenenKarakter {
   bilgi: KarakterBilgisi;
   ucgen: number;
   url: string;
+  /** Yüklemede ölçülen ayak teması (adim.ts); ayak kemikleri bilinmiyorsa null (tek oranlı oynatma) */
+  adim: Record<YuruyusKlibi, AdimOlcumu> | null;
+  /** Sol ayağın değdiği faz: ölçümden, yoksa bilgi.json'dan */
+  ayakFazi: Partial<Record<YuruyusKlibi, number>>;
 }
 
 const KLIPLER: readonly HareketKlibi[] = ['bekle', 'yuru', 'kos', 'hizli_kos'];
@@ -89,10 +94,22 @@ export async function karakterYukle(glb: string = OYUNCU_MODELI.glb, bilgiYolu: 
   for (const [ad, v] of Object.entries(adimHizi)) {
     if (!(v > 0)) throw new Error(`${bilgiYolu}: adım hızı yok ya da geçersiz (${ad})`);
   }
+  // Ayak teması, kök hâlâ dinlenme pozundayken ölçülür (≈ 10–20 ms; ölçüm kendi mixer'ını bırakır)
+  let adim: Record<YuruyusKlibi, AdimOlcumu> | null = null;
+  try {
+    adim = yuruyusOlc(kok, { yuru: klipler.yuru, kos: klipler.kos, hizli_kos: klipler.hizli_kos }, 120);
+  } catch (h) {
+    console.warn(`${glb}: ayak teması ölçülemedi; tek oranlı oynatma:`, h);
+  }
+  const ayakFazi = adim
+    ? { yuru: adim.yuru.solAyakFazi, kos: adim.kos.solAyakFazi, hizli_kos: adim.hizli_kos.solAyakFazi }
+    : { ...bilgi.ayak_fazi };
   return {
     model: { kok, mixer: new AnimationMixer(kok), boy: bilgi.boy ?? 1.8, klipler, adimHizi },
     bilgi,
     ucgen,
     url,
+    adim,
+    ayakFazi,
   };
 }
