@@ -12,7 +12,7 @@
         "eMax": 429000,
         "nMin": 4371000,
         "nMax": 4383000,
-        "not": "12 × 12 km. Kasaba merkezi (E 420.898 / N 4.378.034) ve saray (E 425.142 / N 4.374.888) içinde. Kesin çokgen P2'de."
+        "not": "12 × 12 km. Kasaba merkezi (E 420.898 / N 4.378.034) ve saray (E 425.142 / N 4.374.888) içinde. Kutu, Doğubayazıt ilçe sınırının (agri-ham.json, geoBoundaries ADM2) tamamen içinde; P2 kutuyu ilçe çokgeniyle keser, kesişim kutunun kendisi çıkar (araclar/arazi/README.md)."
       },
       "yakinKutu": {
         "z": 4,
@@ -20,10 +20,23 @@
         "xMax": 15,
         "yMin": 6,
         "yMax": 10,
-        "veriZ": [4, 5],
-        "utm": { "eMin": 389600, "eMax": 481760, "nMin": 4342160, "nMax": 4418960 },
-        "dem": ["N39E043", "N39E044"],
-        "ortu": ["N39E042"],
+        "veriZ": [
+          4,
+          5
+        ],
+        "utm": {
+          "eMin": 389600,
+          "eMax": 481760,
+          "nMin": 4342160,
+          "nMax": 4418960
+        },
+        "dem": [
+          "N39E043",
+          "N39E044"
+        ],
+        "ortu": [
+          "N39E042"
+        ],
         "not": "92,2 × 76,8 km; enlem 39,22–39,92, boylam 43,71–44,79; tamamen N39E043 + N39E044 içinde [hesap, proj4]. z=4 ve z=5 verisi, örtü (WorldCover 3° karosu N39E042) yalnız burada."
       },
       "ufukKutusu": {
@@ -32,21 +45,50 @@
         "xMax": 7,
         "yMin": 2,
         "yMax": 5,
-        "veriZ": [3],
-        "utm": { "eMin": 358880, "eMax": 481760, "nMin": 4311440, "nMax": 4434320 },
-        "dem": ["N38E043", "N38E044", "N39E043", "N39E044", "N40E043", "N40E044"],
+        "veriZ": [
+          3
+        ],
+        "utm": {
+          "eMin": 358880,
+          "eMax": 481760,
+          "nMin": 4311440,
+          "nMax": 4434320
+        },
+        "dem": [
+          "N38E043",
+          "N38E044",
+          "N39E043",
+          "N39E044",
+          "N40E043",
+          "N40E044"
+        ],
         "not": "122,9 km kare, 16 LOD kökü (BolgeTanimi.kokler). Saraydan kenarlara 56–66 km; sis örter. Ek DEM karoları OpenTopography'de var (HEAD 200 [ölçüldü])."
+      },
+      "zirve": {
+        "enlem": 39.701944,
+        "boylam": 44.298333,
+        "kaynak": "wikidata:Q72303 (MIMARI.md Ek A.2)",
+        "not": "GLO-30 zirvesi aynı pikselde, 5.118,70 m. Test kameralarının hedefi ve denetimin zirve ölçütü."
       },
       "orijin": {
         "e": 425142,
         "n": 4374888,
         "h": null,
         "kaynak": "İshak Paşa Sarayı; MIMARI.md §4.3 ve §10.1 (39,520380 K / 44,129098 D → E 425.142,023 / N 4.374.888,349)",
-        "not": "h = saray platformunun yüksekliği; P2 düzeltmeden (MIMARI.md §5.3) sonra yazar."
+        "not": "h = saray platformunun yüksekliği; P2 düzeltmeden (MIMARI.md §5.3) sonra yazar. e ve n bu değerde kalır (OSM dış halkasının en küçük dikdörtgeninin merkezine 5 m)."
       },
       "baslangic": {
-        "tarif": "saray yolu üzerinde, saraya ≈ 600 m",
-        "kaynak": "oyun kararı (MIMARI.md §4.3, §15-7); kesin nokta P2'de OSM 'İshak Paşa Sarayı yolu'ndan (ref 04-28)",
+        "tarif": "saray yolu üzerinde, saraya yol boyunca ≈ 600 m",
+        "yol": "saray-yolu",
+        "yolBoyuM": 600,
+        "yon": "saraya-dogru",
+        "kaynak": "oyun kararı (MIMARI.md §4.3, §15-7); nokta OSM \"İshak Paşa Sarayı yolu\"ndan (ref 04-28): yolun saray ucundan geriye 600 m yürünen nokta. Kuş uçuşu 600 m alınsaydı yol, saray altındaki kıvrım yüzünden 1,6 km olurdu (araclar/arazi/README.md). Yön saray merkezine (orijin) bakar.",
+        "durum": "tahmin"
+      },
+      "gorusYaricapi": {
+        "deger": 56000,
+        "birim": "m",
+        "kaynak": "hesap: orijinden ufuk kutusunun en yakın kenarına (doğu) uzaklık 56,6 km; bu yarıçapın içinde her yönde veri var",
         "durum": "tahmin"
       },
       "tetikler": [
@@ -67,14 +109,51 @@
           "id": "ishak-pasa-sarayi",
           "osm": "relation/1382693",
           "olculer": "araclar/veri/saray-olculer.json",
-          "not": "Merkez ve uzun eksen yönü OSM relation 1382693'ten; taban ölçüsü saray-olculer.json'dan (MIMARI.md §5.3)."
+          "not": "Merkez ve uzun eksen yönü OSM relation 1382693'ten; taban ölçüsü saray-olculer.json'dan (MIMARI.md §5.3).",
+          "taban": {
+            "kaynak": "araclar/veri/saray-olculer.json#taban",
+            "not": "Giriş doğu (kısa) cephede (TDV İA). YapiYerlesimi.yon girişe bakar (uzun eksen boyunca, OSM dikdörtgeninden); bu yüzden en = 50 (cephe, yöne dik), boy = 115 (yön boyunca)."
+          },
+          "model": "model/saray.glb",
+          "durum": "taslak"
         }
       ],
       "testKameralari": {
+        "saray-onu": {
+          "tur": "giris-onu",
+          "tarif": "ana girişin (tetik merkezi) 60 m önü: saray merkezinden girişe uzanan çizginin devamı; zeminden 1,7 m; saray merkezine, platformun 10 m üstüne bakar",
+          "uzaklikM": 60,
+          "ustM": 1.7,
+          "hedefUstM": 10
+        },
+        "ust-2km": {
+          "tur": "saray-ustu",
+          "tarif": "saray platformunun 2.000 m üstü, merkezden yatayda 700 m, zirvenin ters yönünde; saray merkezine bakar (çatlak ve LOD testleri için dike yakın bakış)",
+          "ustM": 2000,
+          "yatayM": 700,
+          "yon": "zirvenin-tersi"
+        },
         "dogubayazit-300m": {
-          "tarif": "kasaba merkezinin (E 420.898 / N 4.378.034) 300 m üstü; 0–90° azimutlarında silüet testi",
+          "tur": "nokta",
+          "tarif": "kasaba merkezinin (E 420.898 / N 4.378.034) 300 m üstü; Ağrı Dağı zirvesine bakar; 0–90° azimutlarında silüet testi",
+          "e": 420898,
+          "n": 4378034,
+          "ustM": 300,
+          "hedef": "zirve",
           "kaynak": "MIMARI.md §10.4"
+        },
+        "karakter": {
+          "tur": "baslangic-arkasi",
+          "tarif": "başlangıç noktasının 4,5 m arkası ve 2,2 m üstü; 10 m ileriye, 1,6 m yüksekliğe bakar (ortak/test/ornek-bolge.ts ile aynı düzen)",
+          "geriM": 4.5,
+          "ustM": 2.2,
+          "ileriM": 10,
+          "hedefUstM": 1.6
         }
+      },
+      "olcumYolu": {
+        "tarif": "başlangıçtan saray yolu boyunca yolun saray ucuna, oradan tetik merkezine",
+        "adimM": 25
       }
     }
   ]
