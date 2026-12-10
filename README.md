@@ -53,8 +53,8 @@ Bütün URL parametreleri: MIMARI.md §6.9.
 | `npm run arazi`, `npm run denetle:arazi` | yükseklik verisi | saplama (P2) |
 | `npm run yuzey`, `npm run denetle:yuzey` | renk, örtü, doku, gök | saplama (P3) |
 | `npm run olcum -- --kademe orta --sure 30` | betikli yürüyüşte CPU/GPU kare süresi, çağrı, üçgen, inen bayt; `araclar/dogrula/butce.json`'ı aşarsa 1 ile çıkar | çalışıyor |
-| `npm run boyut` | derlenmiş 3B sayfanın JS'i (gzip), Rapier ayrı; 300 KB'ı aşarsa 1 | çalışıyor |
-| `npm run senaryo -- cekirdek` | derinlik testi, duraklatma, kalite seçimi, bağlam kaybı, 2B farkı | çalışıyor |
+| `npm run boyut` | derlenmiş 3B sayfanın JS'i (gzip), Rapier ayrı; 300 KB'ı aşarsa, Rapier ilk yüklemeye girerse ya da bir parça 500 kB'ı aşarsa 1 | çalışıyor |
+| `npm run senaryo -- cekirdek` | derinlik testi, duraklatma, kalite seçimi, bağlam kaybı, veri yok iletisi, güneş yönü (fiziksel gök ve sentetik HDRI), doku dizisi, 2B farkı (platformun tabanıyla; Linux'ta `--gpu yazilim`) | çalışıyor |
 | `npm run model:yer-tutucu` | UAL mankeninden geçici oyuncu | saplama (P5) |
 | `npm run model:sikistir`, `npm run model:denetle`, `npm run bulut` | bulut modelleri | saplama (P7) |
 

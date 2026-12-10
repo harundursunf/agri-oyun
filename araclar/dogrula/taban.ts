@@ -10,15 +10,21 @@
 // aynı Linux sunucusunda 0 fark. Yani fark koddan değil platformdan. Her platform kendi tabanıyla karşılaştırılır:
 // Linux'ta taban/linux/ varsa o, Windows'ta (ve tabanı olmayan platformlarda) taban/.
 //
-// Zamanlama: soğuk Vite sunucusunda (bağımlılıklar ilk kez hazırlanırken) atla sayfasının üst döşeme
-// satırı (y < 256) ±14 düzeyle farklı taranabiliyor (ölçüldü: 5.879 piksel, aynı makinede ardışık iki
-// çalıştırma). Bu yüzden her sayfa farklı çıkarsa yeniden yüklenip en çok `deneme` kez alınır; geçmek için
-// bir denemenin TAM 0 fark vermesi gerekir (eşik yok). Gerçek bir gerileme hiçbir denemede 0 vermez.
+// Tarayıcı: taban hangi koşulda alındıysa karşılaştırma da öyle yapılır: senaryonun tarayıcısı değil, YENİ bir
+// tarayıcı (yalnız 2B sayfaları) ve platformun kipi (Windows 'yerel' GPU, Linux 'yazilim' SwiftShader).
+// Kararsızlık [ölçüldü, uzak koşular 2026-12-10/11]: Linux/SwiftShader'da sahne sayfası kimi tarayıcı
+// oturumlarında tek bir satırda (y = 701, sayfa gölgesinin üst satırı) ±1–2 düzey farklı taranıyor (1.236 piksel);
+// durum oturum boyunca kalıyor (aynı tarayıcıda üç yeniden yüklemede de 1.236/1.490/1.236). Ölçülen 7 oturumun
+// 2'sinde görüldü. Soğuk Vite sunucusunda atla sayfasının üst döşeme satırı (y < 256) ±14 düzeyle farklı
+// taranabiliyor (5.879 piksel). Bu yüzden fark çıkan sayfa YENİ bir tarayıcıda en çok `deneme` kez yeniden
+// alınır; geçmek için bir denemenin TAM 0 fark vermesi gerekir (eşik yok). Gerçek bir gerileme hiçbir
+// denemede 0 vermez.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { TABAN } from '../yollar.ts';
 import { karsilastir } from './karsilastir.ts';
+import { acVeBekle, adres, sayfaAc, tarayiciAc, type GpuKipi } from './tarayici.ts';
 import type { SenaryoBaglami } from './tipler.ts';
 
 /** senaryolar/2b.ts ile aynı üç sayfa */
@@ -34,31 +40,67 @@ export function tabanKlasoru(platform: string = process.platform): string {
   return platform !== 'win32' && fs.existsSync(ozel) ? ozel : TABAN;
 }
 
+/** Tabanın alındığı tarayıcı kipi: Linux tabanı SwiftShader ile, Windows tabanı GPU ile alındı */
+export function tabanGpuKipi(platform: string = process.platform): GpuKipi {
+  return platform === 'linux' ? 'yazilim' : 'yerel';
+}
+
+/**
+ * Bir tur: yeni bir tarayıcıda verilen 2B sayfalarının görüntüsünü alır (<cikti>/2b-<ad>.png) ve tabanla
+ * karşılaştırır. Sayfa hataları (konsol, pageerror) hatalar'a eklenir. Döner: sayfa adı → farklı piksel ve
+ * en büyük kanal farkı.
+ */
+export async function ikiBoyutTuru(
+  kok: string, cikti: string, sayfalar: readonly { ad: string; url: string }[], hatalar: string[],
+): Promise<Record<string, { farkliPiksel: number; enBuyukFark: number }>> {
+  const klasor = tabanKlasoru();
+  const sonuc: Record<string, { farkliPiksel: number; enBuyukFark: number }> = {};
+  const tarayici = await tarayiciAc(tabanGpuKipi());
+  try {
+    const sayfa = await sayfaAc(tarayici, hatalar);
+    for (const s of sayfalar) {
+      await acVeBekle(sayfa, adres(kok, s.url), { bekle: 'yukleme' });
+      const yol = path.join(cikti, `2b-${s.ad}.png`);
+      await sayfa.screenshot({ path: yol });
+      const f = await karsilastir(path.join(klasor, `2b-${s.ad}.png`), yol, path.join(cikti, `fark-${s.ad}.png`));
+      sonuc[s.ad] = { farkliPiksel: f.farkliPiksel, enBuyukFark: f.enBuyukFark };
+    }
+  } finally {
+    await tarayici.close();
+  }
+  return sonuc;
+}
+
 export interface IkiBoyutSonucu {
   taban: string;
+  gpu: GpuKipi;
   sayfalar: Record<string, { farkliPiksel: number; enBuyukFark: number; deneme: number; denemeler: number[] }>;
 }
 
 /**
- * Üç 2B sayfasını açar, görüntüsünü alır ve bu platformun tabanıyla karşılaştırır. Farklıysa sayfayı yeniden
- * yükleyip en çok `deneme` kez dener. Kanıt çağıranın: her sayfanın farkliPiksel'i 0 olmalı.
+ * Üç 2B sayfasını yeni bir tarayıcıda açar, görüntüsünü alır ve bu platformun tabanıyla karşılaştırır. Farklı
+ * çıkan sayfalar yeni bir tarayıcıda en çok `deneme` tura kadar yeniden alınır. Kanıt çağıranın: her sayfanın
+ * farkliPiksel'i 0 olmalı.
  */
 export async function ikiBoyutKarsilastir(b: SenaryoBaglami, s: { deneme?: number } = {}): Promise<IkiBoyutSonucu> {
-  const deneme = s.deneme ?? 3;
-  const klasor = tabanKlasoru();
-  const sonuc: IkiBoyutSonucu = { taban: path.relative(TABAN, klasor).replaceAll('\\', '/') || '.', sayfalar: {} };
-  for (const sayfa of IKI_BOYUT_SAYFALARI) {
-    const denemeler: number[] = [];
-    let enBuyukFark = 0;
-    for (let i = 1; i <= deneme; i++) {
-      await b.ac(sayfa.url, { bekle: 'yukleme' });
-      const yol = await b.goruntu(`2b-${sayfa.ad}`);
-      const f = await karsilastir(path.join(klasor, `2b-${sayfa.ad}.png`), yol, path.join(b.cikti, `fark-${sayfa.ad}.png`));
-      denemeler.push(f.farkliPiksel);
-      enBuyukFark = f.enBuyukFark;
-      if (f.farkliPiksel === 0) break;
+  const deneme = s.deneme ?? 4;
+  const sonuc: IkiBoyutSonucu = {
+    taban: path.relative(TABAN, tabanKlasoru()).replaceAll('\\', '/') || '.',
+    gpu: tabanGpuKipi(),
+    sayfalar: {},
+  };
+  for (const sy of IKI_BOYUT_SAYFALARI) sonuc.sayfalar[sy.ad] = { farkliPiksel: Infinity, enBuyukFark: 0, deneme: 0, denemeler: [] };
+  for (let tur = 1; tur <= deneme; tur++) {
+    const kalan = IKI_BOYUT_SAYFALARI.filter((sy) => sonuc.sayfalar[sy.ad].farkliPiksel !== 0);
+    if (kalan.length === 0) break;
+    const t = await ikiBoyutTuru(b.kok, b.cikti, kalan, b.hatalar as string[]);
+    for (const [ad, f] of Object.entries(t)) {
+      const k = sonuc.sayfalar[ad];
+      k.farkliPiksel = f.farkliPiksel;
+      k.enBuyukFark = f.enBuyukFark;
+      k.deneme = tur;
+      k.denemeler.push(f.farkliPiksel);
     }
-    sonuc.sayfalar[sayfa.ad] = { farkliPiksel: denemeler.at(-1)!, enBuyukFark, deneme: denemeler.length, denemeler };
   }
   return sonuc;
 }
