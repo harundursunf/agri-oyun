@@ -1,0 +1,81 @@
+{
+  "surum": 1,
+  "aciklama": "Oynanabilir bölgelerin kutuları (MIMARI.md §4.3, §4.6). Koordinatlar UTM 38N (EPSG:32638, WGS84), metre. Karo adresleri küresel ızgaradadır (ortak/izgara.ts: kök E 236.000 / N 4.250.000, kenar(z) = 245.760 / 2^z); x doğuya, y kuzeye artar; aralıklar iki uçta da dahil. P2 bu dosyayı ve OSM'yi okuyup statik/dunya/v1/bolge/<id>.json (BolgeTanimi) üretir. S0 yazdı, sahibi P2.",
+  "bolgeler": [
+    {
+      "id": "dogubayazit",
+      "ad": "Doğubayazıt",
+      "ilce": "dogubayazit",
+      "oynanabilir": {
+        "tur": "kutu",
+        "eMin": 417000,
+        "eMax": 429000,
+        "nMin": 4371000,
+        "nMax": 4383000,
+        "not": "12 × 12 km. Kasaba merkezi (E 420.898 / N 4.378.034) ve saray (E 425.142 / N 4.374.888) içinde. Kesin çokgen P2'de."
+      },
+      "yakinKutu": {
+        "z": 4,
+        "xMin": 10,
+        "xMax": 15,
+        "yMin": 6,
+        "yMax": 10,
+        "veriZ": [4, 5],
+        "utm": { "eMin": 389600, "eMax": 481760, "nMin": 4342160, "nMax": 4418960 },
+        "dem": ["N39E043", "N39E044"],
+        "ortu": ["N39E042"],
+        "not": "92,2 × 76,8 km; enlem 39,22–39,92, boylam 43,71–44,79; tamamen N39E043 + N39E044 içinde [hesap, proj4]. z=4 ve z=5 verisi, örtü (WorldCover 3° karosu N39E042) yalnız burada."
+      },
+      "ufukKutusu": {
+        "z": 3,
+        "xMin": 4,
+        "xMax": 7,
+        "yMin": 2,
+        "yMax": 5,
+        "veriZ": [3],
+        "utm": { "eMin": 358880, "eMax": 481760, "nMin": 4311440, "nMax": 4434320 },
+        "dem": ["N38E043", "N38E044", "N39E043", "N39E044", "N40E043", "N40E044"],
+        "not": "122,9 km kare, 16 LOD kökü (BolgeTanimi.kokler). Saraydan kenarlara 56–66 km; sis örter. Ek DEM karoları OpenTopography'de var (HEAD 200 [ölçüldü])."
+      },
+      "orijin": {
+        "e": 425142,
+        "n": 4374888,
+        "h": null,
+        "kaynak": "İshak Paşa Sarayı; MIMARI.md §4.3 ve §10.1 (39,520380 K / 44,129098 D → E 425.142,023 / N 4.374.888,349)",
+        "not": "h = saray platformunun yüksekliği; P2 düzeltmeden (MIMARI.md §5.3) sonra yazar."
+      },
+      "baslangic": {
+        "tarif": "saray yolu üzerinde, saraya ≈ 600 m",
+        "kaynak": "oyun kararı (MIMARI.md §4.3, §15-7); kesin nokta P2'de OSM 'İshak Paşa Sarayı yolu'ndan (ref 04-28)",
+        "durum": "tahmin"
+      },
+      "tetikler": [
+        {
+          "id": "ishak-pasa-sarayi",
+          "tur": "yer",
+          "yer": "ishak-pasa-sarayi",
+          "kaynak": "osm:node/14122206741",
+          "enlem": 39.5201409,
+          "boylam": 44.1297376,
+          "yaricap": 12,
+          "istem": "İshak Paşa Sarayı · incele [E]",
+          "not": "Saray ana girişi, entrance=main (MIMARI.md §5.3, §6.8, Ek A.3). 500 m doğuda ikinci bir entrance=main daha var; saraya en yakın olan seçilir."
+        }
+      ],
+      "yapilar": [
+        {
+          "id": "ishak-pasa-sarayi",
+          "osm": "relation/1382693",
+          "olculer": "araclar/veri/saray-olculer.json",
+          "not": "Merkez ve uzun eksen yönü OSM relation 1382693'ten; taban ölçüsü saray-olculer.json'dan (MIMARI.md §5.3)."
+        }
+      ],
+      "testKameralari": {
+        "dogubayazit-300m": {
+          "tarif": "kasaba merkezinin (E 420.898 / N 4.378.034) 300 m üstü; 0–90° azimutlarında silüet testi",
+          "kaynak": "MIMARI.md §10.4"
+        }
+      }
+    }
+  ]
+}
