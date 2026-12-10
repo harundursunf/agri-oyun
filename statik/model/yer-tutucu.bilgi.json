@@ -1,0 +1,117 @@
+{
+  "surum": 1,
+  "model": "model/yer-tutucu.glb",
+  "ad": "Geçici oyuncu: UAL1 mankeni (Quaternius)",
+  "kaynak": {
+    "dosya": "quaternius-ual/universal_animation_librarystandard.zip",
+    "sha256": "18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2",
+    "url": "https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip",
+    "icerik": "Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb",
+    "lisans": "CC0 1.0 Universal (zip içindeki License.txt)"
+  },
+  "lisans": [
+    "Universal Animation Library [Standard] mankeni ve animasyonları: Quaternius, CC0 1.0 (kamu malı). https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip"
+  ],
+  "ucgen": 13744,
+  "kose": 8546,
+  "kemik": 53,
+  "skin": 1,
+  "cizimCagrisi": 1,
+  "bayt": 227164,
+  "malzeme": {
+    "not": "köşe rengi; kaynaktaki turuncu/mor yerine nötr mat tonlar",
+    "govde": [
+      0.42,
+      0.4,
+      0.37
+    ],
+    "eklem": [
+      0.055,
+      0.052,
+      0.05
+    ],
+    "puruz": 0.72
+  },
+  "klipler": [
+    {
+      "ad": "bekle",
+      "sure": 2.5,
+      "kaynak": "Idle_Loop"
+    },
+    {
+      "ad": "kos",
+      "sure": 0.9333,
+      "kaynak": "Jog_Fwd_Loop"
+    },
+    {
+      "ad": "hizli_kos",
+      "sure": 0.6667,
+      "kaynak": "Sprint_Loop"
+    },
+    {
+      "ad": "yuru",
+      "sure": 1.3333,
+      "kaynak": "Walk_Loop"
+    }
+  ],
+  "adim_hizi_m_sn": {
+    "yuru": 1.055,
+    "kos": 5.894,
+    "hizli_kos": 8.989
+  },
+  "ayak_fazi": {
+    "yuru": 0.0844,
+    "kos": 0.0491,
+    "hizli_kos": 0.0688
+  },
+  "boy": 1.783,
+  "ayak_y": 0,
+  "ileri": "+z",
+  "olcum": {
+    "yontem": "three AnimationMixer, 240 Hz; ayak tabanı = DEF-toe kemiğinin kökü; yere basma = en alçak noktanın 2 cm içi; hız = yere basan ayağın köke göre yatay hızının ortancası",
+    "klipler": {
+      "yuru": {
+        "adimHizi": 1.0548,
+        "hizYayilimi": 0.0821,
+        "basmaOrani": 0.503,
+        "solAyakFazi": 0.0844,
+        "ileri": [
+          0.0001,
+          1
+        ],
+        "kokKaymasiM": 0.0579
+      },
+      "kos": {
+        "adimHizi": 5.8937,
+        "hizYayilimi": 0.2363,
+        "basmaOrani": 0.127,
+        "solAyakFazi": 0.0491,
+        "ileri": [
+          -0.013,
+          0.9999
+        ],
+        "kokKaymasiM": 0.0359
+      },
+      "hizli_kos": {
+        "adimHizi": 8.9894,
+        "hizYayilimi": 0.3215,
+        "basmaOrani": 0.053,
+        "solAyakFazi": 0.0688,
+        "ileri": [
+          0,
+          1
+        ],
+        "kokKaymasiM": 0.0359
+      }
+    },
+    "atilanSabitKanal": 428,
+    "uyarilar": [
+      "hizli_kos adım hızı 8.989 m/s, planın beklediği 0,5–8 aralığının dışında"
+    ]
+  },
+  "uretim": {
+    "tarih": "2026-12-10",
+    "arac": "araclar/model/ual-yer-tutucu.ts",
+    "gitSha": "d405bb119a7fa3cf08749d1029f74f8db491e8ac"
+  }
+}
