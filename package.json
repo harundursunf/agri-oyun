@@ -1,14 +1,51 @@
 {
   "name": "agri-oyun",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Ağrı ili üzerine hikâyeli oyun — harita prototipi",
+  "description": "Ağrı ili üzerine hikâyeli oyun: 2B harita prototipi ve 3B açık dünya (Doğubayazıt v0)",
   "type": "module",
-  "scripts": {
-    "start": "node server.js",
-    "harita": "node araclar/harita-uret.mjs"
-  },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:ag": "vite --host",
+    "build": "vite build",
+    "start": "node server.js",
+    "tip": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "node --test \"ortak/**/*.test.ts\" \"araclar/**/*.test.ts\" \"web/dunya/**/*.test.ts\"",
+    "postinstall": "node araclar/kopyala-basis.ts",
+    "harita": "node araclar/harita-uret.mjs",
+    "arazi": "node araclar/arazi/uret.ts",
+    "denetle:arazi": "node araclar/arazi/denetle.ts",
+    "yuzey": "node araclar/yuzey/uret.ts",
+    "denetle:yuzey": "node araclar/yuzey/denetle.ts",
+    "sentetik": "node araclar/sentetik.ts",
+    "goruntu": "node araclar/dogrula/goruntu.ts",
+    "senaryo": "node araclar/dogrula/senaryo.ts",
+    "olcum": "node araclar/dogrula/olcum.ts",
+    "model:yer-tutucu": "node araclar/model/ual-yer-tutucu.ts",
+    "model:sikistir": "node araclar/model/sikistir.ts",
+    "model:denetle": "node araclar/model/denetle.ts",
+    "bulut": "node araclar/bulut.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
+    "geotiff": "3.0.5",
+    "meshoptimizer": "1.3.0",
+    "playwright-core": "1.65.2",
+    "proj4": "2.23.0",
+    "sharp": "0.35.6",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
   }
 }

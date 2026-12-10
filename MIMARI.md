@@ -91,7 +91,7 @@ c:\agrioyun                          origin: harundursunf/agri-oyun (gizli, main
 ├─ .gitignore, .gitattributes        [S0→P1]
 ├─ .github/workflows/
 │  ├─ dogrula.yml                    [P1] tip + test + sentetik + build
-│  └─ karakter.yml, saray.yml        [P7] Blender, elle tetiklenir (workflow_dispatch)
+│  └─ karakter.yml, saray.yml        [S0 saplama→P7] Blender, elle tetiklenir (workflow_dispatch)
 ├─ ortak/                            tarayıcıda ve Node'da çalışan saf TS: three, DOM ve node:* içe aktarmaz
 │  ├─ sozlesme.ts                    [S0] veri sözleşmesi (§6.3)
 │  ├─ izgara.ts                      [S0] karo adresi, köşe, yön ↔ three dönüşümü
@@ -111,7 +111,7 @@ c:\agrioyun                          origin: harundursunf/agri-oyun (gizli, main
 │        ├─ ana.ts                   [S0 saplama→P1] modülleri bağlar, kare döngüsü
 │        ├─ cekirdek/arayuzler.ts    [S0] çalışma zamanı sözleşmesi (§6.4)
 │        ├─ cekirdek/kayanOrijin.ts  [S0]
-│        ├─ cekirdek/*               [P1] dongu, kalite, kareButcesi, testKancasi, guc, derinlik
+│        ├─ cekirdek/*               [S0 saplama→P1] dongu, kalite, kareButcesi, testKancasi, adres; [P1] guc, derinlik
 │        ├─ varlik/  gorsel/  ses/   [S0 saplama→P1]
 │        ├─ arazi/                   [S0 saplama→P4]
 │        ├─ fizik/ oyuncu/ kamera/ girdi/   [S0 saplama→P5]
@@ -130,7 +130,8 @@ c:\agrioyun                          origin: harundursunf/agri-oyun (gizli, main
 │  ├─ veri/bolgeler.json             [S0→P2] bölge kutuları (§4.3)
 │  ├─ veri/duzeltmeler.geojson       [P2]
 │  ├─ veri/doku-secimi.json          [P3]
-│  ├─ veri/saray-olculer.json        [S0→P7] her ölçü: deger, kaynak, durum
+│  ├─ veri/saray-olculer.json        [S0→P7] her ölçü: deger, birim, kaynak, durum, not
+│  ├─ veri/veri.test.ts              [S0→P2, P7] iki json dosyasının biçimi ve ızgarayla tutarlılığı
 │  ├─ veri/karakterler.json          [P7]
 │  ├─ arazi/  (+ kaynaklar.json)     [P2]
 │  ├─ yuzey/  (+ kaynaklar.json)     [P3]
@@ -139,8 +140,9 @@ c:\agrioyun                          origin: harundursunf/agri-oyun (gizli, main
 │  ├─ model/sikistir.ts, denetle.ts, butce.json   [P7]
 │  ├─ bulut.mjs                      [P7] KürtçeReels'teki kopyadan, DEPO='harundursunf/agri-oyun'
 │  ├─ kopyala-basis.ts               [S0→P1]
-│  ├─ dogrula/goruntu.ts, senaryo.ts, tipler.ts   [S0→P1]
-│  ├─ dogrula/olcum.ts, karsilastir.ts, boyut.ts, butce.json   [P1]
+│  ├─ yollar.ts                      [S0→P1] araçların ortak yolları; önbellek kökü AGRI_ONBELLEK ortam değişkeninden
+│  ├─ dogrula/goruntu.ts, senaryo.ts, tipler.ts, tarayici.ts   [S0→P1]
+│  ├─ dogrula/olcum.ts, karsilastir.ts, boyut.ts, butce.json   [P1] (S0: olcum saplaması, karsilastir ilk sürümü)
 │  ├─ dogrula/taban/*.png            [S0] taşımadan önce alınmış 2B görüntüleri (git'te)
 │  ├─ dogrula/senaryolar/<paket>.ts  [ilgili paket]
 │  ├─ _arastirma/                    [S0] geçici klasörden kurtarılan araştırma betikleri, salt referans
@@ -810,6 +812,8 @@ export interface TestKancasi {
 
 **Giriş fonksiyonları.** S0 her birini çalışan bir saplamayla yazar; sonra sahiplik ilgili pakete geçer. İmzalar sabittir, bu yüzden bütünleştirmede `ana.ts` değişmez.
 
+`arayuzKur`'un döndürdüğü `Arayuz` tipi yukarıdaki blokta yoktu; S0 `arayuzler.ts`'e ekledi: `ilerleme(adim, bitti, toplam)`, `yuklemeBitti()`, `hata(ileti)`, `guncelle(g)`, `menuAcik`, `birak()`. `YapiYerlesimi.taban`'da `en` yöne dik (cephe boyunca), `boy` yön boyunca ölçülür.
+
 | Dosya | Fonksiyon | S0 saplaması |
 |---|---|---|
 | `arazi/index.ts` | `araziKur(b): AraziSistemi` | `ortak/test/analitik-arazi.ts`'i oyuncu çevresinde tek ızgara olarak çizer; yükseklik ve çarpışma parçaları analitik |
@@ -1170,7 +1174,8 @@ Tavanlar **gölge geçişleri dahil** toplamdır. Ölçü `renderer.info.render.
 - **Senaryolar:** `npm run senaryo -- <paket> [--veri sentetik|v1] [--kademe …] [--yavaslat 4]`. Paketin kendi `senaryolar/<paket>.ts` dosyası, `window.__agriTest` üzerinden sahneyi sürer.
 - **2B gerilemesi:**
   - Taşımadan önce eski `server.js` ile şu adreslerin görüntüsü alınır: `/?atla`, `/?atla&ilce=dogubayazit`, `/?atla&ilce=dogubayazit&sahne=ishak-pasa-sarayi` → `araclar/dogrula/taban/`.
-  - Sonraki her değişiklikte piksel farkı **0** olmalı (sharp ile karşılaştırılır).
+  - Sonraki her değişiklikte piksel farkı **0** olmalı (sharp ile karşılaştırılır): `npm run senaryo -- 2b`.
+  - Araç sayfaya CSS geçişlerini ve animasyonlarını kapatan bir `<style>` ekler. Geçişler açıkken Edge 2B yazılarını kimi çalıştırmada ~0,2 px kaymış tarıyordu; aynı eski sunucuyla taze sayfaların yaklaşık yarısında 715 piksel fark çıktı [ölçüldü]. Taban görüntüleri bu kipte, taşımadan önceki kodla (commit 0950cbc, eski `server.js`) alındı; kipte 3 sayfanın her biri 5/5 çalıştırmada birebir aynı.
 - **Mobil vekili:** CDP `Emulation.setCPUThrottlingRate({ rate: 4 })`. Gerçek telefonla ölçüm ayrıca yapılır (`npm run dev:ag` ve Chrome uzaktan hata ayıklama).
 
 ### 10.3 Veri sadakati

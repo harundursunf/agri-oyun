@@ -1,0 +1,28 @@
+# S0 saplaması → P7. Saray v0 kütle modeli: Blender 5.2.5, elle tetiklenir (MIMARI.md §8.1, §8.4).
+# workflow_dispatch'in GitHub'da görünmesi için dosyanın main'de olması gerekir; bu yüzden S0 ekledi.
+# P7 gerçek adımları yazar (blender/saray.py, araclar/veri/saray-olculer.json); girdi adı sabittir.
+name: saray
+
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "Saray modeli sürümü"
+        required: false
+        type: string
+        default: "v0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender
+  cancel-in-progress: false
+
+jobs:
+  saray:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Saplama
+        run: echo saplama

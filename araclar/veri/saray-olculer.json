@@ -1,0 +1,156 @@
+{
+  "surum": 1,
+  "aciklama": "İshak Paşa Sarayı ölçüleri (MIMARI.md §5.3, §8.4, §14-1, Ek A.6). Her ölçü: deger, birim, kaynak (kaynaklar anahtarları), durum, not. durum: dogrulandi = güvenilir kaynakta var ve kaynaklar çelişmiyor; celiskili = kaynaklar uyuşmuyor, oyun metninde kullanılmaz; tahmin = kaynak yok, deger null (P7 modelde görsel tahmin kullanırsa buraya kaynaksız olduğu belli biçimde yazar). Bu dosyadaki tahmin ve çelişkili sayılar hiçbir oyun metninde gösterilmez. Uzunluk çiftleri [uzun, kısa] sırasıyla. S0 yazdı, sahibi P7.",
+  "kaynaklar": {
+    "tdv-eyice": {
+      "ad": "TDV İslâm Ansiklopedisi, Semavi Eyice, \"İshak Paşa Sarayı\", c.22 s.542–544",
+      "adres": "https://cdn2.islamansiklopedisi.org.tr/dosya/22/C22007502.pdf"
+    },
+    "yildirim-2011": {
+      "ad": "Yıldırım 2011, WIT Press",
+      "adres": "doi:10.2495/STR110071"
+    },
+    "kultur-portali": {
+      "ad": "T.C. Kültür ve Turizm Bakanlığı, Kültür Portalı: İshak Paşa Sarayı",
+      "adres": "https://www.kulturportali.gov.tr/turkiye/agri/gezilecekyer/shak-pasa-sarayi"
+    },
+    "tan": {
+      "ad": "Turkish Archaeological News: Ishak Pasha Palace",
+      "adres": "https://turkisharchaeonews.net/site/ishak-pasha-palace"
+    },
+    "bulat-2015": {
+      "ad": "Bulat 2015, Atatürk Üniv. GSED sy.32",
+      "adres": null
+    },
+    "osm": {
+      "ad": "OpenStreetMap: relation 1382693 (dış halka way 95822585), mutfak way 1552243795; anlık görüntü 2026-12-10T13:46Z",
+      "adres": "https://www.openstreetmap.org/relation/1382693"
+    },
+    "akok-1961": {
+      "ad": "Akok 1961, Türk Arkeoloji Dergisi X/2, s.30–48 (ölçekli rölöve)",
+      "adres": null,
+      "not": "Erişilemedi (MIMARI.md §15-4). Gerçekçi model (v1) için gerekiyor."
+    }
+  },
+  "olculer": {
+    "taban": {
+      "deger": [115, 50],
+      "birim": "m",
+      "kaynak": ["tdv-eyice", "yildirim-2011", "kultur-portali"],
+      "durum": "dogrulandi",
+      "not": "Uzun kenar doğu–batı doğrultusunda. TDV İA '50 × 115 m', Kültür Portalı '115 × 50 m tesviye alanı'. Saray platformu düzeltmesinin tabanı (MIMARI.md §5.3); P7'nin kabulü: model tabanı bu değere ± 0,1 m."
+    },
+    "alan": {
+      "deger": 7600,
+      "birim": "m²",
+      "kaynak": ["tdv-eyice"],
+      "durum": "celiskili",
+      "not": "TDV İA ≈7.600 m² diyor; 115 × 50 = 5.750 m². OSM dış halkası (way 95822585) 6.200 m². Fark platformdan ya da teraslardan gelebilir; plana bakılmadan çözülmez."
+    },
+    "dogrultu": {
+      "deger": "doğu–batı",
+      "birim": null,
+      "kaynak": ["tdv-eyice"],
+      "durum": "dogrulandi",
+      "not": "OSM relation 1382693'ün en küçük dikdörtgeninde uzun eksen ≈65° [hesap]; P2 iki yönü karşılaştırıp rapora yazar (MIMARI.md §5.3)."
+    },
+    "giris_cephesi": {
+      "deger": "doğu",
+      "birim": null,
+      "kaynak": ["tdv-eyice"],
+      "durum": "dogrulandi",
+      "not": "Ana giriş OSM'de node 14122206741 (entrance=main); oyundaki tetik orada (MIMARI.md §6.8)."
+    },
+    "harem_kot_farki": {
+      "deger": 0.8,
+      "birim": "m",
+      "kaynak": ["yildirim-2011"],
+      "durum": "dogrulandi",
+      "not": "Kaynakta harem +0,8 m yüksekte. Hangi döşemeye göre ölçüldüğü MIMARI.md'de yazılı değil; P7 kaynağa bakıp netleştirir."
+    },
+    "minare_konumu": {
+      "deger": "kubbenin kuzeybatı köşesi",
+      "birim": null,
+      "kaynak": ["yildirim-2011"],
+      "durum": "dogrulandi",
+      "not": null
+    },
+    "kubbe_tasiyici": {
+      "deger": "pandantiflerle dört paye üzerinde",
+      "birim": null,
+      "kaynak": ["yildirim-2011"],
+      "durum": "dogrulandi",
+      "not": null
+    },
+    "kubbe_ic_capi": {
+      "deger": 8,
+      "birim": "m",
+      "kaynak": ["tan"],
+      "durum": "dogrulandi",
+      "not": "Alt sınır: kaynakta iç çap 8 m'den büyük. Kesin değer yok."
+    },
+    "mutfak_alani": {
+      "deger": 100,
+      "birim": "m²",
+      "kaynak": ["tdv-eyice"],
+      "durum": "dogrulandi",
+      "not": "≈100 m². OSM way 1552243795: 105 m²."
+    },
+    "birinci_avlu": {
+      "deger": [50, 30],
+      "birim": "m",
+      "kaynak": ["tan"],
+      "durum": "celiskili",
+      "not": "TAN 50 × 30 m diyor; TDV İA birinci avluyu kare diye anlatıyor. Plana bakılmadan çözülmez."
+    },
+    "osm_dis_cizgi": {
+      "deger": [124.4, 66.7],
+      "birim": "m",
+      "kaynak": ["osm"],
+      "durum": "celiskili",
+      "not": "OSM dış çizgisi kaynaklardaki 115 × 50 m ile uyuşmuyor; model için kullanılmaz (MIMARI.md §8.4)."
+    },
+    "zemin": {
+      "deger": "açık renkli kireçtaşı kayalık",
+      "birim": null,
+      "kaynak": ["yildirim-2011"],
+      "durum": "dogrulandi",
+      "not": "Arazinin kaya detay katmanı seçiminde de kullanıldı (MIMARI.md §5.5)."
+    },
+    "tas_turu_sayisi": {
+      "deger": 6,
+      "birim": null,
+      "kaynak": ["bulat-2015"],
+      "durum": "dogrulandi",
+      "not": "Kaynakta altı taş türü sayılıyor."
+    },
+    "minare_yuksekligi": {
+      "deger": null,
+      "birim": "m",
+      "kaynak": [],
+      "durum": "tahmin",
+      "not": "Kaynak yok (MIMARI.md §8.4)."
+    },
+    "kubbe_dis_olculeri": {
+      "deger": null,
+      "birim": "m",
+      "kaynak": [],
+      "durum": "tahmin",
+      "not": "Kaynak yok (MIMARI.md §8.4)."
+    },
+    "kat_yukseklikleri": {
+      "deger": null,
+      "birim": "m",
+      "kaynak": [],
+      "durum": "tahmin",
+      "not": "Kaynak yok (MIMARI.md §8.4)."
+    },
+    "duvar_yukseklikleri": {
+      "deger": null,
+      "birim": "m",
+      "kaynak": [],
+      "durum": "tahmin",
+      "not": "Kaynak yok (MIMARI.md §8.4)."
+    }
+  }
+}

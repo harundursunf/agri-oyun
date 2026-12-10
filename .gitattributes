@@ -5,3 +5,7 @@
 *.jpg binary
 *.ktx2 binary
 *.bin binary
+*.karo binary
+*.hdr binary
+*.webp binary
+*.wasm binary

@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>bekliyor</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/webgpu":"/node_modules/three/build/three.webgpu.js"}}</script>
+</head><body style="margin:0"><pre id="bilgi"></pre><script type="module">
+const p = new URLSearchParams(location.search); const kip = p.get('kip'); const N = Number(p.get('n') || 1000);
+const T = kip === 'webgl' ? await import('three') : await import('three/webgpu');
+const r = kip === 'webgl' ? new T.WebGLRenderer() : new T.WebGPURenderer({ forceWebGL: kip === 'gpu-gl' });
+r.setSize(1280, 720); document.body.appendChild(r.domElement); if (r.init) await r.init();
+const s = new T.Scene(); const k = new T.PerspectiveCamera(60, 16 / 9, 0.1, 1000); k.position.set(0, 40, 80); k.lookAt(0, 0, 0);
+s.add(new T.HemisphereLight(0xffffff, 0x444444, 1)); const g = new T.DirectionalLight(0xffffff, 2); g.position.set(5, 10, 3); s.add(g);
+const geo = new T.BoxGeometry(1, 1, 1); const malzemeler = Array.from({ length: 8 }, (_, i) => new T.MeshStandardMaterial({ color: new T.Color().setHSL(i / 8, 0.5, 0.5) }));
+for (let i = 0; i < N; i++) { const m = new T.Mesh(geo, malzemeler[i % 8]); m.position.set((i % 40) * 2 - 40, 0, Math.floor(i / 40) * 2 - 40); s.add(m); }
+const arazi = new T.Mesh(new T.PlaneGeometry(200, 200, 255, 255).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x887755 })); s.add(arazi);
+for (let i = 0; i < 150; i++) r.render(s, k); await new Promise(x => setTimeout(x, 500)); // ısınma + derleme
+const t0 = performance.now(); const K = 120; for (let i = 0; i < K; i++) { s.rotation.y += 0.001; r.render(s, k); }
+const cpu = (performance.now() - t0) / K;
+const arka = kip === 'webgl' ? 'WebGL2' : (r.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2(fallback)');
+document.getElementById('bilgi').textContent = `${kip} ${arka} N=${N} CPU ms/kare=${cpu.toFixed(2)} cizim=${r.info.render.drawCalls ?? r.info.render.calls}`;
+document.title = 'HAZIR';
+</script></body></html>

@@ -1,0 +1,19 @@
+{
+  // Tarayıcı kodu: web/dunya/src/** ve ortak/** (DOM). Testler tsconfig.node.json'da.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["web/dunya/src/**/*.ts", "web/deneme/**/*.ts", "web/test/**/*.ts", "ortak/**/*.ts"],
+  "exclude": ["**/*.test.ts", "node_modules", "dist"]
+}
