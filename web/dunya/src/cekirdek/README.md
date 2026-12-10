@@ -177,7 +177,9 @@ Karar 1 (WebGLRenderer) geçerli.
 - Kare bütçesi kuyruğu işin süresini önceden bilmez (sözleşmedeki `ekle(f, oncelik)` tahmin almaz); kısa
   işlerin ardından gelen uzun bir iş de başlatılır ve kareyi aşar (0,5 + 3 ms, bütçe 2 ms → 3,5 ms). `asim` her
   aşımı sayar (`kareButcesi.test.ts`).
-- 2B tabanı platforma bağlı: Windows `taban/`, Linux `taban/linux/` (`araclar/dogrula/taban.ts`). Linux tabanı
+- 2B tabanı platforma bağlı: Windows `taban/` (ölçüt tam 0), Linux `taban/linux/` (`araclar/dogrula/taban.ts`; ölçüt
+  0 ya da en çok ±2 düzeylik, ≤ %0,5 piksellik tarama gürültüsü: sahne sayfası kimi makinelerde y = 701 satırında
+  1.236 piksel ±1–2 düzey farklı taranıyor, yeni tarayıcı düzeltmiyor [ölçüldü]). Linux tabanı
   ubuntu-latest'teki Edge 158 ve DejaVu yazı tipleriyle alındı; görüntü değişirse S0 koduyla yeniden alınır:
   `node araclar/uzak.mjs "npm run senaryo -- 2b --gpu yazilim; true" --dal main` → `ciktilar/uzak/<id>/senaryo/2b/2b-*.png`.
   `senaryolar/2b.ts` (P1'in değil) Windows tabanıyla karşılaştırır; Linux'ta 2B gerilemesine `senaryo cekirdek`

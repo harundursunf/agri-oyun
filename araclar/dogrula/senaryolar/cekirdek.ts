@@ -11,8 +11,8 @@
 //   6. Görsel: gunesTesti (gökteki güneş çevresi SunLight yönünde mi): fiziksel gökte ve sentetik bir HDRI ile
 //      (?hdri; güneşi bilinen yerde, döndürme işaretinin uçtan uca sınaması); dokuDizisiDene (işçide çözme,
 //      katman sırası, dikey çevirme).
-//   7. 2B: bu platformun taban görüntüleriyle piksel farkı 0 (araclar/dogrula/taban.ts: Windows taban/,
-//      Linux taban/linux/).
+//   7. 2B: bu platformun taban görüntüleriyle karşılaştırma (araclar/dogrula/taban.ts): Windows taban/ ile
+//      piksel farkı TAM 0; Linux taban/linux/ ile 0 ya da yalnız ±2 düzeylik tarama gürültüsü (≤ %0,5 piksel).
 //
 //   npm run senaryo -- cekirdek [--gpu yazilim]
 
@@ -238,10 +238,11 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
     });
   }
 
-  // 7. 2B gerilemesi (bu platformun tabanıyla)
+  // 7. 2B gerilemesi (bu platformun tabanıyla ve ölçütüyle)
   const ikiBoyut = await ikiBoyutKarsilastir(b);
   b.rapor('ikiBoyut', ikiBoyut);
   for (const [ad, s] of Object.entries(ikiBoyut.sayfalar)) {
-    b.kanit(s.farkliPiksel === 0, `2B ${ad}: taban/${ikiBoyut.taban} ile ${s.farkliPiksel} piksel farklı (${s.deneme} deneme: ${s.denemeler.join(', ')})`);
+    b.kanit(s.gecti, `2B ${ad}: taban/${ikiBoyut.taban} ile ${s.farkliPiksel} piksel farklı, en büyük fark ${s.enBuyukFark} ` +
+      `(sınır: ${ikiBoyut.sinir.enBuyukFark} düzey, ${ikiBoyut.sinir.enCokPiksel} piksel; ${s.deneme} deneme: ${s.denemeler.join(', ')})`);
   }
 }

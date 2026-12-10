@@ -12,13 +12,18 @@
 //
 // Tarayıcı: taban hangi koşulda alındıysa karşılaştırma da öyle yapılır: senaryonun tarayıcısı değil, YENİ bir
 // tarayıcı (yalnız 2B sayfaları) ve platformun kipi (Windows 'yerel' GPU, Linux 'yazilim' SwiftShader).
-// Kararsızlık [ölçüldü, uzak koşular 2026-12-10/11]: Linux/SwiftShader'da sahne sayfası kimi tarayıcı
-// oturumlarında tek bir satırda (y = 701, sayfa gölgesinin üst satırı) ±1–2 düzey farklı taranıyor (1.236 piksel);
-// durum oturum boyunca kalıyor (aynı tarayıcıda üç yeniden yüklemede de 1.236/1.490/1.236). Ölçülen 7 oturumun
-// 2'sinde görüldü. Soğuk Vite sunucusunda atla sayfasının üst döşeme satırı (y < 256) ±14 düzeyle farklı
-// taranabiliyor (5.879 piksel). Bu yüzden fark çıkan sayfa YENİ bir tarayıcıda en çok `deneme` kez yeniden
-// alınır; geçmek için bir denemenin TAM 0 fark vermesi gerekir (eşik yok). Gerçek bir gerileme hiçbir
-// denemede 0 vermez.
+// Kabul ölçütü:
+//   - Windows (asıl kabul, GPU'lu): TAM 0 fark, eşik yok.
+//   - Linux (CI, uzak koşu; SwiftShader): 0 fark ya da yalnız tarama gürültüsü: en büyük kanal farkı ≤ 2 düzey VE
+//     farklı piksel ≤ %0,5 (4.608). Neden [ölçüldü, uzak koşular 2026-12-10/11]: sahne sayfası kimi makine ve
+//     oturumlarda tek bir satırda (y = 701, sayfa kenarının hemen altı; kenar alt-piksel konumda) ±1–2 düzey
+//     farklı taranıyor: 1.236 piksel (bir oturumda 1.256 ve 1.490). Bir koşuda 22 oturumun hepsinde, başka
+//     bir koşuda iki oturumdan birinde görüldü; aynı makinede yeni tarayıcı açmak düzeltmiyor. 2B dosyalarına
+//     dokunulamadığı için (sayfa animasyonu, alt-piksel kenar) ölçüt bu gürültüye göre konur. Gerçek bir
+//     gerileme (eksik yazı tipi, CSS, yanlış MIME, kayan öğe) birkaç düzeyden büyük fark verir.
+//   - Soğuk Vite sunucusunda (bağımlılıklar ilk kez hazırlanırken) atla sayfasının üst döşeme satırı (y < 256)
+//     ±14 düzeyle farklı taranabiliyor (5.879 piksel). Bu yüzden ölçütü geçemeyen sayfa YENİ bir tarayıcıda en
+//     çok `deneme` tura kadar yeniden alınır.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,6 +43,22 @@ export const IKI_BOYUT_SAYFALARI = [
 export function tabanKlasoru(platform: string = process.platform): string {
   const ozel = path.join(TABAN, platform);
   return platform !== 'win32' && fs.existsSync(ozel) ? ozel : TABAN;
+}
+
+export interface FarkSiniri {
+  /** Kabul edilen en büyük kanal farkı (0–255) */
+  enBuyukFark: number;
+  /** Kabul edilen en çok farklı piksel */
+  enCokPiksel: number;
+}
+
+/** Platformun kabul ölçütü (yukarıda): Windows tam 0; Linux ±2 düzeylik tarama gürültüsü, ≤ %0,5 piksel */
+export function farkSiniri(platform: string = process.platform): FarkSiniri {
+  return platform === 'linux' ? { enBuyukFark: 2, enCokPiksel: Math.round(1280 * 720 * 0.005) } : { enBuyukFark: 0, enCokPiksel: 0 };
+}
+
+export function farkKabulMu(f: { farkliPiksel: number; enBuyukFark: number }, s: FarkSiniri = farkSiniri()): boolean {
+  return f.farkliPiksel === 0 || (f.enBuyukFark <= s.enBuyukFark && f.farkliPiksel <= s.enCokPiksel);
 }
 
 /** Tabanın alındığı tarayıcı kipi: Linux tabanı SwiftShader ile, Windows tabanı GPU ile alındı */
@@ -74,28 +95,34 @@ export async function ikiBoyutTuru(
 export interface IkiBoyutSonucu {
   taban: string;
   gpu: GpuKipi;
-  sayfalar: Record<string, { farkliPiksel: number; enBuyukFark: number; deneme: number; denemeler: number[] }>;
+  sinir: FarkSiniri;
+  sayfalar: Record<string, { gecti: boolean; farkliPiksel: number; enBuyukFark: number; deneme: number; denemeler: number[] }>;
 }
 
 /**
- * Üç 2B sayfasını yeni bir tarayıcıda açar, görüntüsünü alır ve bu platformun tabanıyla karşılaştırır. Farklı
- * çıkan sayfalar yeni bir tarayıcıda en çok `deneme` tura kadar yeniden alınır. Kanıt çağıranın: her sayfanın
- * farkliPiksel'i 0 olmalı.
+ * Üç 2B sayfasını yeni bir tarayıcıda açar, görüntüsünü alır ve bu platformun tabanıyla karşılaştırır. Ölçütü
+ * geçemeyen sayfalar yeni bir tarayıcıda en çok `deneme` tura kadar yeniden alınır. Kanıt çağıranın: her
+ * sayfanın gecti'si doğru olmalı.
  */
 export async function ikiBoyutKarsilastir(b: SenaryoBaglami, s: { deneme?: number } = {}): Promise<IkiBoyutSonucu> {
-  const deneme = s.deneme ?? 4;
+  const deneme = s.deneme ?? 3;
+  const sinir = farkSiniri();
   const sonuc: IkiBoyutSonucu = {
     taban: path.relative(TABAN, tabanKlasoru()).replaceAll('\\', '/') || '.',
     gpu: tabanGpuKipi(),
+    sinir,
     sayfalar: {},
   };
-  for (const sy of IKI_BOYUT_SAYFALARI) sonuc.sayfalar[sy.ad] = { farkliPiksel: Infinity, enBuyukFark: 0, deneme: 0, denemeler: [] };
+  for (const sy of IKI_BOYUT_SAYFALARI) {
+    sonuc.sayfalar[sy.ad] = { gecti: false, farkliPiksel: Infinity, enBuyukFark: 0, deneme: 0, denemeler: [] };
+  }
   for (let tur = 1; tur <= deneme; tur++) {
-    const kalan = IKI_BOYUT_SAYFALARI.filter((sy) => sonuc.sayfalar[sy.ad].farkliPiksel !== 0);
+    const kalan = IKI_BOYUT_SAYFALARI.filter((sy) => !sonuc.sayfalar[sy.ad].gecti);
     if (kalan.length === 0) break;
     const t = await ikiBoyutTuru(b.kok, b.cikti, kalan, b.hatalar as string[]);
     for (const [ad, f] of Object.entries(t)) {
       const k = sonuc.sayfalar[ad];
+      k.gecti = farkKabulMu(f, sinir);
       k.farkliPiksel = f.farkliPiksel;
       k.enBuyukFark = f.enBuyukFark;
       k.deneme = tur;
