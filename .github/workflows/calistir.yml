@@ -1,0 +1,74 @@
+# Uzakta komut çalıştırma: ağır işler (kurulum, test, build, tarayıcı görüntüleri, veri üretimi)
+# geliştirme bilgisayarını yormasın diye GitHub sunucusunda çalışır.
+# Başlatmak, beklemek ve çıktıyı indirmek için: node araclar/uzak.mjs "<komut>" --ref <dal>
+# Çıktı: ciktilar/ (ve --cikti ile verilen diğer klasörler) + calistir-gunluk.txt, "cikti" adlı ek olarak, 3 gün.
+name: calistir
+run-name: "calistir ${{ inputs.etiket }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      komut:
+        description: "Çalıştırılacak bash komutu (depo kökünde, npm ci'den sonra)"
+        required: true
+        type: string
+      cikti:
+        description: "Ek olarak yüklenecek yollar (boşlukla ayrılmış; ciktilar/ her zaman yüklenir)"
+        required: false
+        type: string
+        default: ""
+      etiket:
+        description: "Koşuyu bulmak için benzersiz etiket (uzak.mjs verir)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  calistir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      KOMUT: ${{ inputs.komut }}
+      CIKTI: ${{ inputs.cikti }}
+      AGRI_ONBELLEK: ${{ github.workspace }}/araclar/onbellek
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # Ham indirmeler (DEM, WorldCover, dokular...) koşular arasında saklanır; araçlar eksikleri kendisi indirir.
+      - uses: actions/cache@v4
+        with:
+          path: araclar/onbellek
+          key: onbellek-${{ hashFiles('araclar/**/kaynaklar.json') }}-${{ github.run_id }}
+          restore-keys: onbellek-
+      - name: Kurulum
+        run: npm ci
+      - name: Komut
+        shell: bash
+        run: |
+          mkdir -p ciktilar
+          set -o pipefail
+          echo "komut: $KOMUT" | tee calistir-gunluk.txt
+          bash -c "$KOMUT" 2>&1 | tee -a calistir-gunluk.txt
+      - name: Ek çıktıları topla
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p ciktilar
+          cp calistir-gunluk.txt ciktilar/ 2>/dev/null || true
+          for y in $CIKTI; do
+            if [ -e "$y" ]; then mkdir -p "ciktilar/_ek/$(dirname "$y")"; cp -r "$y" "ciktilar/_ek/$y"; fi
+          done
+          du -sh ciktilar || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cikti
+          path: ciktilar/
+          retention-days: 3
+          if-no-files-found: warn
