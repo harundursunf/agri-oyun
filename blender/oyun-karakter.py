@@ -502,6 +502,7 @@ for kid, proxy in isler:
             {'id': 'quaternius-ual', 'metin': 'Quaternius UAL1 ve UAL2 (CC0)', 'not': 'Klipler: ' + ', '.join(f'{k} ← {v}' for k, v in ORTAK['klipler'].items())},
         ],
         'alfa_esigi': {p: ORTAK['alfa']['esik'].get(p, 0.5) for p in ORTAK['alfa']['maske']},
+        'doku_rengi': {k: v for k, v in (('kaslar', kayit.get('kas_rengi')), ('kirpikler', ORTAK['alfa'].get('kirpik_rengi'))) if v},
     }
     with open(os.path.join(CIKTI, f'{ad}.bilgi.json'), 'w', encoding='utf-8') as f:
         json.dump(bilgi, f, indent=1, ensure_ascii=False)

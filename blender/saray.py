@@ -371,8 +371,10 @@ def blender_ana():
         o = bpy.data.objects.new(f'carp_{ad}', me)
         bpy.context.scene.collection.objects.link(o)
         nesneler.append(o)
-    for o in bpy.context.view_layer.objects:
-        o.select_set(o in nesneler)
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        if o is not None and o.name in bpy.context.view_layer.objects:
+            o.select_set(o in nesneler)
     bpy.context.view_layer.objects.active = nesneler[0]
     glb = os.path.join(CIKTI, 'saray.glb')
     kw = dict(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_apply=False,

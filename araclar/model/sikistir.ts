@@ -76,10 +76,25 @@ const bilgi: Record<string, unknown> = fs.existsSync(bilgiGirdi) ? JSON.parse(fs
 const esik = (bilgi.alfa_esigi ?? {}) as Record<string, number>;
 // Renk çarpanı (ör. sarayda minarenin kırmızı taş sıraları aynı dokuyu kullanır): baseColorFactor
 const carpan = (bilgi.malzeme_carpani ?? {}) as Record<string, number[]>;
+// Doku rengi (ör. kaş): MASK dokusunun RGB'si tek renge çekilir, alfa korunur. MakeHuman kaş dokusu siyah
+// çizgilerden oluşuyor; eşikle kesilince kenarları kapkara ve sert kalıyordu. Tek renkte mip zinciri de koyulaşmaz.
+const dokuRengi = (bilgi.doku_rengi ?? {}) as Record<string, number[]>;
 for (const m of doc.getRoot().listMaterials()) {
   if (m.getAlphaMode() === 'MASK' && esik[m.getName()] !== undefined) m.setAlphaCutoff(esik[m.getName()]);
   const c = carpan[m.getName()];
   if (c) m.setBaseColorFactor([c[0], c[1], c[2], 1]);
+  const r = dokuRengi[m.getName()];
+  const t = m.getBaseColorTexture();
+  if (r && t?.getImage()) {
+    const { data, info } = await sharp(t.getImage()!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const [kr, kg, kb] = r.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255));
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = kr;
+      data[i + 1] = kg;
+      data[i + 2] = kb;
+    }
+    t.setImage(await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer()).setMimeType('image/png');
+  }
 }
 await doc.transform(textureCompress({ encoder: sharp, slots: /^normalTexture$/, resize: [normalBoyu, normalBoyu] }));
 const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'sikistir-'));

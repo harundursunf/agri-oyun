@@ -19,9 +19,10 @@
     },
     "tpoz_klibi": "A_TPose",
     "alfa": {
-      "not": "MASK parçalar (saç, kaş, kirpik) Blender'da Math ROUND ile 0,5 eşiğiyle çıkar; kaşta eşik sikistir.ts'te 0,45'e indirilir (0,35'te kaş ve kirpik kalın ve kara görünüyordu). Diğer parçalar OPAQUE ve tek yüzlü.",
+      "not": "MASK parçalar (saç, kaş, kirpik) Blender'da Math ROUND ile 0,5 eşiğiyle çıkar; eşikler sikistir.ts'te buradaki değerlere çekilir. Kaş ve kirpik dokularının RGB'si tek renge (kas_rengi, kirpik_rengi) çevrilir, alfa korunur: MakeHuman dokusundaki siyah çizgiler eşikle kesilince kapkara ve sert kalıyordu, 0,45–0,5 eşikte ise kaş neredeyse kayboluyordu (2026-12-10 görüntüleri). Diğer parçalar OPAQUE ve tek yüzlü.",
       "maske": ["sac", "kaslar", "kirpikler"],
-      "esik": { "sac": 0.5, "kaslar": 0.45, "kirpikler": 0.5 }
+      "esik": { "sac": 0.5, "kaslar": 0.15, "kirpikler": 0.4 },
+      "kirpik_rengi": [0.1, 0.08, 0.07]
     },
     "puruzluluk": {
       "not": "Principled BSDF pürüzlülüğü (görsel seçim); metalik hep 0.",
@@ -53,6 +54,7 @@
       "ten": "young_caucasian_female",
       "sac": "ponytail01",
       "kas": "eyebrow010",
+      "kas_rengi": [0.22, 0.15, 0.1],
       "kirpik": "eyelashes02",
       "giysiler": [
         { "varlik": "female_casualsuit01", "parca": "giysi" },
@@ -78,6 +80,7 @@
       "ten": "young_caucasian_male",
       "sac": "short04",
       "kas": "eyebrow001",
+      "kas_rengi": [0.16, 0.13, 0.11],
       "kirpik": "eyelashes01",
       "giysiler": [
         { "varlik": "male_casualsuit06", "parca": "giysi" },
