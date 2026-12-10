@@ -7,14 +7,14 @@ Bu README P5 paketinin tamamını anlatır: `web/dunya/src/{fizik,oyuncu,kamera,
 | Modül | Dosyalar | İş |
 |---|---|---|
 | `fizik/` | `index.ts`, `rapierDunya.ts`, `yukseklikAlani.ts`, `yedek.ts` | Rapier 0.21 (ilk görüntüden sonra dinamik import), yükseklik alanları, yapı şekilleri, ışın, KCC, kayan orijin. Rapier gelene dek yedek kip: karakter çarpışma parçalarının üçgenlerine kenetlenir. |
-| `oyuncu/` | `index.ts`, `hareket.ts`, `animasyon.ts`, `model.ts`, `leke.ts` | `yaya` kontrolcüsü, UAL mankeni, animasyon karışımı, ara değerleme, ayak zemine oturtma, eğilme, gölge lekesi, test işlevleri. |
+| `oyuncu/` | `index.ts`, `hareket.ts`, `animasyon.ts`, `adim.ts`, `model.ts`, `leke.ts` | `yaya` kontrolcüsü, UAL mankeni, ayak teması ölçümü, temas fazlı animasyon karışımı, ara değerleme, ayak zemine oturtma, eğilme, gölge lekesi, test işlevleri. |
 | `kamera/` | `index.ts`, `takip.ts` | Omuz arkası takip kamerası: kritik sönümlü takip, çarpışmada yaklaşma, zemin payı. |
 | `girdi/` | `index.ts`, `cubuk.ts`, `girdi.css` | Klavye, fare (sürükleme, imleç kilidi), dokunmatik çubuk ve bakış, etkileşim düğmesi, "yan çevir" uyarısı, betikli girdi. |
 | araç | `araclar/model/ual-yer-tutucu.ts` | UAL1 mankeninden `statik/model/yer-tutucu.glb` ve `.bilgi.json`. |
 
 ### Fizik
 
-- **Yükleme sırası.** `fizik.hazir` hemen çözülür, çünkü `ana.ts` ilk kareden önce onu bekliyor. Rapier'i oyuncu modülü başlatır (`fizikEki(f).rapierBaslat()`). Koşullar: en az 3 kare çizilmiş olmalı, `arazi.bosta()` doğru olmalı, test kipinde ayrıca `<html data-durum="hazir">` atanmış olmalı. Arazi hiç boşa çıkmazsa Rapier en geç 600 karede yüklenir.
+- **Yükleme sırası.** `fizik.hazir` "fizik kullanılabilir" demektir ve hemen çözülür (yedek kip). `ana.ts` (S0'da da P1'de de) `await fizik.hazir`'dan sonra oyuncuyu kurup kare döngüsünü başlatıyor; `hazir` Rapier'i bekleseydi döngü durur ve Rapier ilk `data-durum="hazir"`dan önce yüklenirdi. Rapier'i oyuncu modülü başlatır (`fizikEki(f).rapierBaslat()`). Koşullar: en az 3 kare çizilmiş olmalı, `arazi.bosta()` doğru olmalı, test kipinde ayrıca `<html data-durum="hazir">` atanmış olmalı. Arazi hiç boşa çıkmazsa Rapier en geç 600 karede yüklenir. Rapier'i bekleyen bir tüketici `fizikEki(f).rapierBekle()` kullanır (yüklemeyi başlatmaz). Sözleşmedeki yorum ("dinamik import + init") bununla çelişiyor; düzeltme isteği aşağıda.
 - **Yükseklik alanı eşlemesi** (`yukseklikAlani.ts`). Rapier'de satır +z'ye (güneye), sütun +x'e (doğuya) gider ve dizi sütun önceliklidir. Hücre köşegeni (x0, z1)–(x1, z0), yani GB-KD [ölçüldü]; döndürme gerekmez. Parça dizisi `[i + j·n]` için `satir = n − 1 − j`, `sutun = i` kullanılır. Bu eşlemeyi `fizik.test.ts` sabitler.
 - **Nicemleme.** Statik gövde konumları 2⁻¹⁰ m'ye yuvarlanır. Orijin tamsayı metrelerle kaydığından Rapier'deki konumlar kaydırmada hiç yuvarlanmaz. `tabanH`'nin artığı yüksekliklere eklenir.
 - **Ekleme.** Yükseklik alanı ekleme kare bütçesine yayılır (`b.kuyruk`, öncelik 1). Karakterin altındaki parça henüz eklenmemişse o adımda hemen eklenir.
@@ -30,8 +30,9 @@ Bu README P5 paketinin tamamını anlatır: `web/dunya/src/{fizik,oyuncu,kamera,
 - **Animasyon karışımı** (`animasyon.ts`):
   - Ağırlıklar gerçek yatay hızdan gelir. Geçiş bantları 0,05–0,55 (bekle↔yürü), 1,9–2,9 (yürü↔koş) ve 4,1–5,4 m/s (koş↔hızlı koş).
   - Bütün yürüyüş klipleri ortak bir fazla oynar. Her klibin zamanı `((φ + ayak_fazi) mod 1) · süre`; böylece karışan kliplerde ayaklar aynı anda yere basar.
-  - Oynatma oranı `hız / adım hızı`, [0,75, 1,6] aralığında tutulur.
-  - MIMARI.md §6.7'deki `crossFadeTo(0,2 s)` yerine sürekli ağırlık kullanıldı. Geçiş süresini hızlanma belirler (0,1–0,25 s); faz eşlemesini crossFadeTo sağlayamaz.
+  - **Temas fazlı oynatma.** Model yüklenince `adim.ts` her yürüyüş klibini ölçüp döngüyü 64 parçaya böler; her parçada yerdeki ayağın süpürme hızı bilinir (iki ayak havadaysa salınım parçası). Yerdeki ayak parçalarında oran = `hız / temas hızı`: yerdeki ayak dünyada kımıldamaz. Salınım parçalarında oran, döngünün ortalama oranını (tempo = `hız / adım hızı`, [1, 1,6]) tutacak biçimde seçilir; temas kenarında 3 parça boyunca yumuşak geçer. Böylece koşu ne kayar ne ağır çekime düşer.
+  - Ayak kemikleri bulunamayan modelde (UAL ve UE/MPFB adları dışında) eski yol: tek oran `hız / adım hızı`, [0,75, 1,6].
+  - MIMARI.md §6.7'deki `crossFadeTo(0,2 s)` ve tek `timeScale = hız / adimHizi` yerine bu yol kullanıldı. Geçiş süresini hızlanma belirler (0,1–0,25 s); faz eşlemesini crossFadeTo sağlayamaz, tek oran da stilize koşu kliplerinde ya kaydırır ya ağır çekim yapar (sayılar aşağıda). MIMARI'nin güncellenmesi istendi.
 - **Görüntü.**
   - Sabit adımlar arası ara değerleme yapılır.
   - Ayak, kapsülün merkezinin altındaki zemine oturtulur (fizik ışını; yapılar dahil). Böylece eğimde kapsülün yandan değmesinden doğan havada kalma giderilir.
@@ -60,7 +61,7 @@ Bu README P5 paketinin tamamını anlatır: `web/dunya/src/{fizik,oyuncu,kamera,
 | Fare | sol tuşla sürükleyerek bakış (0,005 rad/px); sürüklemeden tıklama imleci kilitler (0,0022 rad/px), Esc bırakır |
 | Dokunmatik | sol yarıda dinamik çubuk (yarıçap 56 px, ölü bölge %12, %85 ötesi koşu; parmak dışarı çıkınca merkez ardından gelir), sağ yarıda sürükleyerek bakış (0,0065 rad/px), `pointerId` ile çoklu dokunma |
 
-- **MIMARI.md'den sapma:** §6.7 hızlı koşu için Shift+Ctrl diyor. Ctrl+W sekmeyi, Ctrl+Shift+W pencereyi kapatır ve sayfa bunu engelleyemez. W basılıyken tuş tekrarı da kısayolu tetikleyebilir. Bu yüzden Ctrl kullanılmadı. MIMARI'nin bütünleştirmede güncellenmesi önerilir.
+- **MIMARI.md'den sapma (onay bekliyor):** §6.7 hızlı koşu için Shift+Ctrl diyor. Ctrl+W sekmeyi, Ctrl+Shift+W pencereyi kapatır ve sayfa bunu engelleyemez. W basılıyken tuş tekrarı da kısayolu tetikleyebilir. Bu yüzden Ctrl kullanılmadı, Shift + Boşluk kullanıldı. MIMARI'yi P1 ya da kullanıcı onayıyla güncellemek için sözleşme isteği yapıldı.
 - Telefon dik tutulursa (`pointer: coarse` ve `orientation: portrait`) altta düz bir uyarı satırı çıkar. Yalnız CSS ile yapıldı; TASARIM.md'deki kaçınılacaklara uyar.
 
 ## Nasıl çalıştırılır
@@ -90,12 +91,13 @@ Adresler: `/dunya/?veri=ornek` (oyun), `/dunya/?test&veri=ornek&sahne=uzaklik` (
 | `girdi.benzet(durum, sure)` | betikli girdi; sure·60 kare |
 | `girdi.durum()` | girdi durumu |
 | `kamera.durum()` | kamera durumu |
-| `kamera.ayarla(yon, dikeyDerece)` | kamera açısını sabitler |
+| `kamera.ayarla(yon, dikeyDerece, kol?)` | kamera açısını sabitler; `kol` (m, en çok 4) kolu kısaltır (uzaklık testi yakın planı) |
 | `fizik.durum()` | fizik durumu |
 
 ## Geçici karakter (`ual-yer-tutucu.ts`)
 
 - **Girdi.** `AGRI_ONBELLEK/quaternius-ual/universal_animation_librarystandard.zip`; sha256 doğrulanır (Ek A.1).
+  - Önbellekte yoksa araç `KAYNAK.url`'den (OpenGameArt) kendisi indirir. sha256 tutmazsa dosya diske yazılmaz ve araç 1 ile çıkar (uzak sunucunun önbelleği boş başlar; 2026-12-11 koşusunda indirip doğruladı). Önbellekteki dosyanın sha256'sı tutmazsa üzerine yazılmaz, hata verilir.
   - Zip yalnız okunur. `AnimationLibrary_Godot_Standard.glb` merkez dizinden bulunup bellekte açılır, CRC32 denetlenir. Diske hiçbir şey açılmaz, zipten hiçbir şey çalıştırılmaz.
   - Lisans: zip içindeki `License.txt`'e göre CC0 1.0.
 - **İşlem.**
@@ -105,55 +107,69 @@ Adresler: `/dunya/?veri=ornek` (oyun), `/dunya/?test&veri=ornek&sahne=uzaklik` (
   4. Dört klipte de dinlenme değerinde sabit kalan 428 kanal atılır.
   5. İskeletli mesh düğümü sahne köküne alınır.
   6. Son olarak `resample` ve `meshopt` uygulanır.
-- **Ölçüm.** three `AnimationMixer` ile Node'da, 240 Hz örnekle yapılır.
-  - Ayak tabanı olarak DEF-toe kemiğinin kökü kullanılır.
-  - Ayak, en alçak noktasının 2 cm içindeyken yere basıyor sayılır.
-  - Adım hızı, yere basan ayağın köke göre yatay hızının ortancasıdır.
+- **Ölçüm** (`web/dunya/src/oyuncu/adim.ts`; oyun yüklemede aynı kodu çalıştırır). three `AnimationMixer`, Node, 240 Hz, kök uzayı, zemin y = 0.
+  - **Temas, topuk ve parmakla.** Parmak noktası parmak kökü (DEF-toe); dinlenme yüksekliğinin (0,015 m) 1 cm içindeyse parmak yerde. Topuk noktası, dinlenme pozunda bileğin (DEF-foot) altındaki zemin noktası; ayak kemiğine bağlı taşınır, y < 1 cm ise topuk yerde. Temas noktası, parmak yerdeyse parmak kökü (itişte dönme merkezi), değilse topuktur (topuk yuvarlanmasında dönme merkezi).
+  - **Adım hızı:** temas noktasının köke göre geriye hızının ortancası (iki ayak).
+  - **Bağımsız doğrulama:** her temas penceresinde (değme → kalkma) yer değiştirme / süre. Araç, her klipte iki ayağın da penceresini ve en az bir pencerenin ortancanın %10'u içinde olmasını, kalçanın yerinde kalmasını (< 0,1 m) denetler.
+  - Önceki yöntem (yalnız parmak kökü, en alçak noktanın 2 cm içi) koşularda temasın yalnız bir kısmını yakalıyordu (yere basma oranı kos %13, hizli_kos %5). Yeni tanımla temas oranı kos %28, hizli_kos %36 (iki ayak birlikte); kos hızı aynı çıktı (5,894 → 5,919), hizli_kos 8,989 → 8,761.
 
 | Ölçü | Değer |
 |---|---|
 | GLB | 227.164 B (≤ 0,6 MB), 1 skin, 53 eklem, 13.744 üçgen, 8.546 köşe, 1 çizim çağrısı |
-| `gltf-transform validate` | 0 hata, 0 uyarı (yalnız bilgi: EXT_meshopt_compression doğrulanamıyor) |
+| `gltf-transform validate` | 0 hata, 0 uyarı (yalnız bilgi: EXT_meshopt_compression doğrulanamıyor; buffers/0 kullanılmıyor olabilir) |
 | Boy (bekle, ilk kare) | 1,783 m; ayak y = 0; model +z'ye bakar |
-| Adım hızı | yuru 1,055 · kos 5,894 · hizli_kos **8,989** m/s |
-| Sol ayak fazı | yuru 0,084 · kos 0,049 · hizli_kos 0,069 |
-| Yere basma oranı (ayak başına) | yuru %50 · kos %13 · hizli_kos %5 |
+| Adım hızı (ortanca) | yuru 1,127 · kos 5,919 · hizli_kos **8,761** m/s |
+| Doğrulama: pencere yer değiştirmesi / süre (sol · sağ) | yuru 1,025 · 1,077 · kos 5,876 · 5,890 · hizli_kos 7,312 · 8,453 m/s |
+| Temas oranı (en az bir ayak yerde) | yuru %100 · kos %28 · hizli_kos %36 |
+| Adım boyu (oran 1: adım hızı · süre / 2) | yuru 0,75 m · kos 2,76 m · hizli_kos 2,92 m |
+| Sol ayak fazı | yuru 0,003 · kos 0,049 · hizli_kos 0,006 |
 
-- **Plan aralığının dışında kalan değer.** `hizli_kos` 8,989 m/s ile planın beklediği 0,5–8 m/s aralığının dışında; araç bunu UYARI olarak yazar ve `bilgi.json`'a (`olcum.uyarilar`) koyar. Ölçüm değiştirilmedi. Sprint klibinde ayak 0,083 s yerde kalıyor ve bu sürede 0,75 m süpürüyor. Jog klibi de 0,1 s'de 0,57 m süpürüyor. Klipler stilize: yere basma hızları oyun hızlarından (3,5 ve 6 m/s) yüksek.
-- **Sonuç (bu yüzden oran sınırı var).** `timeScale = hız / adım hızı` sınırsız uygulansaydı koşu 0,59 kat, yani ağır çekim oynardı. Sınırla şu kaymalar kalır:
+- **Klipler stilize, ölçüm doğru.** Koşu klibinde ayak her adımda yalnız 0,125–0,133 s yerde kalıyor ve bu sürede 0,71–0,76 m süpürüyor (5,9 m/s); iki ayrı yöntem %1 içinde aynı. Klip oran 1'de oynarsa adım boyu 2,76 m olur; kuşku uyandıran bu değer klibin özelliği: temas kısa, uçuş uzun (gerçek koşuda ayak döngünün ≈ %35–40'ında yerde). P7'nin Blender'daki bağımsız ölçümü (ayrı kod, MPFB iskeletine yeniden hedeflenmiş aynı klipler, `paket/p7-bulut`: `statik/model/deneme/*.bilgi.json`) aynı aralığı buluyor: kos 5,28–6,02, hizli_kos 7,94–9,06 m/s.
+- **Plan aralığının dışında kalan değer (onay bekliyor).** `hizli_kos` 8,761 m/s ile planın beklediği 0,5–8 m/s aralığının dışında. Araç bunu UYARI olarak yazar ve `bilgi.json`'a (`olcum.uyarilar`) koyar; değer aralığa sokmak için değiştirilmedi. Sol ayakta kısa bir topuk teması pencere ortalamasını 7,31'e çekiyor, sağ ayak 8,45. Planın aralığının (ör. 0,5–10 m/s) kullanıcı onayıyla güncellenmesi istendi.
+- **Ayak kayması** (uçtan uca, `animasyon.test.ts`: gerçek GLB Node'da yüklenir, denetçi sabit hızda sürülür; karakter bu hızla ilerlerken yerdeki ayağın dünyadaki yatay kayması / temas boyunca alınan yol):
 
-| Hız | Klip | Oran | Yere basma anında ayak kayması |
-|---|---|---|---|
-| 1,4 m/s | yuru | 1,33 | 0 |
-| 3,5 m/s | kos | 0,75 | ≈ %21 |
-| 6 m/s | hizli_kos | 0,75 | ≈ %11 |
+| Hız | Klip | Önceki teslim (tek oran [0,75, 1,6], eski adım hızları) | Temas fazlı (şimdi) | Döngü |
+|---|---|---|---|---|
+| 1,4 m/s | yuru | %17,2 | %13,0 | 0,98 Hz |
+| 3,5 m/s | kos | %25,9 | **%1,0** | 1,08 Hz (klibin kendi temposu 1,07) |
+| 6 m/s | hizli_kos | %11,7 | **%2,3** | 1,51 Hz (klibin kendi temposu 1,50) |
 
-  P7'nin MPFB karakterleri aynı UAL kliplerini kullanacağı için bu durum onlarda da sürer. Ayak IK'sı ya da adım boyu bükme (stride warping) sonraki dilimin işi.
+  - Önceki tablo yürüyüşte `1 − hız / (oran · adım hızı)` ile %0 diyordu (koşuda %21, %11); uçtan uca ölçüm tek oranın yürüyüşte de %17 kaydırdığını gösterdi. Test, eski yolu yeni adım hızlarıyla da ölçer (yuru %15,0, kos %26,0, hizli_kos %12,1) ve temas fazlının hep daha az kaydırdığını denetler.
+  - **Yürüyüşte kalan %13.** Walk_Loop'un çift desteği tutarsız: öne basan topuk 1,2–1,45 m/s, arkadaki parmak 0,15–0,6 m/s süpürüyor (dinlenmede ikisi de vücut hızıyla gitmeli). Hiçbir oran ikisini birden sabitleyemez; kayma toplamı oran seçiminden bağımsız. Bu ancak ayak kilitleyen IK ile gider (MIMARI §6.7: ayak IK'sı sonraki dilimde). P7'nin MPFB karakterleri aynı klipleri kullanır; temas fazlı oynatma onlarda da çalışır (UE/MPFB ayak adları `foot_l`, `ball_l` tanınır).
 
-## Ölçülen değerler (2026-12-10, bu makine, başsız Edge, `--veri ornek`)
+## Ölçülen değerler
+
+Tarayıcı satırları 2026-12-11'de GitHub sunucusunda (Ubuntu, 2 çekirdek, GPU yok, Edge, `--gpu yazilim` = SwiftShader, ≈ 4 fps) ölçüldü: geliştirme sunucusu (`npm run senaryo -- oyuncu --veri ornek --gpu yazilim`, koşu 48648640967) ve yapı (`npm run build` + `PORT=3105 npm start` + `--kok http://127.0.0.1:3105/`, koşu 48648396394). İkisi de 0 ile çıktı, konsol hatası 0. Senaryo bütün beklemeleri kare sayısıyla yaptığı için yavaş makinede de aynı sonucu verir.
 
 | Kabul ölçütü | Sonuç |
 |---|---|
+| `npm test` (uzakta) | 69 test, 69 geçti |
 | Işın testi (Node, 2 × 1.000 dikey ışın, analitik tepe + rastgele yüzey) | en büyük fark n=33: 0,061 mm; n=65: 0,069 mm (< 1 cm) |
 | KCC (Node) | 30° rampa çıkıldı (+30 m; eğimde yatay ilerleme ≈ cos²θ, 30°'de %75); 50° yamaçta +2,3 m'de kaldı (ızgaranın ilk kısmi hücresi); 0,3 m kutu aşıldı, 0,5 m aşılamadı |
 | 6 m/s, 1.000 adım, tepe üstünden (Node) | ayak hiçbir adımda zeminin 5 cm altına inmedi |
 | Kayan orijin (Node) | tamsayı orijinde statik gövde ve karakter UTM farkı < 1e-6 m (birebir); kesirli ilk orijinde ilk kaymada float32 çözünürlüğü (< 1e-4 m) |
-| 3 km düz koşu (Node ve tarayıcıda çizimsiz öykünme) | 3 kayma, en büyük adım 0,101 m (≤ 0,2) |
+| 3 km düz koşu (tarayıcıda çizimsiz öykünme) | 3.050 m, 3 kayma, en büyük adım 0,101 m (≤ 0,2) |
 | Gerçek karelerde orijin eşiği | 360 kare, 1 kayma, en büyük karelik sıçrama 0,100 m |
-| 10 s klavye ileri | 13,55 m (601 kare = 10,02 s) |
-| 30° rampa / 50° yamaç (tarayıcı) | dx 176,8, +30,0 m / dn 121,8, +2,3 m |
-| Kamera | 307–308 örnekte zeminden en az 0,300 m. Alttan bakışta (−35°) kol 4 → 2,47 m ve kamera tam 0,30 m'de durur. Yapı duvarında kol 4 → 2,28 m; kamera duvarın 0,29 m önünde. |
-| Dokunmatik (hasTouch + CDP) | çubukla 9,2–9,7 m koşu; aynı anda sağ yarıda 100 px sürükleme 0,650 rad döndürdü; dik ekranda uyarı görünür |
-| sabitAdim + fizik.adim (tarayıcı, ≈ 605 adım) | **0,28–0,34 ms** (sabitAdim ≈ 0,19–0,24, fizik.adim ≈ 0,09–0,10; Node'da 0,05 ms) |
-| Rapier ağ sırası | son koşu: ilk `hazir` 1.746 ms, Rapier isteği 1.757,5 ms'de başladı (her koşuda `hazir`dan 11–16 ms sonra). Yükleme + init + kurulum 325–515 ms (geliştirme sunucusu, 10,5 MB sıkıştırmasız). |
-| Uzaklık testi (yalnız karakter, sabit poz, çizim konumu 1 cm'ye yuvarlı) | kayan orijinle 20 km: piksellerin %0,012'si (109 piksel; karakter alanının %0,9'u). Denetim, kayan orijinsiz 20 km: %0,46 (4.284 piksel; karakter alanının %37'si). Yuvarlama olmadan KCC'nin milimetre altı yükseklik farkı karakteri piksel altı kaydırıyor; o zaman kayan orijinli fark %0,03–0,14 arasında oynuyor. |
-| Yapı (`npm run build`) | Rapier ayrı parça (1,67 MB gz); GLTFLoader 13,6 KB gz ve meshopt çözücü 7,3 KB gz ayrı parçalar; ana `dunya` parçası 164,5 KB gz |
+| 10 s klavye ileri (600 kare basılı) | 13,67 m (geliştirme) · 13,78 m (yapı) |
+| 30° rampa / 50° yamaç (tarayıcı) | dx 177,0, +30,0 m / dn 121,8, +2,3 m |
+| Kamera | 3.657 (geliştirme) ve 4.939 (yapı) örnekte zeminden en az 0,300 m. Alttan bakışta (−35°) kol 4 → 2,46 m ve kamera tam 0,30 m'de durur. Yapı duvarında kol 4 → 2,28 m; kamera duvarın 0,29 m önünde. |
+| Dokunmatik (hasTouch + CDP, kare tabanlı) | çubukla 8,6–8,8 m koşu; aynı anda sağ yarıda 100 px sürükleme 0,650 rad döndürdü; dik ekranda uyarı görünür |
+| Rapier ağ sırası | geliştirme: ilk `hazir` 3.395 ms, `@dimforge_rapier3d-compat.js` 3.685 ms'de istendi (10,5 MB sıkıştırmasız). Yapı: ilk `hazir` 3.187 ms, `rapier-BVOi10Q1.js` 3.530 ms'de (4,34 MB). Yükleme + init + kurulum 377–420 ms. |
+| Rapier parçasının boyutu (yapı) | ham 4.335.102 B · gzip -9 1.643.371 B · **brotli 11: 1.195.220 B (≈ 1,2 MB, MIMARI §6.7 ile uyumlu)** |
+| sabitAdim + fizik.adim (600 adım; **yazılım çizici, bilgi amaçlı**) | 0,24 ms (geliştirme) · 0,26 ms (yapı); sabitAdim ≈ 0,17, fizik.adim ≈ 0,07–0,09 ms. Gerçek GPU'da FPS ve kare süresi bütünleştirmede ölçülecek. |
+| Uzaklık testi | aşağıda |
+
+**Uzaklık testi** (yalnız karakter, sabit poz, çizim konumu UTM'de 1 cm'ye yuvarlı; kol 2,2 m, 10°): karakter karenin %3,57'sini kaplıyor (32.920 piksel; önceki 4 m kolda %1,25). Kayan orijinle 20 km: piksellerin %0,063'ü (585 piksel, karakter alanının %1,8'i). Denetim, kayan orijinsiz 20 km: %1,55 (14.274 piksel, karakter alanının %43,4'ü): denetim plan ölçütünde (%0,5) de karakter ölçütünde (%5) de kalıyor, yani test titremeyi ayırt ediyor. Bu koşuda ayaklar kadrajdan taşıyordu; kadraj 2,4 m ve 30°'ye alındı (sonuç aşağıda).
 
 ## Bilinen sınırlar ve bütünleştirme notları
 
-- **`fizik.hazir` anlamı.** Sözleşmede yorum "dinamik import + init" diyor. Ama `ana.ts` ilk kareden önce `await fizik.hazir` yapıyor ve §6.7 Rapier'in ilk kareden sonra yüklenmesini istiyor. Bu yüzden `hazir` yedek kip kullanılabilir olunca hemen çözülür; Rapier'in durumu `fizikEki(f).rapierHazir` ile okunur. Sözleşmeye ek önerisi: `FizikDunyasi.rapierHazir: Promise<void>` ya da yorumun düzeltilmesi.
+- **`fizik.hazir` anlamı (sözleşme isteği).** Sözleşmede yorum "dinamik import + init" diyor. Ama `ana.ts` `await fizik.hazir`'dan sonra oyuncuyu kurup döngüyü başlatıyor (S0: ilk kareden önce; P1 dalı: tek bir ilk kare çizip sonra) ve §6.7 ile P5 kabulü Rapier'in ilk `data-durum="hazir"`dan sonra yüklenmesini istiyor. `hazir` bu yüzden "fizik kullanılabilir (yedek kip)" anlamında hemen çözülür; Rapier için `fizikEki(f).rapierHazir` ve `fizikEki(f).rapierBekle()` var (test: `oyuncu.test.ts`). 2026-12-11'de uzak dallar tarandı (main, paket/p1-cekirdek, p2-arazi-verisi, p7-bulut): `fizik.hazir`'ı yalnız `ana.ts` ve `oyuncu/index.ts` kullanıyor, hiçbiri "Rapier hazır" anlamında değil. P6 dalı henüz yok; bütünleştirmede P6'nın (`icerikKur`, `yapiEkle`) `hazir`'a Rapier anlamı yüklemediği yeniden denetlenmeli (`yapiEkle` Rapier'den önce de çalışır, Rapier gelince kurulur). İstenen: arayuzler.ts satır 66'daki yorumun "fizik kullanılabilir (yedek kip; Rapier ilk görüntüden sonra gelir)" olması; isterse `FizikDunyasi`'na `readonly rapier: Promise<void>`.
 - **Meshopt.** `varlik.gltf()` (P1) Meshopt çözücüsü kurmuyor; oyuncu modeli kendi GLTFLoader'ıyla yükleniyor. P1 Meshopt ve KTX2 eklerse `model.ts` `b.varlik.gltf`'e geçebilir. KTX2 dokulu karakter bugün yüklenmez; P7'nin WebP sürümü yüklenir.
 - **Arazi saplaması.** S0 arazi saplaması yüzeyi 15 m ızgarayla çiziyor, çarpışma parçaları 3,75 m. Yamaç ve rampa diplerinde çizilen yüzey ile fizik ayrışıyor: 50° yamaç dibinde çizim ayağın ≈ 2 m üstünde kalıyor. P4'te görüntü ve fizik aynı köşeleri kullanır (§6.5); senaryo bu yüzden yamaçta görüntü almıyor.
-- **Hızlı koşu tuşu.** MIMARI.md §6.7'deki Shift+Ctrl yerine Shift + Boşluk kullanıldı (gerekçe yukarıda).
+- **MIMARI.md §6.7'den sapmalar (P1 ya da kullanıcı onayıyla belgeye işlenmeli):**
+  - Hızlı koşu Shift+Ctrl yerine Shift + Boşluk (Ctrl+W / Ctrl+Shift+W sekmeyi ve pencereyi kapatır).
+  - Animasyon: `crossFadeTo (0,2 s)` ve tek `timeScale = hız / adimHizi` yerine sürekli hız ağırlıkları, ortak faz ve temas fazlı oynatma (yukarıda).
+  - `fizik.hazir` anlamı (yukarıda).
+- **Performans ölçümü yalnız yazılım çizicide.** `sabitAdim + fizik.adim` uzak sunucuda (GPU yok, SwiftShader) ölçüldü ve bilgi amaçlıdır; gerçek GPU'da FPS ve kare süresi bütünleştirmede ölçülmeli.
 - **Eğimde hız.** Rapier KCC eğimde hareketi yüzeye izdüşürür. Yatay ilerleme 30°'de %75, 45°'de %50 olur; "önü kapalı" sezgisinin eşiği bu yüzden %35.
 - **Sonraki dilim:** eğimde ayak IK'sı, düşme ve iniş klipleri, kumanda.

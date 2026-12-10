@@ -6,6 +6,9 @@
 // GLB meshopt ile sıkıştırılmıştır. Çekirdeğin varlık yükleyicisi (varlik/, P1) bugün Meshopt çözücüsü
 // kurmadığı için model burada kendi GLTFLoader'ıyla yüklenir; yükleyici ve çözücü ayrı parçalarda
 // (dinamik import) gelir.
+//
+// Yüklemede, kök henüz dinlenme pozundayken yürüyüş kliplerinin ayak teması ölçülür (adim.ts, 120 Hz):
+// temas fazlı oynatmanın parça tablosu ve sol ayak fazı buradan gelir (bilgi.json'da olmasa da: P7 karakterleri).
 
 import { AnimationMixer, type AnimationClip, type Mesh, type Object3D } from 'three';
 import { siteAdresi } from '../cekirdek/adres.ts';

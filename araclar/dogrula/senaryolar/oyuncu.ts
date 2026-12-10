@@ -11,7 +11,7 @@
 //    3 km'de ≥ 3 kayma.
 // 7. Ölçüm: sabitAdim + fizik.adim ortalaması ≤ 0,5 ms.
 // 8. Uzaklık: 20 km ötedeki karakter görüntüsü orijindekinden piksellerin < %0,5'i kadar farklı
-//    (kayan orijinle). Karakter yakın planda (kol 2,2 m) karenin ≈ %5'ini kaplar; ayrıca fark, karakterin
+//    (kayan orijinle). Karakter yakın planda (kol 2,4 m, 30°) karenin ≈ %3'ünü kaplar; ayrıca fark, karakterin
 //    piksellerinin < %5'i olmalı. Denetim: aynı çizim kayan orijinsiz alınır; o ölçütleri GEÇMEMELİ
 //    (test sorunu görebiliyor mu).
 // Konsol hatası 0 (senaryo aracı denetler; dokunmatik sayfanın hataları da aynı listeye yazılır).
@@ -34,8 +34,10 @@ const H0 = ANALITIK.duzH;
 interface KameraDurumu { konum: UtmNokta; hedef: UtmNokta; yatayYon: number; dikeyDerece: number; kol: number; zeminFarki: number }
 interface FizikDurumu { kip: 'rapier' | 'yedek'; yuklemeMs: number | null }
 
-/** Uzaklık testinde kamera kolu (m): karakter karenin ≈ %5'ini kaplar */
-const UZAKLIK_KOLU = 2.2;
+/** Uzaklık testinde kamera kolu (m) ve dikey açısı (derece): karakter baştan ayağa kadrajda, karenin ≈ %3'ünü kaplar
+ *  (4 m kolda %1,25). 2,2 m ve 10°'de ayaklar kadrajdan taşıyordu. */
+const UZAKLIK_KOLU = 2.4;
+const UZAKLIK_DIKEY = 30;
 
 /** Çok yavaş çizimde bile (≈ 2 fps) kare beklemesinin duvar saati üst sınırı (ms) */
 const KARE_UST_MS = 600;
@@ -123,6 +125,10 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   b.kanit(ag.rapier.length > 0, 'ağ kaydında Rapier modülü yok');
   b.kanit(ag.rapier.every((r) => r.baslaMs > ag.hazirMs!), `Rapier hazir'dan önce istendi: ${JSON.stringify(ag)}`);
   await b.goruntu('01-bekle');
+  // Tarayıcıda yüklemede ölçülen ayak teması: üç yürüyüş klibi de temas fazlı oynamalı (yedek tek oran değil)
+  const od = await islev<{ model: { adimHizi?: unknown }; animasyon: { temasFazli: Record<string, boolean> } | null }>('oyuncu.durum');
+  b.rapor('animasyon', { temasFazli: od.animasyon?.temasFazli ?? null, adimHizi: od.model.adimHizi ?? null });
+  b.kanit(!!od.animasyon && Object.values(od.animasyon.temasFazli).every(Boolean), `temas fazlı oynatma yok: ${JSON.stringify(od.animasyon)}`);
 
   // --- 2. 10 s klavye ileri: 13–15 m ---
   await konumla(-60, -40, 0);
@@ -250,7 +256,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   await islev('oyuncu.pozSabitle', 'yuru', 0.45);
   const uzak = async (dn: number, ad: string) => {
     await islev('oyuncu.isinla', M.e + 60, M.n + dn, null, Math.PI / 4);
-    await islev('kamera.ayarla', 0, 10, UZAKLIK_KOLU);
+    await islev('kamera.ayarla', 0, UZAKLIK_DIKEY, UZAKLIK_KOLU);
     await kareBekle(45);
     return b.goruntu(ad);
   };
@@ -277,6 +283,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   }
   b.rapor('uzaklik', {
     kolM: UZAKLIK_KOLU,
+    dikeyDerece: UZAKLIK_DIKEY,
     karakterPiksel,
     karakterKareOrani: karakterPiksel / (info.width * info.height),
     kayanOrijinle: {
@@ -290,7 +297,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   });
   b.kanit(Math.abs(orijin20.n - (M.n - 20_040 - 40)) < 2, `20 km ötede orijin kaymadı: ${JSON.stringify(orijin20)}`);
   const karakterOrani = karakterPiksel / (info.width * info.height);
-  b.kanit(karakterOrani > 0.03, `karakter karenin yalnız %${(karakterOrani * 100).toFixed(2)}'sini kaplıyor (yakın plan bekleniyordu)`);
+  b.kanit(karakterOrani > 0.02, `karakter karenin yalnız %${(karakterOrani * 100).toFixed(2)}'sini kaplıyor (yakın plan bekleniyordu)`);
   b.kanit(fark.oran < 0.005, `20 km görüntü farkı %${(fark.oran * 100).toFixed(3)} (≥ %0,5)`);
   b.kanit(fark.farkliPiksel / karakterPiksel < 0.05, `20 km farkı karakterin piksellerinin %${((100 * fark.farkliPiksel) / karakterPiksel).toFixed(2)}'si (≥ %5)`);
   // Ayırt etme gücü: kayan orijinsiz çizim iki ölçütte de kalmalı
