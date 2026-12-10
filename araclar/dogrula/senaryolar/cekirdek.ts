@@ -244,6 +244,9 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   }
 
   // 7. 2B gerilemesi (bu platformun tabanıyla ve ölçütüyle)
+  // 3B sayfası kapatılır: GPU'suz sunucuda SwiftShader çizimi iki çekirdeği doldurup 2B tarayıcısının ekran
+  // görüntüsünü zaman aşımına düşürüyordu (uzak koşuda görüldü)
+  await b.sayfa.goto('about:blank');
   const ikiBoyut = await ikiBoyutKarsilastir(b);
   b.rapor('ikiBoyut', ikiBoyut);
   for (const [ad, s] of Object.entries(ikiBoyut.sayfalar)) {
