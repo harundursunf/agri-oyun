@@ -1,5 +1,5 @@
 // Güneşin konumu, doğrudan ışınımı ve rengi: yaz öğlesi, İshak Paşa Sarayı (MIMARI.md §6.6, §11.1). P1.
-// Saf fonksiyonlar; Node'da test edilir (gunes.test.ts). Her sabitin kaynağı ya da etiketi yanında.
+// Saf fonksiyonlar; Node'da test edilir (gorsel.test.ts). Her sabitin kaynağı ya da etiketi yanında.
 
 /** Saray ana girişi, OSM node 14122206741: 39,5201409 K / 44,1297376 D (MIMARI.md §6.8) */
 export const SARAY_ENLEM = 39.5201409;

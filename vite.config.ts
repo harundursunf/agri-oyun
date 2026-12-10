@@ -16,8 +16,17 @@ const kok = (yol: string) => resolve(import.meta.dirname, yol);
  *   - dunya ve model sayfaları aynı three parçalarını paylaşır (tarayıcı önbelleği),
  *   - oyun kodu değişince three parçalarının hash'i değişmez.
  * Rapier (@dimforge) yalnız dinamik içe aktarılır (MIMARI.md §6.7) ve adı sabit 'rapier' parçasına düşer;
- * araclar/dogrula/boyut.ts onu bu adla ayrı raporlar. Bütçe gzip'li toplam üzerinden boyut.ts'te denetlenir.
+ * araclar/dogrula/boyut.ts onu ayrı raporlar ve ilk yüklemeye girerse hata verir. Bütçe gzip'li toplam
+ * üzerinden boyut.ts'te denetlenir.
  */
+/**
+ * Vite'nin parça boyutu uyarı sınırı (kB). Varsayılan 500; yalnız Rapier için yükseltildi: rapier3d-compat
+ * wasm'ı base64 olarak JS'e gömüyor, parçası 4.332 kB [ölçüldü, 2026-12-10, uzak derleme, 0.21.0]. Bu
+ * parçayı bölmek mümkün değil (tek modül) ve yalnız dinamik iner. Rapier dışındaki parçaların 500 kB sınırını
+ * araclar/dogrula/boyut.ts korur (aşan parça çıkış 1; CI'da dogrula.yml).
+ */
+const PARCA_UYARI_SINIRI_KB = 4_600;
+
 const PARCALAR = [
   // Öncelik önemli: grup bağımlılıklarını da içine alır (includeDependenciesRecursively); three.core önce
   // kendi parçasına alınmazsa three.module'ün parçasına düşer.
@@ -40,6 +49,7 @@ export default defineConfig({
     outDir: kok('dist'),
     emptyOutDir: true,
     target: 'es2022',
+    chunkSizeWarningLimit: PARCA_UYARI_SINIRI_KB,
     rolldownOptions: {
       output: {
         codeSplitting: { groups: PARCALAR },

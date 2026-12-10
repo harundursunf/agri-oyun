@@ -26,22 +26,43 @@ test('eşit süreli işlerde karede çalışan toplam süre bütçeyi aşmaz', (
   }
 });
 
-test('değişken süreli işlerde tahmin bütçeyi korur; yalnız tek başına uzun iş aşar', () => {
+test('değişken süreli işler: uzun iş karenin başına düşerse tek başına aşar, asim sayar', () => {
+  // 4 kısa işten sonra kare dolar (4 × 0,5 = 2); uzun iş sonraki karenin ilk işi olur
   const { s, saat } = sahteSaat();
   const k = kareButcesiKur(saat);
   const sureler = [0.5, 0.5, 0.5, 0.5, 3, 0.5, 0.5, 0.5, 0.5, 0.5];
   for (const ms of sureler) k.ekle(() => { s.t += ms; });
   const butce = 2;
-  let asan = 0;
+  const asanlar: { is: number; ms: number }[] = [];
   while (k.bekleyen > 0) {
     k.calistir(butce);
-    if (k.son.ms > butce) {
-      asan++;
-      assert.equal(k.son.is, 1, 'bütçeyi yalnız tek başına uzun iş aşabilir');
-    }
+    if (k.son.ms > butce) asanlar.push({ ...k.son });
   }
-  assert.equal(asan, 1);
+  assert.deepEqual(asanlar, [{ is: 1, ms: 3 }]);
   assert.equal(k.asim, 1);
+});
+
+test('sınır: kısa işin ardından gelen uzun iş de başlatılır; bütçe iki işle aşılır ve asim sayar', () => {
+  // Tahmin geçmişten gelir (0,5 ms): 0,5 + 0,5 ≤ 2 olduğu için 3 ms'lik iş başlatılır
+  const { s, saat } = sahteSaat();
+  const k = kareButcesiKur(saat);
+  for (const ms of [0.5, 3]) k.ekle(() => { s.t += ms; });
+  k.calistir(2);
+  assert.deepEqual({ ...k.son }, { is: 2, ms: 3.5 });
+  assert.equal(k.asim, 1, 'her aşım sayılır');
+  // Ortalama uzun işi yalnız çeyrek ağırlıkla tanır (ALFA 0,25): aynı sıra tekrar gelince yine aşılır, yine sayılır
+  for (const ms of [0.5, 3]) k.ekle(() => { s.t += ms; });
+  k.calistir(2);
+  assert.equal(k.son.is, 2);
+  assert.equal(k.asim, 2);
+});
+
+test('bütçe aşılmayan karelerde asim artmaz', () => {
+  const { s, saat } = sahteSaat();
+  const k = kareButcesiKur(saat);
+  for (let i = 0; i < 20; i++) k.ekle(() => { s.t += 0.5; });
+  while (k.bekleyen > 0) k.calistir(2);
+  assert.equal(k.asim, 0);
 });
 
 test('öncelik: yüksek önce, eşitlikte ekleme sırası', () => {

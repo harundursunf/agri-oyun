@@ -106,6 +106,8 @@ export interface CizimHatti {
   readonly hedefli: boolean;
   /** MSAA örnek sayısı (hedefli değilse tuvalin antialias'ı) */
   readonly ornek: number;
+  /** GPU zaman sorgusu istendi ve EXT_disjoint_timer_query_webgl2 var */
+  readonly zamanSorgusu: boolean;
   ciz(sahne: Scene, kamera: Camera): void;
   birak(): void;
 }
@@ -130,7 +132,7 @@ void main() {
 }`;
 
 /**
- * gpuOlc verilirse (test kipi) her çizimin GPU süresi EXT_disjoint_timer_query_webgl2 ile ölçülür ve
+ * gpuOlc verilirse (test kipi ya da dinamik çözünürlük) her çizimin GPU süresi EXT_disjoint_timer_query_webgl2 ile ölçülür ve
  * sonuç birkaç kare sonra bildirilir.
  */
 export function cizimHattiKur(
@@ -209,6 +211,7 @@ export function cizimHattiKur(
     kip,
     hedefli,
     ornek,
+    zamanSorgusu: zaman !== null,
     ciz(sahne, kamera) {
       if (kip === 'standart' && (kamera as PerspectiveCamera).isPerspectiveCamera) {
         const p = kamera as PerspectiveCamera;

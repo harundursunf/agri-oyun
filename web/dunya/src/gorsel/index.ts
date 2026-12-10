@@ -71,11 +71,15 @@ export interface GorselBilgisi {
   ornek: number;
 }
 
-/** gok/gok.json (P3) biçimi sözleşmede yok: dosya adı hoşgörülü aranır, yoksa MIMARI.md §5.6'daki ad */
+/**
+ * gok/gok.json (P3) biçimi sözleşmede yok: dosya adı hoşgörülü aranır, yoksa MIMARI.md §5.6'daki ad.
+ * gok.json yoksa ya da JSON değilse (Vite geliştirme sunucusu olmayan yola index.html döndürür) HDRI yok sayılır.
+ */
 async function hdriAdresi(veriKoku: string, boy: '1k' | '2k'): Promise<string | null> {
   const yanit = await fetch(siteAdresi(`${veriKoku}gok/gok.json`)).catch(() => null);
-  if (!yanit?.ok) return null;
+  if (!yanit?.ok || /\btext\/html\b/i.test(yanit.headers.get('content-type') ?? '')) return null;
   const json = (await yanit.json().catch(() => null)) as unknown;
+  if (json === null) return null;
   let bulunan: string | null = null;
   const ara = (x: unknown): void => {
     if (bulunan) return;
@@ -96,7 +100,17 @@ async function hdriOlc(url: string): Promise<GokOlcumu> {
   return olcum;
 }
 
-export async function gorselKur(b: DunyaBaglami): Promise<GorselSistem> {
+/**
+ * Sözleşmedeki GorselSistem'e P1'in eki (yalnız ana.ts kullanır; arayuzler.ts değişmez).
+ */
+export interface GorselSistemP1 extends GorselSistem {
+  /** GPU zaman sorgusu kurulu ve uzantı var mı (yoksa dinamik çözünürlük kare aralığına dayanır) */
+  readonly gpuZamanSorgusu: boolean;
+  /** Her çizimin GPU süresi (ms), sorgu sonucu gelince (birkaç kare gecikmeli). Sorgu yoksa hiç çağrılmaz. */
+  gpuDinle(f: (ms: number) => void): void;
+}
+
+export async function gorselKur(b: DunyaBaglami): Promise<GorselSistemP1> {
   const p = new URLSearchParams(location.search);
   const test = p.has('test');
   const catlak = test && p.has('catlak');
@@ -172,8 +186,16 @@ export async function gorselKur(b: DunyaBaglami): Promise<GorselSistem> {
   const sis = catlak ? null : new AtmosferSisi(new Color(...olcum.ufukRengi), b.orijin.orijin.h);
   sahne.fog = sis;
 
+  // GPU zaman sorgusu: test kipinde ölçüm için, dinamik çözünürlüklü kademede karar için (cekirdek/kalite.ts)
+  const gpuDinleyiciler: ((ms: number) => void)[] = [];
   const gpuEkle = (b.test as Partial<TestKancasiP1> | null)?.gpuEkle;
-  const hatti: CizimHatti = cizimHattiKur(renderer, kademe, { gpuOlc: gpuEkle ? (ms) => gpuEkle(ms) : undefined });
+  if (gpuEkle) gpuDinleyiciler.push((ms) => gpuEkle(ms));
+  const gpuOlc = gpuEkle || kademe.dinamikCozunurluk
+    ? (ms: number) => {
+      for (const f of gpuDinleyiciler) f(ms);
+    }
+    : undefined;
+  const hatti: CizimHatti = cizimHattiKur(renderer, kademe, { gpuOlc });
 
   let sonKamera: PerspectiveCamera | null = null;
   const bilgi: GorselBilgisi = {
@@ -233,6 +255,10 @@ export async function gorselKur(b: DunyaBaglami): Promise<GorselSistem> {
 
   return {
     derinlikKipi: hatti.kip,
+    gpuZamanSorgusu: hatti.zamanSorgusu,
+    gpuDinle(f) {
+      gpuDinleyiciler.push(f);
+    },
     guncelle(kamera) {
       sonKamera = kamera;
       if (sis) sis.orijinYuksekligi = b.orijin.orijin.h;

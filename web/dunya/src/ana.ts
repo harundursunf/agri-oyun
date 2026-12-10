@@ -18,12 +18,12 @@ import { siteAdresi } from './cekirdek/adres.ts';
 import type { DunyaBaglami } from './cekirdek/arayuzler.ts';
 import { rendererKur, derinlikKipiSec, yetenekleriYokla } from './cekirdek/derinlik.ts';
 import {
-  ADIM, adimPlanla, donguDenetimiKur, duraklamaNedeniMi, kareZamanlayiciKur, sabitSaatAdimi,
+  ADIM, DOKUNMATIK_FPS, adimPlanla, donguDenetimiKur, duraklamaNedeniMi, kareZamanlayiciKur, sabitSaatAdimi,
   type AdimDurumu,
 } from './cekirdek/dongu.ts';
 import { gucKur } from './cekirdek/guc.ts';
 import {
-  altKademe, dinamikCozunurlukKur, kademeAdiMi, kademeKaydet, kademeSecimi, oturumOnerisiYaz,
+  altKademe, dinamikCozunurlukKur, gpuButcesi, kademeAdiMi, kademeKaydet, kademeSecimi, oturumOnerisiYaz,
 } from './cekirdek/kalite.ts';
 import { kareButcesiKur } from './cekirdek/kareButcesi.ts';
 import { kayanOrijinKur } from './cekirdek/kayanOrijin.ts';
@@ -62,18 +62,30 @@ const BOS_GIRDI: GirdiDurumu = {
   ileri: 0, sag: 0, kos: false, hizliKos: false, etkilesim: false, menu: false, kameraDx: 0, kameraDy: 0, kaynak: 'klavye',
 };
 
+/**
+ * Bölge tanımını yükler. Dosya yoksa yol gösterici ileti verir. Vite geliştirme sunucusu olmayan bir yol için
+ * de index.html'i 200 ile döndürüyor (SPA yedeği); yanit.ok tek başına yetmez: HTML yanıtı ve JSON olarak
+ * çözülemeyen içerik de "veri yok" sayılır (npm start 404 verir).
+ */
 async function bolgeYukle(): Promise<{ bolge: BolgeTanimi; veriKoku: string }> {
   if (VERI === 'ornek') return { bolge: ORNEK_BOLGE, veriKoku: '' };
   if (VERI !== 'v1' && VERI !== 'sentetik') throw new Error(`bilinmeyen veri: ${VERI} (v1 | sentetik | ornek)`);
   const veriKoku = `dunya/${VERI}/`;
-  const adres = siteAdresi(`${veriKoku}bolge/${BOLGE_ID}.json`);
-  const yanit = await fetch(adres).catch(() => null);
-  if (!yanit?.ok) {
-    throw new Error(
-      `Bölge verisi yok: ${veriKoku}bolge/${BOLGE_ID}.json. Veri üretilmediyse ?veri=ornek ile analitik yüzey açılır.`,
-    );
+  const goreli = `${veriKoku}bolge/${BOLGE_ID}.json`;
+  const yok = (neden: string) =>
+    new Error(`Bölge verisi yok: ${goreli} (${neden}). Veri üretilmediyse ?veri=ornek ile analitik yüzey açılır.`);
+  const yanit = await fetch(siteAdresi(goreli)).catch(() => null);
+  if (!yanit) throw yok('istek başarısız');
+  if (!yanit.ok) throw yok(`HTTP ${yanit.status}`);
+  if (/\btext\/html\b/i.test(yanit.headers.get('content-type') ?? '')) throw yok('sunucu HTML döndürdü');
+  let bolge: unknown;
+  try {
+    bolge = await yanit.json();
+  } catch {
+    throw yok('JSON değil');
   }
-  return { bolge: (await yanit.json()) as BolgeTanimi, veriKoku };
+  if (!bolge || typeof bolge !== 'object' || !('orijin' in bolge)) throw yok('bölge tanımı değil');
+  return { bolge: bolge as BolgeTanimi, veriKoku };
 }
 
 async function baslat(): Promise<void> {
@@ -153,13 +165,14 @@ async function baslat(): Promise<void> {
     : null;
 
   // Kare zamanlaması: kademe sınırı, mobilde 30, 10 s boşta 15 fps. Test kipinde saat sabit.
-  const zamanlayici = kareZamanlayiciKur({
-    kareSiniri: kademe.kareSiniri,
-    dokunmatik: matchMedia('(pointer: coarse)').matches,
-    seyreltme: !OLCUM,
-  });
-  // Dinamik çözünürlük: yalnız kademede açıksa, test kipi dışında
-  const dinamik = kademe.dinamikCozunurluk && !TEST ? dinamikCozunurlukKur({ hedefMs: kademe.cpuP95Ms }) : null;
+  const dokunmatik = matchMedia('(pointer: coarse)').matches;
+  const zamanlayici = kareZamanlayiciKur({ kareSiniri: kademe.kareSiniri, dokunmatik, seyreltme: !OLCUM });
+  // Dinamik çözünürlük: yalnız kademede açıksa, test kipi dışında. Karar GPU süresine (zaman sorgusu) ya da
+  // gerçek kare aralığına dayanır, CPU süresine değil (cekirdek/kalite.ts). GPU bütçesi etkin kare hızından
+  // (boşta seyreltme hariç).
+  const etkinFps = dokunmatik && (kademe.kareSiniri === 0 || kademe.kareSiniri > DOKUNMATIK_FPS) ? DOKUNMATIK_FPS : kademe.kareSiniri;
+  const dinamik = kademe.dinamikCozunurluk && !TEST ? dinamikCozunurlukKur({ gpuButceMs: gpuButcesi(etkinFps) }) : null;
+  if (dinamik) gorsel.gpuDinle((ms) => dinamik.gpu(ms));
   let kademeOnerildi = false;
 
   const adimDurumu: AdimDurumu = { biriken: 0, adim: 0, dt: 0 };
@@ -178,7 +191,9 @@ async function baslat(): Promise<void> {
     }
     if (!zamanlayici.cizilsinMi(simdi)) return;
     const t0 = performance.now();
-    const gercekDt = (simdi - onceki) / 1000;
+    // Önceki ÇİZİLEN kareden bu yana (kare hızı sınırının atladığı RAF'lar dahil): gerçek kare aralığı
+    const araMs = simdi - onceki;
+    const gercekDt = araMs / 1000;
     onceki = simdi;
     const d = TEST ? sabitSaatAdimi(adimDurumu) : adimPlanla(adimDurumu, gercekDt);
 
@@ -220,7 +235,12 @@ async function baslat(): Promise<void> {
     sonOyuncu.copy(oyuncu.nesne.position);
     sonKamera.copy(kamera.kamera.position);
 
-    if (dinamik && dinamik.ornekle(simdi, kareMs)) renderer.setPixelRatio(temelPikselOrani * dinamik.olcek);
+    if (dinamik) {
+      const hedefFps = zamanlayici.hedefFps(simdi);
+      if (dinamik.kare(simdi, araMs, 1000 / (hedefFps > 0 ? hedefFps : 60), kareMs)) {
+        renderer.setPixelRatio(temelPikselOrani * dinamik.olcek);
+      }
+    }
     if (dinamik?.kademeDusur && !kademeOnerildi && kademeKaynagi === 'sezgi') {
       const alt = altKademe(kademe.ad);
       if (alt) oturumOnerisiYaz(alt);
