@@ -616,6 +616,8 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
   const boyutlar: Record<number, number[]> = {};
   const hataZ: Record<number, number> = {};
   const karolar: Record<string, [number, number][]> = {};
+  // Açık (gzip'siz) karo içeriklerinin özeti: gzip baytları zlib sürümüne ve işlemciye göre değişebilir, bu değişmez
+  const acikSatirlar: string[] = [];
   let toplamBayt = 0;
   for (const u of uretilen) {
     let hMin = Infinity, hMax = -Infinity;
@@ -627,6 +629,7 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
       katman: 'yuks', adres: u.adres, n: KARO_ORNEK, kanal: 1, olcek: YUKS_OLCEK, ofset: 0,
       hMin: hMin * YUKS_OLCEK, hMax: hMax * YUKS_OLCEK, hata: u.hata, bayrak: u.bayrak, veri: u.veri,
     }, 1);
+    acikSatirlar.push(`${baytSha256(ham)}  ${u.adres.z}/${u.adres.x}/${u.adres.y}.karo`);
     const gz = gzipBelirleyici(ham);
     const yol = path.join(yuksKlasoru, String(u.adres.z), String(u.adres.x), `${u.adres.y}.karo`);
     fs.mkdirSync(path.dirname(yol), { recursive: true });
@@ -723,6 +726,8 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
       toplamMB: yuvarla(toplamBayt / 1048576, 2),
       ortalamaKB,
       z5OrtalamaKB: ortalamaKB['5'],
+      acikIcerikOzetiSha256: baytSha256(acikSatirlar.join('\n')),
+      acikIcerikNot: "sha256(her karonun gzip'siz baytları + '  z/x/y.karo') satırlarının (z, x, y sırasıyla) özeti; makineler arasında karşılaştırılabilir. zlib: " + process.versions.zlib,
       enBuyukHataM: Object.fromEntries(Object.entries(hataZ).map(([z, h]) => [z, yuvarla(h, 2)])),
       duzeltmeKarolari,
       elenenDuzeltmeAdayi: elenenAday,

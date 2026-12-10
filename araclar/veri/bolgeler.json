@@ -75,7 +75,7 @@
         "n": 4374888,
         "h": null,
         "kaynak": "İshak Paşa Sarayı; MIMARI.md §4.3 ve §10.1 (39,520380 K / 44,129098 D → E 425.142,023 / N 4.374.888,349)",
-        "not": "h = saray platformunun yüksekliği; P2 düzeltmeden (MIMARI.md §5.3) sonra yazar. e ve n bu değerde kalır (OSM dış halkasının en küçük dikdörtgeninin merkezine 5 m)."
+        "not": "h = saray platformunun yüksekliği; P2 düzeltmeden (MIMARI.md §5.3) sonra yazar. e ve n bu değerde kalır (platform merkezine, yani OSM dış halkasının ağırlık merkezine ≈ 2 m; en küçük dikdörtgeninin merkezine 5 m)."
       },
       "baslangic": {
         "tarif": "saray yolu üzerinde, ana girişe yol boyunca ≈ 600 m",

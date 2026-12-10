@@ -106,13 +106,13 @@
   "orijin": {
     "e": 425142,
     "n": 4374888,
-    "h": 1935.5
+    "h": 1936.4
   },
   "baslangic": {
-    "e": 424901.117,
-    "n": 4374498.229,
-    "h": 1905.226,
-    "yon": 0.553559
+    "e": 424921.799,
+    "n": 4374459.247,
+    "h": 1909.916,
+    "yon": 0.474456
   },
   "gorusYaricapi": 56000,
   "tetikler": [
@@ -135,9 +135,9 @@
       "id": "ishak-pasa-sarayi",
       "model": "model/saray.glb",
       "konum": {
-        "e": 425139.078,
-        "n": 4374884.241,
-        "h": 1935.5
+        "e": 425143.858,
+        "n": 4374887.395,
+        "h": 1936.4
       },
       "yon": 2.019549,
       "taban": {
@@ -151,26 +151,26 @@
   "testKameralari": {
     "saray-onu": {
       "konum": {
-        "e": 425252.488,
-        "n": 4374839.087,
-        "h": 1936.264
+        "e": 425250.543,
+        "n": 4374834.717,
+        "h": 1937.568
       },
       "hedef": {
-        "e": 425139.078,
-        "n": 4374884.241,
-        "h": 1945.5
+        "e": 425143.858,
+        "n": 4374887.395,
+        "h": 1946.4
       }
     },
     "ust-2km": {
       "konum": {
         "e": 424727.684,
         "n": 4374323.782,
-        "h": 3935.5
+        "h": 3936.4
       },
       "hedef": {
         "e": 425142,
         "n": 4374888,
-        "h": 1935.5
+        "h": 1936.4
       }
     },
     "dogubayazit-300m": {
@@ -187,172 +187,162 @@
     },
     "karakter": {
       "konum": {
-        "e": 424898.751,
-        "n": 4374494.401,
-        "h": 1907.426
+        "e": 424919.743,
+        "n": 4374455.244,
+        "h": 1912.116
       },
       "hedef": {
-        "e": 424906.374,
-        "n": 4374506.736,
-        "h": 1908.344
+        "e": 424926.368,
+        "n": 4374468.142,
+        "h": 1911.952
       }
     }
   },
   "olcumYolu": [
     {
-      "e": 424901.117,
-      "n": 4374498.229,
-      "h": 1905.226
+      "e": 424921.799,
+      "n": 4374459.247,
+      "h": 1909.916
     },
     {
-      "e": 424912.834,
-      "n": 4374476.145,
-      "h": 1908.037
+      "e": 424933.701,
+      "n": 4374437.263,
+      "h": 1912.172
     },
     {
-      "e": 424924.551,
-      "n": 4374454.061,
-      "h": 1910.46
+      "e": 424949.087,
+      "n": 4374418.968,
+      "h": 1914.314
     },
     {
-      "e": 424936.525,
-      "n": 4374432.116,
-      "h": 1912.686
+      "e": 424967.761,
+      "n": 4374431.815,
+      "h": 1916.278
     },
     {
-      "e": 424954.874,
-      "n": 4374419.446,
-      "h": 1914.795
+      "e": 424967.878,
+      "n": 4374456.714,
+      "h": 1917.992
     },
     {
-      "e": 424968.485,
-      "n": 4374437.61,
-      "h": 1916.704
+      "e": 424962.928,
+      "n": 4374481.167,
+      "h": 1919.439
     },
     {
-      "e": 424967.207,
-      "n": 4374462.531,
-      "h": 1918.356
+      "e": 424961.716,
+      "n": 4374506.071,
+      "h": 1920.598
     },
     {
-      "e": 424962.372,
-      "n": 4374487.011,
-      "h": 1919.739
+      "e": 424967.21,
+      "n": 4374530.303,
+      "h": 1921.426
     },
     {
-      "e": 424962.107,
-      "n": 4374511.929,
-      "h": 1920.824
+      "e": 424979.116,
+      "n": 4374552.145,
+      "h": 1921.911
     },
     {
-      "e": 424969.432,
-      "n": 4374535.737,
-      "h": 1921.568
+      "e": 424994.577,
+      "n": 4374571.741,
+      "h": 1922.158
     },
     {
-      "e": 424982.376,
-      "n": 4374557.027,
-      "h": 1921.986
+      "e": 425012.668,
+      "n": 4374588.948,
+      "h": 1922.262
     },
     {
-      "e": 424998.471,
-      "n": 4374576.127,
-      "h": 1922.193
+      "e": 425032.912,
+      "n": 4374603.615,
+      "h": 1922.419
     },
     {
-      "e": 425017.414,
-      "n": 4374592.402,
-      "h": 1922.278
+      "e": 425052.923,
+      "n": 4374618.6,
+      "h": 1923.187
     },
     {
-      "e": 425037.636,
-      "n": 4374607.1,
-      "h": 1922.522
+      "e": 425072.119,
+      "n": 4374634.574,
+      "h": 1924.931
     },
     {
-      "e": 425057.549,
-      "n": 4374622.214,
-      "h": 1923.51
+      "e": 425088.897,
+      "n": 4374653.024,
+      "h": 1927.316
     },
     {
-      "e": 425076.362,
-      "n": 4374638.631,
-      "h": 1925.457
+      "e": 425101.134,
+      "n": 4374674.71,
+      "h": 1929.634
     },
     {
-      "e": 425092.209,
-      "n": 4374657.872,
-      "h": 1927.893
+      "e": 425109.505,
+      "n": 4374698.239,
+      "h": 1931.354
     },
     {
-      "e": 425103.529,
-      "n": 4374680.07,
-      "h": 1930.1
+      "e": 425118.526,
+      "n": 4374721.552,
+      "h": 1932.468
     },
     {
-      "e": 425111.551,
-      "n": 4374703.74,
-      "h": 1931.661
+      "e": 425130.764,
+      "n": 4374743.313,
+      "h": 1933.238
     },
     {
-      "e": 425121.08,
-      "n": 4374726.821,
-      "h": 1932.671
+      "e": 425144.272,
+      "n": 4374764.348,
+      "h": 1933.901
     },
     {
-      "e": 425133.909,
-      "n": 4374748.271,
-      "h": 1933.393
+      "e": 425158.447,
+      "n": 4374784.938,
+      "h": 1934.753
     },
     {
-      "e": 425147.55,
-      "n": 4374769.218,
-      "h": 1934.067
+      "e": 425176.111,
+      "n": 4374802.478,
+      "h": 1935.583
     },
     {
-      "e": 425162.005,
-      "n": 4374789.59,
-      "h": 1934.992
+      "e": 425197.256,
+      "n": 4374815.621,
+      "h": 1936.086
     },
     {
-      "e": 425180.834,
-      "n": 4374805.966,
-      "h": 1936.326
-    },
-    {
-      "e": 425202.794,
-      "n": 4374817.569,
-      "h": 1937.967
-    },
-    {
-      "e": 425199.769,
-      "n": 4374839.425,
-      "h": 1937.79
+      "e": 425200.172,
+      "n": 4374836.518,
+      "h": 1936.334
     },
     {
       "e": 425196.744,
       "n": 4374861.281,
-      "h": 1935.819
+      "h": 1936.4
     }
   ],
   "duzeltmeler": [
     {
       "id": "saray-yolu",
-      "aciklama": "İshak Paşa Sarayı yolu yatağı: 8 m genişlikte enine eğimi sıfır, boyuna eğimi yumuşatılmış yatak; kenarlarda 8 m yumuşak geçiş. Köprü parçaları atlanır.",
-      "kaynak": "geometri: OpenStreetMap 'İshak Paşa Sarayı yolu' (ref 04-28, highway=secondary), anlık görüntü 2026-12-10T13:46Z; genişlik, omuz ve yumuşatma ölçeği tahmin (OSM'de width yok)",
+      "aciklama": "İshak Paşa Sarayı yolu yatağı: 8 m genişlikte enine eğimi sıfır, boyuna eğimi yumuşatılmış yatak; kenarlarda 8 m yumuşak geçiş. Köprü parçaları atlanır. Yolun saray ucu ana girişe (OSM node 14122206741) düz bir bağlantıyla uzatılır; girişten geriye 100 m'lik rampada profil, platform yüksekliğine eğimsiz varacak biçimde kübik eğriyle iner.",
+      "kaynak": "geometri: OpenStreetMap 'İshak Paşa Sarayı yolu' (ref 04-28, highway=secondary), anlık görüntü 2026-12-10T13:46Z; giriş bağlantısı: osm:node/14122206741 (entrance=main); genişlik, omuz, yumuşatma ölçeği ve rampa uzunluğu tahmin (OSM'de width yok)",
       "durum": "tahmin"
     },
     {
       "id": "saray-platformu",
-      "aciklama": "İshak Paşa Sarayı platformu: 115 × 50 m düz taban; merkez ve uzun eksen OSM dış halkasının en küçük dikdörtgeninden; yükseklik, sarayın 40–100 m dışındaki halkanın ana girişe bakan diliminin DSM medyanı; kenarda 15 m yumuşak geçiş.",
-      "kaynak": "taban 115 × 50 m: TDV İslâm Ansiklopedisi (Eyice), Yıldırım 2011, Kültür Portalı (saray-olculer.json#taban); merkez ve eksen: osm:relation/1382693; ana giriş: osm:node/14122206741; yükseklik: Copernicus GLO-30 DSM, giriş dilimi medyanı (hesap)",
+      "aciklama": "İshak Paşa Sarayı platformu: 115 × 50 m düz taban; merkez OSM dış halkasının ağırlık merkezi, uzun eksen en küçük dikdörtgeninden; yükseklik, ana girişi (kapı eşiği) çevreleyen dört ham DSM pikselinin medyanı. Dışarıda zemin, kenarda sıfırdan başlayıp 15 m'de şev sınırına (dolgu 43°, yarma 20°) çıkan şev zarfına yumuşakça kırpılır; zemin zarfın içindeyse değişmez.",
+      "kaynak": "taban 115 × 50 m: TDV İslâm Ansiklopedisi (Eyice), Yıldırım 2011, Kültür Portalı (saray-olculer.json#taban); merkez (dış halkanın ağırlık merkezi) ve eksen (en küçük dikdörtgen): osm:relation/1382693; ana giriş: osm:node/14122206741; yükseklik: Copernicus GLO-30 DSM, ana girişi çevreleyen dört pikselin medyanı (hesap); şev sınırı ve geçiş: tahmin",
       "durum": "tahmin"
     }
   ],
   "uretim": {
     "tarih": "2026-12-10",
     "arac": "araclar/arazi/uret.ts",
-    "gitSha": "a53d51d823a0d790fe7c1a4a67f436ac423b0c5d",
+    "gitSha": "7046022cb9d3cf7c767d93ff171a50131f8930c9",
     "girdiler": [
       {
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
@@ -391,7 +381,7 @@
       },
       {
         "url": "git:araclar/veri/bolgeler.json",
-        "sha256": "644704e9134acbea3cafe819c8863bb9f05d2c3bd55f91c1313840d199a7c3e5",
+        "sha256": "adb45c216b3b28b1f2fe0e8cdd49aa47f23cc48cb770703ec98f048e804e136e",
         "lisans": "proje verisi"
       },
       {
@@ -401,7 +391,7 @@
       },
       {
         "url": "git:araclar/veri/duzeltmeler.geojson",
-        "sha256": "b3869897d8ecbd9849ce4add07cb6eb0223b436a5a419d14bfb490231907820a",
+        "sha256": "d1b6c20add22b2a5825660cfa7b33623700f34751d6a3e7fe33c1951447f3087",
         "lisans": "proje verisi"
       },
       {
