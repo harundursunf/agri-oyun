@@ -1,7 +1,7 @@
 // P7 senaryosu: bulutta üretilen modeller web/deneme/model.html'de açılır, insan kontrolü için PNG'ler
 // ciktilar/model/ altına yazılır (MIMARI.md §8.2; kullanıcı deneme karakterlerini bunlara bakıp seçer).
 //   npm run senaryo -- model
-// Her karakter: önden, yandan, üç çeyrek, yüz; yürüme (0, ¼, ½, ¾) ayrı ayrı ve yan yana; koşu şeridi.
+// Her karakter: önden, yandan, arkadan, üç çeyrek, yüz; yürüme (0, ¼, ½, ¾) ayrı ayrı ve yan yana; koşu şeridi.
 // Denetlenen: sayfa hatasız açılır, iskeletli ağın sınır kutusu yüksekliği 1,5–2,0 m, dinlenme duruşunda ve
 // her klipte (30 fps'lik bütün kareler) ayakkabı tabanı zeminde: en alt nokta 0 ± 1 cm. Saray: kuş bakışı ve
 // giriş cephesi.
@@ -52,7 +52,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
     b.kanit(dinlenme.kutu.boy >= 1.5 && dinlenme.kutu.boy <= 2.0, `${k}: boy ${dinlenme.kutu.boy.toFixed(3)} m (1,5–2,0 bekleniyordu)`);
     b.kanit(Math.abs(dinlenme.kutu.min[1]) <= TABAN_IZNI, `${k}: dinlenme duruşunda ayakkabı tabanı ${(dinlenme.kutu.min[1] * 100).toFixed(1)} cm (0 ± 1 cm)`);
     await goruntu(`${k}-on`);
-    for (const g of ['yan', 'ucceyrek', 'yuz']) {
+    for (const g of ['yan', 'arka', 'ucceyrek', 'yuz']) {
       await ac(`${m}&gorunum=${g}`);
       await goruntu(`${k}-${g}`);
     }

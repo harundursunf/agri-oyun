@@ -6,12 +6,12 @@
  "uretim": {
   "blender": "5.2.5 LTS",
   "mpfb": "2.0.18",
-  "is_akisi": "48630961850",
-  "commit": "4a8cf382ff577c39abfbedb7c39b6769a9d141ca",
-  "tarih": "2026-12-10T19:41:52Z"
+  "is_akisi": "48647028834",
+  "commit": "d83ad5aae877452f2fc99861c85cfec4e7137e44",
+  "tarih": "2026-12-10T21:04:33Z"
  },
  "boy_m": 1.62,
- "taban_z_m": -0.0112,
+ "taban_z_m": 0,
  "kemikler": [
   {
    "ad": "Root",
@@ -237,7 +237,8 @@
    "ad": "kaslar",
    "ucgen": 192,
    "malzeme": "kaslar",
-   "alfa": "MASK"
+   "alfa": "MASK",
+   "glb_disi": "gövde dokusuna işlendi (deriye_isle)"
   },
   {
    "ad": "kirpikler",
@@ -265,7 +266,7 @@
   },
   {
    "ad": "ayakkabi",
-   "ucgen": 3064,
+   "ucgen": 2780,
    "malzeme": "ayakkabi",
    "alfa": "OPAQUE"
   }
@@ -315,9 +316,9 @@
   "hizli_kos": 7.938
  },
  "yeniden_hedef": {
-  "k": 0.9066261092400271,
+  "k": 0.91886971848363,
   "kaynak_kalca_m": 0.9167000055313108,
-  "hedef_kalca_m": 0.8311041593551636,
+  "hedef_kalca_m": 0.8423278760164976,
   "tpoz_klibi": "A_TPose",
   "tpoz_hizalama_derece": {
    "upperarm_l": 0.714,
@@ -331,28 +332,28 @@
   },
   "klipler": {
    "bekle": {
-    "zemin_duzeltme_m": 0.005,
+    "zemin_duzeltme_m": 0.0164,
     "adim_hizi_m_sn": 0,
     "basan_kare": 150,
-    "taban_en_alt_m": 0.0037
+    "taban_en_alt_m": 0.0259
    },
    "yuru": {
-    "zemin_duzeltme_m": 0.0002,
+    "zemin_duzeltme_m": 0.0116,
     "adim_hizi_m_sn": 0.976,
     "basan_kare": 22,
-    "taban_en_alt_m": 0.0037
+    "taban_en_alt_m": 0.0262
    },
    "kos": {
-    "zemin_duzeltme_m": -0.0148,
+    "zemin_duzeltme_m": -0.0018,
     "adim_hizi_m_sn": 5.276,
     "basan_kare": 6,
-    "taban_en_alt_m": 0.0037
+    "taban_en_alt_m": 0.0256
    },
    "hizli_kos": {
-    "zemin_duzeltme_m": -0.0301,
+    "zemin_duzeltme_m": -0.0203,
     "adim_hizi_m_sn": 7.938,
     "basan_kare": 5,
-    "taban_en_alt_m": 0.0037
+    "taban_en_alt_m": 0.0236
    }
   },
   "ic_tutarlilik_derece": {
@@ -378,6 +379,28 @@
     "aci_derece": 0,
     "konum_m": 0
    }
+  },
+  "ag_tabani": {
+   "bekle": {
+    "en_alt_m": 0,
+    "kare": 46,
+    "ek_duzeltme_m": 0.0109
+   },
+   "yuru": {
+    "en_alt_m": 0,
+    "kare": 23,
+    "ek_duzeltme_m": 0.0112
+   },
+   "kos": {
+    "en_alt_m": 0,
+    "kare": 18,
+    "ek_duzeltme_m": 0.0107
+   },
+   "hizli_kos": {
+    "en_alt_m": 0,
+    "kare": 3,
+    "ek_duzeltme_m": 0.0087
+   }
   }
  },
  "glb": {
@@ -386,7 +409,7 @@
   "parcalar": [
    {
     "ad": "ayakkabi",
-    "ucgen": 3064,
+    "ucgen": 2780,
     "malzeme": "ayakkabi",
     "alfa": "OPAQUE",
     "cift_yuzlu": false
@@ -461,7 +484,7 @@
   "goz": "low-poly.mhclo",
   "giysiler": [
    "female_casualsuit01.mhclo",
-   "shoes05.mhclo"
+   "shoes02.mhclo"
   ],
   "proxy": "female1605.proxy",
   "iskelet": "game_engine",
@@ -498,12 +521,133 @@
   "kaslar": 0.15,
   "kirpikler": 0.4
  },
- "doku_rengi": {
-  "kaslar": [
-   0.22,
-   0.15,
-   0.1
+ "zemin": {
+  "iskelet_kaldirma_m": 0.0112,
+  "not": "Dinlenme duruşunda en alt nokta (ayakkabı tabanı) z = 0; her klipte ağın en alt noktası yeniden_hedef.ag_tabani."
+ },
+ "paca": {
+  "x+": {
+   "paca_z_m": [
+    0.0808,
+    0.0947
+   ],
+   "ayakkabi_ust_z_m": 0.2154,
+   "ortulu_kose": 100
+  },
+  "x-": {
+   "paca_z_m": [
+    0.0825,
+    0.0907
+   ],
+   "ayakkabi_ust_z_m": 0.2154,
+   "ortulu_kose": 101
+  },
+  "silinen_yuz": 142,
+  "yuz": [
+   1532,
+   1390
+  ]
+ },
+ "oyun_hizlari": {
+  "not": "MIMARI.md §6.7 [oyun ayarı]. bilgi.json 'oyun_hizlari'nda timeScale = hız / adım hızı yazılır (bilgi amaçlı). UAL1 Jog_Fwd_Loop ve Sprint_Loop'un kendi hızları ≈5,9 ve ≈8,9 m/s (kaynak iskelette ölçüldü): koş 3,5 m/s'de timeScale ≈0,6 olur. Karar P5/bütünleştirmenin (blender/README.md, Bilinen sınırlar).",
+  "yuru": {
+   "oyun_m_sn": 1.4,
+   "adim_hizi_m_sn": 0.976,
+   "timeScale": 1.434
+  },
+  "kos": {
+   "oyun_m_sn": 3.5,
+   "adim_hizi_m_sn": 5.276,
+   "timeScale": 0.663
+  },
+  "hizli_kos": {
+   "oyun_m_sn": 6,
+   "adim_hizi_m_sn": 7.938,
+   "timeScale": 0.756
+  }
+ },
+ "doku_temizle": {
+  "female_casualsuit01_diffuse": [
+   {
+    "hedef": [
+     0.6934,
+     0.1367,
+     0.8838,
+     0.3262
+    ],
+    "kaynak": [
+     0.1953,
+     0.1367
+    ],
+    "yumusak": 0.1,
+    "not": "önde göğüs logosu; kaynak arka paneldeki düz kumaş"
+   }
   ],
+  "male_casualsuit06_diffuse": [
+   {
+    "hedef": [
+     0.1914,
+     0.1094,
+     0.2979,
+     0.166
+    ],
+    "kaynak": [
+     0.1914,
+     0.1855
+    ],
+    "yumusak": 0.15,
+    "not": "önde küçük göğüs logosu"
+   },
+   {
+    "hedef": [
+     0.4355,
+     0.1113,
+     0.6318,
+     0.2129
+    ],
+    "kaynak": [
+     0.4355,
+     0.2188
+    ],
+    "yumusak": 0.15,
+    "not": "arkada büyük logo"
+   },
+   {
+    "hedef": [
+     0.7305,
+     0.1484,
+     0.7539,
+     0.1797
+    ],
+    "kaynak": [
+     0.7305,
+     0.1875
+    ],
+    "yumusak": 0.25,
+    "not": "kolda turuncu parça"
+   }
+  ]
+ },
+ "deriye_isle": {
+  "kaslar": {
+   "en_cok_uzaklik_m": 0.012,
+   "agirlik": 0.9,
+   "kazanc": 2,
+   "parcayi_sil": true,
+   "renk": [
+    0.27,
+    0.19,
+    0.13
+   ]
+  },
+  "sac": {
+   "en_cok_uzaklik_m": 0.025,
+   "agirlik": 0.9,
+   "kazanc": 1.3,
+   "koyulastir": 0.85
+  }
+ },
+ "doku_rengi": {
   "kirpikler": [
    0.1,
    0.08,
@@ -518,29 +662,55 @@
    "normal_en_cok": 512,
    "sadelestirme": false
   },
+  "on_islem": {
+   "doku_temizle": {
+    "female_casualsuit01_diffuse": 151320
+   },
+   "deriye_isle": {
+    "kaslar": {
+     "ucgen": 192,
+     "islenen": 192,
+     "uzak": 0,
+     "dikis": 0,
+     "piksel": 1877,
+     "silindi": true
+    },
+    "sac": {
+     "ucgen": 5352,
+     "islenen": 1975,
+     "uzak": 3141,
+     "dikis": 135,
+     "piksel": 430150,
+     "silindi": false
+    }
+   },
+   "doku_rengi": [
+    "kirpikler"
+   ]
+  },
   "dosyalar": {
    "webp": {
     "dosya": "oyuncu-female1605.glb",
-    "bayt": 930864,
-    "doku_bayt": 583330,
-    "ucgen": 15608,
-    "cizim": 7,
-    "gpu_doku_mb": 32.16,
+    "bayt": 863884,
+    "doku_bayt": 525652,
+    "ucgen": 15132,
+    "cizim": 6,
+    "gpu_doku_mb": 30.76,
     "dogrulayici": {
      "hata": 0,
-     "uyari": 8
+     "uyari": 7
     }
    },
    "ktx2": {
     "dosya": "oyuncu-female1605.ktx2.glb",
-    "bayt": 1428604,
-    "doku_bayt": 1080999,
-    "ucgen": 15608,
-    "cizim": 7,
-    "gpu_doku_mb": 8.04,
+    "bayt": 1403328,
+    "doku_bayt": 1065030,
+    "ucgen": 15132,
+    "cizim": 6,
+    "gpu_doku_mb": 7.69,
     "dogrulayici": {
      "hata": 0,
-     "uyari": 24
+     "uyari": 21
     }
    }
   }

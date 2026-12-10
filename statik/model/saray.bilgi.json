@@ -36,7 +36,7 @@
    "kaynak": [
     "TDV İslâm Ansiklopedisi, Semavi Eyice, \"İshak Paşa Sarayı\", c.22 s.542–544"
    ],
-   "not": "OSM relation 1382693'ün en küçük dikdörtgeninde uzun eksen azimutu girişe doğru 115,0° (karşı yön 295,0°) [hesap, P7]. Önceki notta ≈65° yazıyordu; açı tanımı farklı olabilir. P2 iki yönü karşılaştırıp rapora yazar (MIMARI.md §5.3)."
+   "not": "OSM relation 1382693'ün (dış halka way 95822585) en küçük dikdörtgeninde uzun eksen azimutu girişe doğru 115,2° (karşı yön 295,2°), 124,5 × 66,7 m [hesap, P7; iki kez bağımsız hesaplandı]. Ana giriş düğümü 14122206741 halkanın ağırlık merkezinden 111,8° azimutta: uzun eksen girişe doğru bakıyor, yön doğru. MIMARI.md §5.3'teki ≈65° bu eksenin doğu–batı aynası (360° − 295,2° = 64,8°): matematik açısından (doğudan saat tersine 154,8°) azimuta geçerken işaret ters alınmış. 'Doğu–batı' ifadesiyle 115° uyuşur (doğuya 25° sapma). P2'nin yerleşimi bu değerle karşılaştırması gerekir."
   },
   {
    "ad": "giris_cephesi",
@@ -302,12 +302,17 @@
     "yukseklik": 15,
     "gecit_x0": 1.2,
     "gecit_x1": 5.2,
-    "gecit_yukseklik": 6
+    "gecit_yukseklik": 6,
+    "nis_x0": 0.2,
+    "nis_x1": 6.2,
+    "nis_derinlik": 1.6,
+    "nis_omuz": 8,
+    "nis_tepe": 11.5
    },
    "birim": "m",
    "durum": "tahmin",
    "kaynak": [],
-   "not": "Taç kapı kütlesi ve geçidi; geçit OSM ana girişinin (node 14122206741) model çerçevesindeki yerinde (X ≈ 3,2)."
+   "not": "Taç kapı kütlesi ve geçidi; geçit OSM ana girişinin (node 14122206741) model çerçevesindeki yerinde (X ≈ 3,2). Ön yüzde geçidi içine alan derin, sivri tepeli bir niş (nis_*: genişlik, derinlik, kemer omzu ve tepesi); kapı nişin arka duvarında. Ölçüler kaynaksız görsel tahmin; kemer iki düz parçayla yaklaşık (v0)."
   },
   {
    "ad": "ikinci_kapi",
@@ -369,7 +374,7 @@
    "not": "Kütlelerin üst kenarındaki taş bant."
   }
  ],
- "model_notu": "Kütle modeli v0 (blender/saray.py) için kullanılan sayılar. 'olculer' bölümündeki kaynaklı değerler (taban, yön, giriş, harem kotu, minare konumu, kubbe iç çapı alt sınırı) oradan okunur; buradakiler KAYNAKSIZ GÖRSEL TAHMİNDİR (durum: tahmin) ve hiçbir oyun metninde gösterilmez. Avlu, cami ve mutfak dikdörtgenleri OSM'den oranlandı: relation 1382693 dış halkasının en küçük dikdörtgeni (uzun eksen azimutu girişe doğru 115,0°, 124,4 × 66,4 m) model çerçevesine (Z uzun eksen, giriş +Z; X ona dik, girişe bakınca sol) taşınıp 115 × 50'ye ölçeklendi; cami ve mutfak ölçeklenmemiş OSM boyutuyla ölçekli merkezlerine kondu. Uzunluklar metre; dikdörtgenler [x0, x1, z0, z1]. Akok 1961 rölövesine erişilince düzeltilir (MIMARI.md §8.4, §15-4).",
+ "model_notu": "Kütle modeli v0 (blender/saray.py) için kullanılan sayılar. 'olculer' bölümündeki kaynaklı değerler (taban, yön, giriş, harem kotu, minare konumu, kubbe iç çapı alt sınırı) oradan okunur; buradakiler KAYNAKSIZ GÖRSEL TAHMİNDİR (durum: tahmin) ve hiçbir oyun metninde gösterilmez. Avlu, cami ve mutfak dikdörtgenleri OSM'den oranlandı: relation 1382693 dış halkasının en küçük dikdörtgeni (uzun eksen azimutu girişe doğru 115,2°, 124,5 × 66,7 m) model çerçevesine (Z uzun eksen, giriş +Z; X ona dik, girişe bakınca sol) taşınıp 115 × 50'ye ölçeklendi; cami ve mutfak ölçeklenmemiş OSM boyutuyla ölçekli merkezlerine kondu. Uzunluklar metre; dikdörtgenler [x0, x1, z0, z1]. Akok 1961 rölövesine erişilince düzeltilir (MIMARI.md §8.4, §15-4).",
  "carp": [
   {
    "ad": "carp_kaide",
@@ -413,7 +418,7 @@
   {
    "ad": "carp_tac_kapi_kuzey",
    "min": [
-    5.2,
+    6.2,
     0,
     54.5
    ],
@@ -431,9 +436,35 @@
     54.5
    ],
    "max": [
-    1.2,
+    0.2,
     15,
     57.5
+   ]
+  },
+  {
+   "ad": "carp_tac_kapi_arka_kuzey",
+   "min": [
+    5.2,
+    0,
+    54.5
+   ],
+   "max": [
+    6.2,
+    15,
+    55.9
+   ]
+  },
+  {
+   "ad": "carp_tac_kapi_arka_guney",
+   "min": [
+    0.2,
+    0,
+    54.5
+   ],
+   "max": [
+    1.2,
+    15,
+    55.9
    ]
   },
   {
@@ -593,7 +624,7 @@
    ]
   }
  ],
- "ucgen_tahmini": 1256,
+ "ucgen_tahmini": 1316,
  "malzeme_carpani": {
   "tas_kirmizi": [
    0.78,
@@ -646,8 +677,8 @@
  },
  "uretim": {
   "blender": "5.2.5 LTS",
-  "is_akisi": "48630982473",
-  "commit": "4a8cf382ff577c39abfbedb7c39b6769a9d141ca"
+  "is_akisi": "48647067265",
+  "commit": "d83ad5aae877452f2fc99861c85cfec4e7137e44"
  },
  "sikistirma": {
   "arac": "gltf-transform 4.5.1 optimize",
@@ -657,12 +688,17 @@
    "normal_en_cok": 512,
    "sadelestirme": false
   },
+  "on_islem": {
+   "doku_temizle": {},
+   "deriye_isle": {},
+   "doku_rengi": []
+  },
   "dosyalar": {
    "webp": {
     "dosya": "saray.glb",
-    "bayt": 569620,
+    "bayt": 571248,
     "doku_bayt": 527698,
-    "ucgen": 1052,
+    "ucgen": 1088,
     "cizim": 4,
     "gpu_doku_mb": 13.98,
     "dogrulayici": {
@@ -672,9 +708,9 @@
    },
    "ktx2": {
     "dosya": "saray.ktx2.glb",
-    "bayt": 1222252,
+    "bayt": 1223880,
     "doku_bayt": 1180270,
-    "ucgen": 1052,
+    "ucgen": 1088,
     "cizim": 4,
     "gpu_doku_mb": 3.5,
     "dogrulayici": {
