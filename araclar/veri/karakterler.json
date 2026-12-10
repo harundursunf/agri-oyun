@@ -1,0 +1,87 @@
+{
+  "surum": 1,
+  "aciklama": "Deneme oyuncu karakterleri (MIMARI.md §8.2). Kullanıcı kararı (2026-12-10): bir kadın (female1605) ve bir erkek (male1591) birlikte üretilir; karşılaştırma için her biri *_generic vekil ağla da çıkar; kullanıcı görüntülere bakıp seçer. Bütün varlıklar MakeHuman CC0 sistem paketinden (MIMARI.md Ek A.5). Giysiler paketteki sade, modern gündelik giysilerdir; yöresel giysi uydurulmaz (MIMARI.md §12, §15-3). Fenotip, ten, saç ve giysi seçimleri estetik seçimdir: bir bölgeyi ya da gerçek bir kişiyi temsil iddiası yoktur. blender/oyun-karakter.py okur; varlık adı pakette tam adla bulunamazsa üretim durur. Sahibi P7.",
+  "ortak": {
+    "iskelet": "game_engine",
+    "goz": "low-poly",
+    "dis": null,
+    "dil": null,
+    "malzeme_tipi": "GAMEENGINE",
+    "alt_bolum": 0,
+    "fps": 30,
+    "klipler": {
+      "bekle": "Idle_Loop",
+      "yuru": "Walk_Loop",
+      "kos": "Jog_Fwd_Loop",
+      "hizli_kos": "Sprint_Loop"
+    },
+    "tpoz_klibi": "A_TPose",
+    "alfa": {
+      "not": "MASK parçalar (saç, kaş, kirpik) Blender'da Math ROUND ile 0,5 eşiğiyle çıkar; ince tel dokularında eşik sikistir.ts'te düşürülür. Diğer parçalar OPAQUE ve tek yüzlü.",
+      "maske": ["sac", "kaslar", "kirpikler"],
+      "esik": { "sac": 0.5, "kaslar": 0.35, "kirpikler": 0.35 }
+    },
+    "puruzluluk": {
+      "not": "Principled BSDF pürüzlülüğü (görsel seçim); metalik hep 0.",
+      "govde": 0.55,
+      "gozler": 0.15,
+      "sac": 0.6,
+      "kaslar": 0.7,
+      "kirpikler": 0.7,
+      "giysi": 0.85,
+      "ayakkabi": 0.7
+    }
+  },
+  "karakterler": {
+    "deneme-kadin": {
+      "ad": "Deneme karakteri (kadın)",
+      "proxy": "female1605",
+      "karsilastirma_proxy": "female_generic",
+      "fenotip": {
+        "gender": 0.0,
+        "age": 0.5,
+        "muscle": 0.5,
+        "weight": 0.5,
+        "proportions": 0.5,
+        "height": 0.5,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": { "caucasian": 0.8, "asian": 0.1, "african": 0.1 }
+      },
+      "ten": "young_caucasian_female",
+      "sac": "ponytail01",
+      "kas": "eyebrow010",
+      "kirpik": "eyelashes02",
+      "giysiler": [
+        { "varlik": "female_casualsuit01", "parca": "giysi" },
+        { "varlik": "shoes05", "parca": "ayakkabi" }
+      ],
+      "not": "Tişört ve kot pantolon (female_casualsuit01), beyaz spor ayakkabı (shoes05), at kuyruğu saç (ponytail01). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
+    },
+    "deneme-erkek": {
+      "ad": "Deneme karakteri (erkek)",
+      "proxy": "male1591",
+      "karsilastirma_proxy": "male_generic",
+      "fenotip": {
+        "gender": 1.0,
+        "age": 0.5,
+        "muscle": 0.5,
+        "weight": 0.5,
+        "proportions": 0.5,
+        "height": 0.5,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": { "caucasian": 0.8, "asian": 0.1, "african": 0.1 }
+      },
+      "ten": "young_caucasian_male",
+      "sac": "short02",
+      "kas": "eyebrow001",
+      "kirpik": "eyelashes01",
+      "giysiler": [
+        { "varlik": "male_casualsuit06", "parca": "giysi" },
+        { "varlik": "shoes02", "parca": "ayakkabi" }
+      ],
+      "not": "Beyaz tişört ve kot pantolon (male_casualsuit06), gri spor ayakkabı (shoes02), kısa saç (short02). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
+    }
+  }
+}
