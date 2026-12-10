@@ -1,6 +1,7 @@
-# S0 saplaması → P7. Saray v0 kütle modeli: Blender 5.2.5, elle tetiklenir (MIMARI.md §8.1, §8.4).
-# workflow_dispatch'in GitHub'da görünmesi için dosyanın main'de olması gerekir; bu yüzden S0 ekledi.
-# P7 gerçek adımları yazar (blender/saray.py, araclar/veri/saray-olculer.json); girdi adı sabittir.
+# İshak Paşa Sarayı v0 kütle modeli: Blender 5.2.5 + Poly Haven CC0 dokuları → GLB (MIMARI.md §8.1, §8.4).
+# Elle tetiklenir: npm run bulut -- saray. Ölçüler araclar/veri/saray-olculer.json'dan (kaynaklı olanlar 'olculer',
+# kaynaksız görsel tahminler 'model_v0'). Çıktı "saray" adlı artifact (yalnız GLB, bilgi.json, inspect.md), 2 gün.
+# Blender ve apt kütüphane döngüsü KürtçeReels'teki blender.yml'den kopyalandı (o depo yalnız okundu).
 name: saray
 
 on:
@@ -23,6 +24,99 @@ jobs:
   saray:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      BLENDER_SURUM: "5.2.5"
+      SURUM: ${{ inputs.surum }}
     steps:
-      - name: Saplama
-        run: echo saplama
+      - uses: actions/checkout@v4
+      - name: Sürüm
+        shell: bash
+        run: |
+          if [ "$SURUM" != "v0" ]; then echo "yalnız v0 var (Akok 1961 rölövesi olmadan v1 yapılmaz)"; exit 1; fi
+
+      - name: Blender önbelleği
+        uses: actions/cache/restore@v4
+        id: blender
+        with:
+          path: ~/blender
+          key: blender-5.2.5
+      - name: Blender indir
+        if: steps.blender.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p ~/blender
+          curl -sfL "https://download.blender.org/release/Blender${BLENDER_SURUM%.*}/blender-${BLENDER_SURUM}-linux-x64.tar.xz" | tar xJ -C ~/blender --strip-components=1
+      - name: Blender önbelleğe
+        if: steps.blender.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/blender
+          key: blender-5.2.5
+      - name: Kütüphaneler
+        run: |
+          # sunucu imajları arasında paket adları değişebiliyor: her paket ayrı kurulur, eksik olan atlanır
+          sudo apt-get update -qq || true
+          for p in libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libegl1 xvfb libgl1-mesa-dri libegl-mesa0; do
+            sudo apt-get install -y -qq $p > /dev/null 2>&1 || echo "kurulamadı: $p"
+          done
+      - run: ~/blender/blender --version | head -1
+
+      - name: Doku önbelleği (Poly Haven, CC0)
+        uses: actions/cache/restore@v4
+        id: doku
+        with:
+          path: ~/dokular
+          key: polyhaven-saray-${{ hashFiles('araclar/veri/saray-olculer.json') }}
+      - name: Dokuları indir ve doğrula
+        if: steps.doku.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p ~/dokular
+          python3 -I blender/saray.py --indir-listesi araclar/veri/saray-olculer.json | while read -r url md5 ad; do
+            curl -sfL -o "$HOME/dokular/$ad" "$url"
+            echo "$md5  $HOME/dokular/$ad" | md5sum -c -
+          done
+          ls -la ~/dokular
+      - name: Doku önbelleğe
+        if: steps.doku.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/dokular
+          key: polyhaven-saray-${{ hashFiles('araclar/veri/saray-olculer.json') }}
+
+      - name: Saray (Blender)
+        shell: bash
+        run: |
+          python3 -I blender/saray.py --sina araclar/veri/saray-olculer.json
+          xvfb-run -a ~/blender/blender -b --factory-startup --python-exit-code 1 -P blender/saray.py -- \
+            --olculer araclar/veri/saray-olculer.json --dokular "$HOME/dokular" --cikti out/ham
+          ls -la out/ham
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: KTX-Software 4.4.2
+        shell: bash
+        run: |
+          curl -sfL -o /tmp/ktx.deb "https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.deb"
+          echo "b7d4a0833a5aff570f01f56413e40ea8db291212  /tmp/ktx.deb" | sha1sum -c -
+          sudo apt-get install -y -qq /tmp/ktx.deb > /dev/null
+          ktx --version
+      - name: Sıkıştır (meshopt; WebP ve KTX2)
+        run: node araclar/model/sikistir.ts out/ham/saray.glb --cikti out/saray --ktx2 evet
+      - name: Bütçe denetimi
+        run: node araclar/model/denetle.ts out/saray/saray.glb out/saray/saray.ktx2.glb --butce saray
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saray
+          path: |
+            out/saray/*.glb
+            out/saray/*.bilgi.json
+            out/saray/*.inspect.md
+            out/ham/*.bilgi.json
+          retention-days: 2
+          if-no-files-found: warn

@@ -129,14 +129,16 @@ def model_kur(olculer):
     uzun, kisa = max(o['taban']['deger']), min(o['taban']['deger'])
     Z0, Z1, X0, X1 = -uzun / 2, uzun / 2, -kisa / 2, kisa / 2
     harem_kot = o['harem_kot_farki']['deger']
-    karo_tas = T('doku_karo_tas')
-    karo_zemin = T('doku_karo_zemin')
+    karo_tas = olculer['model_v0']['dokular']['tas']['karo_m']
+    karo_zemin = olculer['model_v0']['dokular']['zemin']['karo_m']
 
     g = Geometri()
     taban = Geometri()
     carp = []
 
     def kutle(ad, mn, mx, carp_ad=None, ust=None):
+        if any(mx[i] - mn[i] <= 1e-6 for i in range(3)):
+            return   # tahminlerin birleştiği yerde boş kalan kütle
         g.kutu('tas', mn, mx, karo_tas, ust=ust, alt=False)
         if carp_ad is not False:
             carp.append((carp_ad or ad, mn, mx))
@@ -144,6 +146,7 @@ def model_kur(olculer):
     # Kaide: taban ölçüsünde, araziye gömülü; üstü avlu döşemesi
     d = T('kaide_derinligi')
     taban.kutu('tas', (X0, -d, Z0), (X1, 0.0, Z1), karo_tas, ust='zemin')
+    taban.parca['zemin']['uv'] = [(q[0] / karo_zemin, q[2] / karo_zemin) for q in taban.parca['zemin']['k']]
     carp.append(('kaide', (X0, -d, Z0), (X1, 0.0, Z1)))
 
     av1 = T('birinci_avlu')            # [x0, x1, z0, z1]
@@ -154,7 +157,6 @@ def model_kur(olculer):
     h_kanat = T('kanat_yuksekligi')
     h_harem = T('harem_yuksekligi')
     h_on = T('birinci_avlu_kutle_yuksekligi')
-    k = T('duvar_kalinligi')
 
     # Doğu cephesi duvarı ve taç kapı
     tk = T('tac_kapi')                 # {x0, x1, derinlik, yukseklik, gecit_x0, gecit_x1, gecit_yukseklik}
@@ -395,7 +397,23 @@ def blender_ana():
         json.dump(bilgi, f, indent=1, ensure_ascii=False)
 
 
+def indir_listesi(yol):
+    """İş akışı için: 'url md5 dosya' satırları (Poly Haven, CC0; md5 Poly Haven API'sinden)."""
+    with open(yol, encoding='utf-8') as f:
+        olculer = json.load(f)
+    gorulen = set()
+    for d in olculer['model_v0']['dokular'].values():
+        for i in d['indir']:
+            ad = i['url'].rsplit('/', 1)[-1]
+            if ad not in gorulen:
+                gorulen.add(ad)
+                print(i['url'], i['md5'], ad)
+
+
 if __name__ == '__main__':
+    if '--indir-listesi' in sys.argv:
+        indir_listesi(sys.argv[sys.argv.index('--indir-listesi') + 1])
+        sys.exit(0)
     if '--sina' in sys.argv:
         i = sys.argv.index('--sina')
         j = sys.argv[sys.argv.index('--json') + 1] if '--json' in sys.argv else None

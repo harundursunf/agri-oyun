@@ -159,7 +159,8 @@ function yerlestirDosyalar(ad, kaynak) {
   gez(kaynak);
   const hedef = path.join(KOK, 'statik', 'model', ad === 'karakter' ? 'deneme' : '');
   fs.mkdirSync(hedef, { recursive: true });
-  for (const f of dosyalar.filter((x) => /\.(glb|bilgi\.json)$/.test(x))) {
+  // ham/ altındaki Blender çıktıları (sıkıştırılmamış bilgi.json) yerleştirilmez
+  for (const f of dosyalar.filter((x) => /\.(glb|bilgi\.json)$/.test(x) && !x.split(path.sep).includes('ham'))) {
     fs.copyFileSync(f, path.join(hedef, path.basename(f)));
     console.log(`yerleştirildi: ${path.relative(KOK, path.join(hedef, path.basename(f)))}`);
   }

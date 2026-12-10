@@ -4,7 +4,7 @@
 //
 // Adımlar:
 //   1. Normal haritaları 512'ye küçültülür (sharp). MASK malzemelerin alfa eşiği <ad>.bilgi.json'daki
-//      'alfa_esigi'nden alınır (ince kaş ve kirpik dokuları 0,5'te seyreliyor).
+//      'alfa_esigi'nden, renk çarpanı 'malzeme_carpani'ndan alınır.
 //   2. gltf-transform optimize: --compress meshopt --texture-compress webp --texture-size 1024 --simplify false
 //      (birleştirme, düzleştirme, palet ve örnekleme kapalı: parçalar ve adları korunur) → <ad>.glb
 //   3. Aynısı --texture-compress ktx2 ile (KTX-Software 'ktx' komutu gerekir; CI'da kurulu) → <ad>.ktx2.glb
@@ -74,8 +74,12 @@ const doc = await io.read(girdi);
 const bilgiGirdi = bilgiYolu(girdi);
 const bilgi: Record<string, unknown> = fs.existsSync(bilgiGirdi) ? JSON.parse(fs.readFileSync(bilgiGirdi, 'utf8')) : {};
 const esik = (bilgi.alfa_esigi ?? {}) as Record<string, number>;
+// Renk çarpanı (ör. sarayda minarenin kırmızı taş sıraları aynı dokuyu kullanır): baseColorFactor
+const carpan = (bilgi.malzeme_carpani ?? {}) as Record<string, number[]>;
 for (const m of doc.getRoot().listMaterials()) {
   if (m.getAlphaMode() === 'MASK' && esik[m.getName()] !== undefined) m.setAlphaCutoff(esik[m.getName()]);
+  const c = carpan[m.getName()];
+  if (c) m.setBaseColorFactor([c[0], c[1], c[2], 1]);
 }
 await doc.transform(textureCompress({ encoder: sharp, slots: /^normalTexture$/, resize: [normalBoyu, normalBoyu] }));
 const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'sikistir-'));

@@ -291,6 +291,16 @@ export async function denetle(yol: string, butceAdi: string, butce: Butce): Prom
     else {
       const bilgi = JSON.parse(fs.readFileSync(by, 'utf8'));
       for (const alan of butce.bilgi_dolu) h(alanDolu(bilgi, alan), `bilgi.json: '${alan}' dolu değil`);
+      if (butce.taban) {
+        // saray-olculer.json'daki bütün 'tahmin' ve 'celiskili' ölçüler bilgi.json'da listeli olmalı
+        const olc = JSON.parse(fs.readFileSync(depoYolu(butce.taban.olcu), 'utf8')).olculer as Record<string, { durum: string }>;
+        for (const durum of ['tahmin', 'celiskili']) {
+          const beklenen = Object.entries(olc).filter(([, o]) => o.durum === durum).map(([ad]) => ad).sort();
+          const bulunan = ((bilgi[durum] ?? []) as { ad: string }[]).map((x) => x.ad).sort();
+          olcum[`bilgi_${durum}`] = bulunan;
+          h(JSON.stringify(beklenen) === JSON.stringify(bulunan), `bilgi.json '${durum}': ${bulunan.join(',')} ≠ ${beklenen.join(',')}`);
+        }
+      }
       if (bilgi.adim_hizi_m_sn) olcum.adim_hizi_m_sn = bilgi.adim_hizi_m_sn;
       if (bilgi.boy_m) olcum.boy_m = bilgi.boy_m;
     }
