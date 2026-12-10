@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1510">
+  <title>Ağrı</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23e6d5b5'/%3E%3Cpath d='M3 26 14 8l4 5 3-3 8 16Z' fill='%23c98b7e' stroke='%232b211a' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='m10.4 14 3.6-6 3.2 4.2-2.2 1.3-2-1.1Z' fill='%23f7f1e4'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/alegreya-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/alegreya-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/alegreya-sc-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/oyun.css">
+</head>
+<body>
+  <main id="kagit" class="kagit" aria-label="Ağrı ili haritası">
+    <svg id="harita" class="harita" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="harita-baslik">
+      <title id="harita-baslik">Ağrı ili ve sekiz ilçesi</title>
+    </svg>
+  </main>
+
+  <aside id="pafta" class="pafta" aria-live="polite" hidden>
+    <p class="pafta-tur">İlçe</p>
+    <h2 class="pafta-ad"></h2>
+    <div class="kilim-serit" aria-hidden="true"></div>
+    <dl class="pafta-bilgi"></dl>
+    <p class="pafta-not" hidden>Bu ilçenin sahneleri hazırlanıyor. Haritaya dönmek için ilçenin dışına dokun.</p>
+    <button type="button" class="dugme pafta-gir">İlçeye gir <span aria-hidden="true">→</span></button>
+  </aside>
+
+  <!-- Sahne: bir yerin resimli sayfası (js/sahne.js doldurur) -->
+  <section id="sahne" class="sahne-ekran" aria-labelledby="sahne-ad" hidden>
+    <div class="sahne-sayfa">
+      <figure class="sahne-resim">
+        <svg class="sahne-svg" viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg" role="img"></svg>
+        <svg class="sahne-damga" viewBox="-90 -90 180 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" hidden></svg>
+      </figure>
+      <div class="sahne-metin">
+        <p class="sahne-ust"></p>
+        <h2 id="sahne-ad" class="sahne-ad"></h2>
+        <div class="kilim-serit" aria-hidden="true"></div>
+        <div class="sahne-akis" aria-live="polite"></div>
+        <div class="sahne-secenekler"></div>
+      </div>
+    </div>
+    <button type="button" class="dugme geri sahne-kapat"><span aria-hidden="true">←</span> <span class="sahne-kapat-yazi"></span></button>
+  </section>
+
+  <p id="ipucu" class="ipucu" hidden>Bir ilçeye dokun; içine girmek için bir kez daha dokun</p>
+  <button id="geri" type="button" class="dugme geri" hidden><span aria-hidden="true">←</span> Ağrı haritasına dön</button>
+  <p id="yatay" class="yatay-uyari">Haritayı rahat görmek için telefonu yan çevir.</p>
+
+  <!-- Açılış: hikâyenin ilk satırları. Metin şimdilik örnek, hikâye birlikte yazılacak. -->
+  <section id="giris" class="giris" aria-label="Açılış">
+    <div class="giris-ic">
+      <p class="anlati" style="--sira:0">Dedemin sandığından çıktı.</p>
+      <p class="anlati" style="--sira:1">Dörde katlanmış, kenarları yıpranmış bir harita.</p>
+      <button type="button" id="ac" class="dugme ac" style="--sira:2">Haritayı aç</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/oyun.js"></script>
+</body>
+</html>

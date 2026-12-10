@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# indirilen büyük ham veriler (yükseklik, uydu vb.) — araçlar yeniden indirir
+araclar/onbellek/
+# bulut çıktıları (Blender) — gerekenler public/ altına kopyalanır
+ciktilar/
+*.log
+.env

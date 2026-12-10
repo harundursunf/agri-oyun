@@ -1,0 +1,14 @@
+{
+  "name": "agri-oyun",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ağrı ili üzerine hikâyeli oyun — harita prototipi",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "harita": "node araclar/harita-uret.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
