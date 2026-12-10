@@ -1,0 +1,548 @@
+{
+ "ad": "oyuncu-male1591",
+ "karakter": "deneme-erkek",
+ "karakter_adi": "Deneme karakteri (erkek)",
+ "proxy": "male1591",
+ "uretim": {
+  "blender": "5.2.5 LTS",
+  "mpfb": "2.0.18",
+  "is_akisi": "48630961850",
+  "commit": "4a8cf382ff577c39abfbedb7c39b6769a9d141ca",
+  "tarih": "2026-12-10T19:41:52Z"
+ },
+ "boy_m": 1.762,
+ "taban_z_m": -0.0169,
+ "kemikler": [
+  {
+   "ad": "Root",
+   "ust": null
+  },
+  {
+   "ad": "pelvis",
+   "ust": "Root"
+  },
+  {
+   "ad": "spine_01",
+   "ust": "pelvis"
+  },
+  {
+   "ad": "spine_02",
+   "ust": "spine_01"
+  },
+  {
+   "ad": "spine_03",
+   "ust": "spine_02"
+  },
+  {
+   "ad": "clavicle_l",
+   "ust": "spine_03"
+  },
+  {
+   "ad": "upperarm_l",
+   "ust": "clavicle_l"
+  },
+  {
+   "ad": "lowerarm_l",
+   "ust": "upperarm_l"
+  },
+  {
+   "ad": "hand_l",
+   "ust": "lowerarm_l"
+  },
+  {
+   "ad": "index_01_l",
+   "ust": "hand_l"
+  },
+  {
+   "ad": "index_02_l",
+   "ust": "index_01_l"
+  },
+  {
+   "ad": "index_03_l",
+   "ust": "index_02_l"
+  },
+  {
+   "ad": "middle_01_l",
+   "ust": "hand_l"
+  },
+  {
+   "ad": "middle_02_l",
+   "ust": "middle_01_l"
+  },
+  {
+   "ad": "middle_03_l",
+   "ust": "middle_02_l"
+  },
+  {
+   "ad": "pinky_01_l",
+   "ust": "hand_l"
+  },
+  {
+   "ad": "pinky_02_l",
+   "ust": "pinky_01_l"
+  },
+  {
+   "ad": "pinky_03_l",
+   "ust": "pinky_02_l"
+  },
+  {
+   "ad": "ring_01_l",
+   "ust": "hand_l"
+  },
+  {
+   "ad": "ring_02_l",
+   "ust": "ring_01_l"
+  },
+  {
+   "ad": "ring_03_l",
+   "ust": "ring_02_l"
+  },
+  {
+   "ad": "thumb_01_l",
+   "ust": "hand_l"
+  },
+  {
+   "ad": "thumb_02_l",
+   "ust": "thumb_01_l"
+  },
+  {
+   "ad": "thumb_03_l",
+   "ust": "thumb_02_l"
+  },
+  {
+   "ad": "clavicle_r",
+   "ust": "spine_03"
+  },
+  {
+   "ad": "upperarm_r",
+   "ust": "clavicle_r"
+  },
+  {
+   "ad": "lowerarm_r",
+   "ust": "upperarm_r"
+  },
+  {
+   "ad": "hand_r",
+   "ust": "lowerarm_r"
+  },
+  {
+   "ad": "index_01_r",
+   "ust": "hand_r"
+  },
+  {
+   "ad": "index_02_r",
+   "ust": "index_01_r"
+  },
+  {
+   "ad": "index_03_r",
+   "ust": "index_02_r"
+  },
+  {
+   "ad": "middle_01_r",
+   "ust": "hand_r"
+  },
+  {
+   "ad": "middle_02_r",
+   "ust": "middle_01_r"
+  },
+  {
+   "ad": "middle_03_r",
+   "ust": "middle_02_r"
+  },
+  {
+   "ad": "pinky_01_r",
+   "ust": "hand_r"
+  },
+  {
+   "ad": "pinky_02_r",
+   "ust": "pinky_01_r"
+  },
+  {
+   "ad": "pinky_03_r",
+   "ust": "pinky_02_r"
+  },
+  {
+   "ad": "ring_01_r",
+   "ust": "hand_r"
+  },
+  {
+   "ad": "ring_02_r",
+   "ust": "ring_01_r"
+  },
+  {
+   "ad": "ring_03_r",
+   "ust": "ring_02_r"
+  },
+  {
+   "ad": "thumb_01_r",
+   "ust": "hand_r"
+  },
+  {
+   "ad": "thumb_02_r",
+   "ust": "thumb_01_r"
+  },
+  {
+   "ad": "thumb_03_r",
+   "ust": "thumb_02_r"
+  },
+  {
+   "ad": "neck_01",
+   "ust": "spine_03"
+  },
+  {
+   "ad": "head",
+   "ust": "neck_01"
+  },
+  {
+   "ad": "thigh_l",
+   "ust": "pelvis"
+  },
+  {
+   "ad": "calf_l",
+   "ust": "thigh_l"
+  },
+  {
+   "ad": "foot_l",
+   "ust": "calf_l"
+  },
+  {
+   "ad": "ball_l",
+   "ust": "foot_l"
+  },
+  {
+   "ad": "thigh_r",
+   "ust": "pelvis"
+  },
+  {
+   "ad": "calf_r",
+   "ust": "thigh_r"
+  },
+  {
+   "ad": "foot_r",
+   "ust": "calf_r"
+  },
+  {
+   "ad": "ball_r",
+   "ust": "foot_r"
+  }
+ ],
+ "parcalar": [
+  {
+   "ad": "govde",
+   "ucgen": 2228,
+   "malzeme": "govde",
+   "alfa": "OPAQUE"
+  },
+  {
+   "ad": "kaslar",
+   "ucgen": 192,
+   "malzeme": "kaslar",
+   "alfa": "MASK"
+  },
+  {
+   "ad": "kirpikler",
+   "ucgen": 368,
+   "malzeme": "kirpikler",
+   "alfa": "MASK"
+  },
+  {
+   "ad": "gozler",
+   "ucgen": 172,
+   "malzeme": "gozler",
+   "alfa": "OPAQUE"
+  },
+  {
+   "ad": "giysi",
+   "ucgen": 7168,
+   "malzeme": "giysi",
+   "alfa": "OPAQUE"
+  },
+  {
+   "ad": "ayakkabi",
+   "ucgen": 3064,
+   "malzeme": "ayakkabi",
+   "alfa": "OPAQUE"
+  },
+  {
+   "ad": "sac",
+   "ucgen": 1050,
+   "malzeme": "sac",
+   "alfa": "MASK"
+  }
+ ],
+ "alfa_kipleri": {
+  "ayakkabi": "OPAQUE",
+  "giysi": "OPAQUE",
+  "govde": "OPAQUE",
+  "gozler": "OPAQUE",
+  "kaslar": "MASK",
+  "kirpikler": "MASK",
+  "sac": "MASK"
+ },
+ "klipler": [
+  {
+   "ad": "bekle",
+   "kaynak": "Idle_Loop",
+   "kare": 76,
+   "fps": 30,
+   "sure_s": 2.5
+  },
+  {
+   "ad": "yuru",
+   "kaynak": "Walk_Loop",
+   "kare": 41,
+   "fps": 30,
+   "sure_s": 1.3333
+  },
+  {
+   "ad": "kos",
+   "kaynak": "Jog_Fwd_Loop",
+   "kare": 29,
+   "fps": 30,
+   "sure_s": 0.9333
+  },
+  {
+   "ad": "hizli_kos",
+   "kaynak": "Sprint_Loop",
+   "kare": 21,
+   "fps": 30,
+   "sure_s": 0.6667
+  }
+ ],
+ "adim_hizi_m_sn": {
+  "yuru": 1.116,
+  "kos": 6.016,
+  "hizli_kos": 9.059
+ },
+ "yeniden_hedef": {
+  "k": 1.0185750361158503,
+  "kaynak_kalca_m": 0.9167000055313108,
+  "hedef_kalca_m": 0.9337277412414551,
+  "tpoz_klibi": "A_TPose",
+  "tpoz_hizalama_derece": {
+   "upperarm_l": 3.203,
+   "lowerarm_l": 10.216,
+   "upperarm_r": 3.203,
+   "lowerarm_r": 10.216,
+   "thigh_l": 4.85,
+   "calf_l": 2.021,
+   "thigh_r": 4.85,
+   "calf_r": 2.021
+  },
+  "klipler": {
+   "bekle": {
+    "zemin_duzeltme_m": 0.0054,
+    "adim_hizi_m_sn": 0,
+    "basan_kare": 150,
+    "taban_en_alt_m": -0.0036
+   },
+   "yuru": {
+    "zemin_duzeltme_m": 0,
+    "adim_hizi_m_sn": 1.116,
+    "basan_kare": 20,
+    "taban_en_alt_m": -0.0036
+   },
+   "kos": {
+    "zemin_duzeltme_m": -0.0197,
+    "adim_hizi_m_sn": 6.016,
+    "basan_kare": 6,
+    "taban_en_alt_m": -0.0036
+   },
+   "hizli_kos": {
+    "zemin_duzeltme_m": -0.0361,
+    "adim_hizi_m_sn": 9.059,
+    "basan_kare": 5,
+    "taban_en_alt_m": -0.0036
+   }
+  },
+  "ic_tutarlilik_derece": {
+   "bekle": 0,
+   "yuru": 0,
+   "kos": 0,
+   "hizli_kos": 0
+  },
+  "blender_farki": {
+   "bekle": {
+    "aci_derece": 0,
+    "konum_m": 0
+   },
+   "yuru": {
+    "aci_derece": 0,
+    "konum_m": 0
+   },
+   "kos": {
+    "aci_derece": 0,
+    "konum_m": 0
+   },
+   "hizli_kos": {
+    "aci_derece": 0,
+    "konum_m": 0
+   }
+  }
+ },
+ "glb": {
+  "eklem": 53,
+  "deri": 1,
+  "parcalar": [
+   {
+    "ad": "ayakkabi",
+    "ucgen": 3064,
+    "malzeme": "ayakkabi",
+    "alfa": "OPAQUE",
+    "cift_yuzlu": false
+   },
+   {
+    "ad": "giysi",
+    "ucgen": 7168,
+    "malzeme": "giysi",
+    "alfa": "OPAQUE",
+    "cift_yuzlu": false
+   },
+   {
+    "ad": "govde",
+    "ucgen": 2228,
+    "malzeme": "govde",
+    "alfa": "OPAQUE",
+    "cift_yuzlu": false
+   },
+   {
+    "ad": "gozler",
+    "ucgen": 172,
+    "malzeme": "gozler",
+    "alfa": "OPAQUE",
+    "cift_yuzlu": false
+   },
+   {
+    "ad": "kaslar",
+    "ucgen": 192,
+    "malzeme": "kaslar",
+    "alfa": "MASK",
+    "cift_yuzlu": true
+   },
+   {
+    "ad": "kirpikler",
+    "ucgen": 368,
+    "malzeme": "kirpikler",
+    "alfa": "MASK",
+    "cift_yuzlu": true
+   },
+   {
+    "ad": "sac",
+    "ucgen": 1050,
+    "malzeme": "sac",
+    "alfa": "MASK",
+    "cift_yuzlu": true
+   }
+  ],
+  "animasyonlar": [
+   {
+    "ad": "bekle",
+    "kanal": 159
+   },
+   {
+    "ad": "hizli_kos",
+    "kanal": 159
+   },
+   {
+    "ad": "kos",
+    "kanal": 159
+   },
+   {
+    "ad": "yuru",
+    "kanal": 159
+   }
+  ]
+ },
+ "varliklar": {
+  "ten": "young_caucasian_male.mhmat",
+  "sac": "short04.mhclo",
+  "kas": "eyebrow001.mhclo",
+  "kirpik": "eyelashes01.mhclo",
+  "goz": "low-poly.mhclo",
+  "giysiler": [
+   "male_casualsuit06.mhclo",
+   "shoes02.mhclo"
+  ],
+  "proxy": "male1591.proxy",
+  "iskelet": "game_engine",
+  "fenotip": {
+   "gender": 1,
+   "age": 0.5,
+   "muscle": 0.5,
+   "weight": 0.5,
+   "proportions": 0.5,
+   "height": 0.5,
+   "cupsize": 0.5,
+   "firmness": 0.5,
+   "race": {
+    "caucasian": 0.8,
+    "asian": 0.1,
+    "african": 0.1
+   }
+  }
+ },
+ "lisans": [
+  {
+   "id": "makehuman",
+   "metin": "MakeHuman sistem varlıkları (CC0)",
+   "not": "Ten, saç, kaş, kirpik, göz, giysi ve vekil ağ; MPFB 2.0.18 verisi (temel ağ, iskelet, ağırlıklar) CC0."
+  },
+  {
+   "id": "quaternius-ual",
+   "metin": "Quaternius UAL1 ve UAL2 (CC0)",
+   "not": "Klipler: bekle ← Idle_Loop, yuru ← Walk_Loop, kos ← Jog_Fwd_Loop, hizli_kos ← Sprint_Loop"
+  }
+ ],
+ "alfa_esigi": {
+  "sac": 0.5,
+  "kaslar": 0.15,
+  "kirpikler": 0.4
+ },
+ "doku_rengi": {
+  "kaslar": [
+   0.16,
+   0.13,
+   0.11
+  ],
+  "kirpikler": [
+   0.1,
+   0.08,
+   0.07
+  ]
+ },
+ "sikistirma": {
+  "arac": "gltf-transform 4.5.1 optimize",
+  "ayar": {
+   "meshopt": true,
+   "doku_en_cok": 1024,
+   "normal_en_cok": 512,
+   "sadelestirme": false
+  },
+  "dosyalar": {
+   "webp": {
+    "dosya": "oyuncu-male1591.glb",
+    "bayt": 781544,
+    "doku_bayt": 447830,
+    "ucgen": 14242,
+    "cizim": 7,
+    "gpu_doku_mb": 32.16,
+    "dogrulayici": {
+     "hata": 0,
+     "uyari": 8
+    }
+   },
+   "ktx2": {
+    "dosya": "oyuncu-male1591.ktx2.glb",
+    "bayt": 1363644,
+    "doku_bayt": 1029849,
+    "ucgen": 14242,
+    "cizim": 7,
+    "gpu_doku_mb": 8.04,
+    "dogrulayici": {
+     "hata": 0,
+     "uyari": 24
+    }
+   }
+  }
+ }
+}
