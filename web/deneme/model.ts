@@ -27,7 +27,8 @@ interface Panel {
   mixer: AnimationMixer | null;
   klipNesnesi: AnimationClip | null;
   etiket: HTMLDivElement;
-  /** Kamera çerçevesi: dinlenme duruşundaki kutu (bütün kareler aynı ölçekte görünsün) */
+  /** Kamera çerçevesi: dinlenme duruşu ile klibin bütün karelerinin birleşik kutusu (bütün kareler aynı ölçekte
+   * görünsün, koşuda arkaya uzanan bacak panelden taşmasın) */
   cerceve: Box3;
   /** tuvaldeki alan: x, y (üstten), genişlik, yükseklik */
   alan: [number, number, number, number];
@@ -118,8 +119,11 @@ function isikKur(sahne: Scene, boyut: number): void {
   gunes.shadow.mapSize.set(2048, 2048);
   const s = boyut * 0.8;
   Object.assign(gunes.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 0.1, far: uzak * 3 });
+  // Gölge sapması gölge haritasının texel boyuyla ölçeklenir: sarayda (≈125 m) sabit 2 cm'lik sapma avlu
+  // döşemesinde ve duvarlarda şerit şerit gölge lekesi (shadow acne) bırakıyordu.
+  const texel = (2 * s) / 2048;
   gunes.shadow.bias = -0.0004;
-  gunes.shadow.normalBias = 0.02;
+  gunes.shadow.normalBias = Math.max(0.02, texel * 1.5);
   sahne.add(gunes);
   const zemin = new Mesh(new PlaneGeometry(boyut * 8, boyut * 8), new MeshStandardMaterial({ color: 0xb3a892, roughness: 1 }));
   zemin.rotation.x = -Math.PI / 2;
@@ -162,24 +166,67 @@ function kameraKur(panel: Panel): void {
   k.updateProjectionMatrix();
 }
 
+/** Yüklenen modeller (model yolu → glTF) */
+const gltflar = new Map<string, GLTF>();
+const gltfBul = (m: string): GLTF => gltflar.get(m)!;
+
+/** Klibin n anında (iskeletli ağlar) sınır kutularının birleşimi ve en alt noktası. */
+function klipKutusu(gltf: GLTF, klip: AnimationClip, n: number): { kutu: Box3; enAlt: number; enAltZaman: number; enUst: number } {
+  const kok = SkeletonUtils.clone(gltf.scene);
+  const mixer = new AnimationMixer(kok);
+  mixer.clipAction(klip).play();
+  const kutu = new Box3();
+  let enAlt = Infinity;
+  let enAltZaman = 0;
+  let enUst = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const t = n > 1 ? (i / (n - 1)) * klip.duration : 0;
+    mixer.setTime(t);
+    const k = sinirKutusu(kok);
+    kutu.union(k);
+    if (k.min.y < enAlt) {
+      enAlt = k.min.y;
+      enAltZaman = t;
+    }
+    enUst = Math.max(enUst, k.max.y);
+  }
+  mixer.stopAllAction();
+  return { kutu, enAlt, enAltZaman, enUst };
+}
+
+/** Dokularda anizotropik süzme: yatık bakılan döşeme ve duvarlarda mip seviyesi bulanıklaşıp şeritlenmesin. */
+function anizotropi(kok: Object3D): void {
+  const en = cizici.capabilities.getMaxAnisotropy();
+  kok.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      for (const d of [m.map, m.normalMap, m.roughnessMap, m.aoMap]) if (d) d.anisotropy = en;
+    }
+  });
+}
+
 async function kur(): Promise<Panel[]> {
   const gorunumler = (p.get('gorunum') ?? '').split(',').filter(Boolean) as Gorunum[];
   for (const g of gorunumler) if (!GORUNUMLER.includes(g)) throw new Error(`bilinmeyen görünüm: ${g}`);
-  const gltflar = new Map<string, GLTF>();
-  for (const m of modeller) gltflar.set(m, await yukleyici.loadAsync(adres(m)));
+  for (const m of modeller) {
+    const g = await yukleyici.loadAsync(adres(m));
+    anizotropi(g.scene);
+    gltflar.set(m, g);
+  }
   const paneller: Panel[] = [];
   for (const m of modeller) {
     const gltf = gltflar.get(m)!;
     const gl = gorunumler.length ? gorunumler : [/saray/.test(m) ? 'kus' : 'on'] as Gorunum[];
+    // Çerçeve model başına bir kez: dinlenme kutusu, klip varsa klibin bütün kareleriyle birleşik
+    const cerceve = sinirKutusu(SkeletonUtils.clone(gltf.scene), false);
+    const klipNesnesi = klipAdi ? gltf.animations.find((a) => a.name === klipAdi) ?? null : null;
+    if (klipAdi && !klipNesnesi) throw new Error(`${m}: klip yok: ${klipAdi} (var: ${gltf.animations.map((a) => a.name).join(', ')})`);
+    if (klipNesnesi) cerceve.union(klipKutusu(gltf, klipNesnesi, 24).kutu);
     for (const oran of kareler) {
       for (const gorunum of gl) {
         const kok = SkeletonUtils.clone(gltf.scene);
-        const cerceve = sinirKutusu(kok, false);
-        let klipNesnesi: AnimationClip | null = null;
         let mixer: AnimationMixer | null = null;
-        if (klipAdi) {
-          klipNesnesi = gltf.animations.find((a) => a.name === klipAdi) ?? null;
-          if (!klipNesnesi) throw new Error(`${m}: klip yok: ${klipAdi} (var: ${gltf.animations.map((a) => a.name).join(', ')})`);
+        if (klipNesnesi) {
           mixer = new AnimationMixer(kok);
           mixer.clipAction(klipNesnesi).play();
           mixer.setTime((oran ?? 0) * klipNesnesi.duration);
@@ -213,7 +260,7 @@ async function kur(): Promise<Panel[]> {
         const etiket = document.createElement('div');
         etiket.className = 'etiket';
         document.body.append(etiket);
-        paneller.push({ model: m, klip: klipAdi, oran, gorunum, sahne, kamera: new PerspectiveCamera(/saray/.test(m) ? 40 : 28, 1), kok, mixer, klipNesnesi, etiket, cerceve, alan: [0, 0, 1, 1] });
+        paneller.push({ model: m, klip: klipAdi, oran, gorunum, sahne, kamera: new PerspectiveCamera(/saray/.test(m) ? 40 : 28, 1), kok, mixer, klipNesnesi, etiket, cerceve: cerceve.clone(), alan: [0, 0, 1, 1] });
       }
     }
   }
@@ -267,6 +314,14 @@ try {
         model: pn.model, klip: pn.klip, oran: pn.oran, gorunum: pn.gorunum, ...ucgenSay(pn.kok),
         sure: pn.klipNesnesi?.duration ?? null, kutu: kutuOzeti(i),
       })),
+      /** Panelin klibinde 30 fps'lik her karede iskeletli ağların en alt ve en üst noktası (m). */
+      klipTabani: (i = 0) => {
+        const pn = paneller[i];
+        if (!pn.klipNesnesi) return null;
+        const n = Math.round(pn.klipNesnesi.duration * 30) + 1;
+        const r = klipKutusu(gltfBul(pn.model), pn.klipNesnesi, n);
+        return { kare: n, enAlt: r.enAlt, enAltZaman: r.enAltZaman, enUst: r.enUst };
+      },
     },
   };
   addEventListener('resize', () => { yerlesim(paneller); ciz(paneller); });

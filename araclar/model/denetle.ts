@@ -197,7 +197,8 @@ export function bilgiYolu(glb: string): string {
   return glb.replace(/(\.ktx2)?\.glb$/i, '.bilgi.json');
 }
 
-function alanDolu(nesne: unknown, yol: string): boolean {
+/** bilgi.json'da noktalı yoldaki alan dolu mu: sayı > 0 ve sonlu; dizi ve nesne boş değil; dizgi boş değil. */
+export function alanDolu(nesne: unknown, yol: string): boolean {
   let v: unknown = nesne;
   for (const p of yol.split('.')) {
     if (v === null || typeof v !== 'object') return false;
@@ -210,9 +211,13 @@ function alanDolu(nesne: unknown, yol: string): boolean {
   return String(v).length > 0;
 }
 
+/** saray-olculer.json'un denetimde kullanılan kısmı */
+export interface SarayOlculeri {
+  olculer: Record<string, { deger: unknown; durum: string }>;
+}
+
 /** Saray tabanı: saray-olculer.json'daki [uzun, kısa] (m) */
-function tabanOlcusu(olcuDosyasi: string): [number, number] {
-  const v = JSON.parse(fs.readFileSync(depoYolu(olcuDosyasi), 'utf8'));
+function tabanOlcusu(v: SarayOlculeri): [number, number] {
   const d = v.olculer.taban.deger as [number, number];
   return [Math.max(...d), Math.min(...d)];
 }
@@ -225,8 +230,12 @@ export interface DenetimSonucu {
   olcum: Record<string, unknown>;
 }
 
-export async function denetle(yol: string, butceAdi: string, butce: Butce): Promise<DenetimSonucu> {
-  const o = await glbIncele(yol);
+/**
+ * Bütçe mantığı (dosya okumaz): GLB özeti, bilgi.json içeriği (yoksa null) ve saray ölçüleri (taban denetimi
+ * varsa) verilir. Döner: hatalar (boşsa geçti) ve ölçüm özeti.
+ */
+export function butceDenetle(o: GlbOzeti, butce: Butce, bilgi: Record<string, unknown> | null, olculer: SarayOlculeri | null = null):
+  { gecti: boolean; hatalar: string[]; olcum: Record<string, unknown> } {
   const hatalar: string[] = [];
   const h = (kosul: boolean, ileti: string) => {
     if (!kosul) hatalar.push(ileti);
@@ -275,10 +284,11 @@ export async function denetle(yol: string, butceAdi: string, butce: Butce): Prom
   if (butce.taban) {
     const k = o.dugumKutulari[butce.taban.dugum];
     if (!k) hatalar.push(`'${butce.taban.dugum}' düğümü yok`);
+    else if (!olculer) hatalar.push(`taban ölçüsü okunamadı: ${butce.taban.olcu}`);
     else {
       const x = k.max[0] - k.min[0];
       const z = k.max[2] - k.min[2];
-      const [uzun, kisa] = tabanOlcusu(butce.taban.olcu);
+      const [uzun, kisa] = tabanOlcusu(olculer);
       olcum.taban = { x: Number(x.toFixed(4)), z: Number(z.toFixed(4)), beklenen: [uzun, kisa], not: 'yerel +Z giriş cephesi (doğu), boy +Z boyunca' };
       // Modelde boy (uzun kenar) +Z boyunca, en +X boyunca (sozlesme.ts YapiYerlesimi: boy yön boyunca)
       h(Math.abs(z - uzun) <= butce.taban.tolerans_m, `taban boyu (Z) ${z.toFixed(3)} m, beklenen ${uzun} ± ${butce.taban.tolerans_m}`);
@@ -286,16 +296,13 @@ export async function denetle(yol: string, butceAdi: string, butce: Butce): Prom
     }
   }
   if (butce.bilgi_dolu?.length) {
-    const by = bilgiYolu(yol);
-    if (!fs.existsSync(by)) hatalar.push(`bilgi.json yok: ${by}`);
+    if (!bilgi) hatalar.push('bilgi.json yok');
     else {
-      const bilgi = JSON.parse(fs.readFileSync(by, 'utf8'));
       for (const alan of butce.bilgi_dolu) h(alanDolu(bilgi, alan), `bilgi.json: '${alan}' dolu değil`);
-      if (butce.taban) {
+      if (butce.taban && olculer) {
         // saray-olculer.json'daki bütün 'tahmin' ve 'celiskili' ölçüler bilgi.json'da listeli olmalı
-        const olc = JSON.parse(fs.readFileSync(depoYolu(butce.taban.olcu), 'utf8')).olculer as Record<string, { durum: string }>;
         for (const durum of ['tahmin', 'celiskili']) {
-          const beklenen = Object.entries(olc).filter(([, o]) => o.durum === durum).map(([ad]) => ad).sort();
+          const beklenen = Object.entries(olculer.olculer).filter(([, x]) => x.durum === durum).map(([ad]) => ad).sort();
           const bulunan = ((bilgi[durum] ?? []) as { ad: string }[]).map((x) => x.ad).sort();
           olcum[`bilgi_${durum}`] = bulunan;
           h(JSON.stringify(beklenen) === JSON.stringify(bulunan), `bilgi.json '${durum}': ${bulunan.join(',')} ≠ ${beklenen.join(',')}`);
@@ -305,7 +312,17 @@ export async function denetle(yol: string, butceAdi: string, butce: Butce): Prom
       if (bilgi.boy_m) olcum.boy_m = bilgi.boy_m;
     }
   }
-  return { dosya: yol, butce: butceAdi, gecti: hatalar.length === 0, hatalar, olcum };
+  return { gecti: hatalar.length === 0, hatalar, olcum };
+}
+
+export async function denetle(yol: string, butceAdi: string, butce: Butce): Promise<DenetimSonucu> {
+  const o = await glbIncele(yol);
+  const by = bilgiYolu(yol);
+  const bilgi = fs.existsSync(by) ? (JSON.parse(fs.readFileSync(by, 'utf8')) as Record<string, unknown>) : null;
+  const olculer = butce.taban ? (JSON.parse(fs.readFileSync(depoYolu(butce.taban.olcu), 'utf8')) as SarayOlculeri) : null;
+  const r = butceDenetle(o, butce, bilgi, olculer);
+  if (butce.bilgi_dolu?.length && !bilgi) r.hatalar.splice(r.hatalar.indexOf('bilgi.json yok'), 1, `bilgi.json yok: ${by}`);
+  return { dosya: yol, butce: butceAdi, ...r };
 }
 
 export function butceOku(): Record<string, Butce> {

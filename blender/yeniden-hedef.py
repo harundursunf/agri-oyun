@@ -401,9 +401,13 @@ def hedef_tpoz(kaynak, hedef, kref, esleme=None, hizala=True):
     return Qt, Pt, duzeltme
 
 
-def yeniden_hedefle(kaynak, hedef, klipler=None, fps=30.0, esleme=None, tpoz_klibi=TPOZ_KLIBI):
-    """Klip başına pose bone temel dönüşleri ve kalça ötelemesi. Döner: (sonuçlar, tanı)."""
+def yeniden_hedefle(kaynak, hedef, klipler=None, fps=30.0, esleme=None, tpoz_klibi=TPOZ_KLIBI, zemin_ek=None):
+    """Klip başına pose bone temel dönüşleri ve kalça ötelemesi. Döner: (sonuçlar, tanı).
+    zemin_ek: {klip: metre} kemikle zemine oturtmanın üstüne eklenen düşey düzeltme. Blender tarafı (oyun-karakter.py)
+    iskeletli ağın (ayakkabı tabanının) klipteki en alt noktasını ölçüp buraya verir; ayakkabı tabanı ayak ucu
+    kemiğinin başının altında kaldığı için kemikle oturtma ayakkabıyı 2–3 cm gömüyordu."""
     klipler = klipler or KLIPLER
+    zemin_ek = zemin_ek or {}
     esleme = esleme or ESLEME
     kemikler = hedef['kemikler']
     adlar = [k['ad'] for k in kemikler]
@@ -491,7 +495,7 @@ def yeniden_hedefle(kaynak, hedef, klipler=None, fps=30.0, esleme=None, tpoz_kli
 
         temel_q, kalca_t, taban = coz(0.0)
         en_alt = min(p[2] for a in AYAK_TABANI for p in taban[a])
-        dz = taban_ref - en_alt
+        dz = taban_ref - en_alt + zemin_ek.get(ad, 0.0)
         temel_q, kalca_t, taban = coz(dz)
         # İşaret sürekliliği
         for a in adlar:
@@ -567,7 +571,24 @@ def _kaynaktan_hedef(kaynak, bozma=None):
     return {'kemikler': kemikler, 'nesne_q': BIRIM_Q, 'nesne_t': (0.0, 0.0, 0.0)}
 
 
+UAL_ICI = 'Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb'
+
+
 def _sina(yol):
+    if yol.lower().endswith('.zip'):
+        # UAL1 zip'i (araclar/onbellek/quaternius-ual): içindeki Godot GLB'si geçici dosyaya açılır
+        import os
+        import tempfile
+        import zipfile
+        with zipfile.ZipFile(yol) as z:
+            veri = z.read(UAL_ICI)
+        fd, gecici = tempfile.mkstemp(suffix='.glb')
+        try:
+            with os.fdopen(fd, 'wb') as f:
+                f.write(veri)
+            return _sina(gecici)
+        finally:
+            os.remove(gecici)
     k = Kaynak(yol)
     print('düğüm', len(k.adlar), 'animasyon', len(k.animasyonlar))
     for a in KLIPLER.values():
@@ -592,6 +613,19 @@ def _sina(yol):
         h['nesne_q'] = q_eksen_aci((0, 0, 1), 0.0)
         sonuc, tani = yeniden_hedefle(k, h)
         print(f'[{bozma_adi}] k={tani["k"]:.4f} hizalama {tani["tpoz_hizalama_derece"]}')
+        # zemin_ek klibi bütünüyle kaldırır: kalça ötelemesi düşeyde tam bu kadar değişir, dönüşler aynı kalır
+        ek = {'yuru': 0.025, 'kos': -0.01}
+        sonuc2, tani2 = yeniden_hedefle(k, h, zemin_ek=ek)
+        for klip, s in sonuc.items():
+            s2 = sonuc2[klip]
+            dz = max(abs((ileri_kinematik(h, {}, {'pelvis': s2['kalca_t'][f]})[1]['pelvis'][2]
+                          - ileri_kinematik(h, {}, {'pelvis': s['kalca_t'][f]})[1]['pelvis'][2]) - ek.get(klip, 0.0))
+                     for f in range(0, s['kare'], 7))
+            dq = max(q_aci_farki(s['temel_q'][a][f], s2['temel_q'][a][f]) for a in s['temel_q'] for f in range(0, s['kare'], 7))
+            if dz > 1e-6 or dq > 1e-6:
+                print(f'  zemin_ek {klip}: kalça farkı {dz:.2e} m, dönüş farkı {dq:.2e} rad')
+                ok = False
+        print('   zemin_ek: kalça yalnız düşeyde ve tam düzeltme kadar kayar' if ok else '   zemin_ek: KALDI')
         print('   ', json.dumps(tani['klipler'], ensure_ascii=False))
         for ad, s in sonuc.items():
             hata = dunya_dogrula(k, h, s)
@@ -623,4 +657,4 @@ if __name__ == '__main__':
     import sys
     if len(sys.argv) >= 3 and sys.argv[1] == '--sina':
         sys.exit(0 if _sina(sys.argv[2]) else 1)
-    print('kullanım: python -I blender/yeniden-hedef.py --sina <AnimationLibrary_Godot_Standard.glb>')
+    print('kullanım: python -I blender/yeniden-hedef.py --sina <AnimationLibrary_Godot_Standard.glb | UAL1 zip>')

@@ -16,11 +16,21 @@
 #   4. ExportService.bake_modifiers_remove_helpers(also_proxy=True): giysi altındaki gövde üçgenleri silinir.
 #   5. Temel ağ silinir, parçalar ve malzemeler Türkçe adlandırılır.  6. Malzemeler: saç/kaş/kirpik MASK
 #   (AlphaMapTexture.Alpha → Math ROUND → Alpha, çift yüzlü), diğerleri OPAQUE (Alpha=1, tek yüzlü).
-#   7. Yeniden hedefleme (blender/yeniden-hedef.py, saf Python).  8. Anahtarlar Blender 5 channelbag
-#   API'siyle yazılır; Blender'ın kendi değerlendirmesiyle karşılaştırılır.  9. Eylemler NLA'ya konur.
+#   6b. Paçanın içinde kalan ayakkabı yüzleri silinir: MakeHuman ayakkabılarındaki çorap parçası baldırın
+#       ortasına kadar çıkıyor, dar kotun içinden görünüyordu (MakeHuman yalnız gövdeyi giysi altında siler).
+#   6c. Zemin: dinlenme duruşunda bütün parçaların en altı (ayakkabı tabanı) z = 0'a gelir (iskelet nesnesi
+#       kaldırılır).
+#   7. Yeniden hedefleme (blender/yeniden-hedef.py, saf Python). Her klip önce kemiklerle zemine oturtulur;
+#      sonra iskeletli ağ (ayakkabı, gövde, giysi) her karede değerlendirilir ve klibin en alt noktası z = 0
+#      olacak biçimde kalça yeniden çözülür (ayakkabı tabanı ayak ucu kemiğinin altında kalıyordu).
+#   8. Anahtarlar Blender 5 channelbag API'siyle yazılır; Blender'ın kendi değerlendirmesiyle karşılaştırılır;
+#      ağın en alt noktası her klipte 0 ± 5 mm değilse HATA.  9. Eylemler NLA'ya konur.
 #   10. GLB dışa aktarılır (ACTIONS, tek iskelet, zorla örnekleme, köşe başına 4 etki).
-#   11. GLB geri okunur, bilgi.json yazılır; 53 eklem ve 4 klip yoksa HATA.
-import bpy, sys, os, json, time, math, re, importlib, importlib.util, zipfile, copy
+#   11. GLB geri okunur, bilgi.json yazılır; 53 eklem ve 4 klip yoksa HATA. sikistir.ts için doku düzeltmeleri
+#       (doku_temizle, deriye_isle, doku_rengi) karakterler.json'dan bilgi.json'a geçer.
+import bpy, bmesh, sys, os, json, time, math, re, importlib, importlib.util, zipfile, copy
+from collections import Counter
+import numpy as np
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BURASI)
@@ -214,6 +224,103 @@ def malzeme_duzelt(o, parca, maske):
         m.name = parca
 
 
+# ───────────── 6b: paça içindeki ayakkabı ─────────────
+def paca_alti_ayakkabi_sil(ayakkabi, giysi, pay):
+    """Pantolon paçasının üstünde (içinde) kalan ayakkabı yüzlerini siler; dinlenme duruşunda, dünya uzayında.
+
+    Paça: giysinin sınır kenarlarından (tek yüze ait kenar) ayakkabının üst ucunun en çok 15 cm üstündeki köşeler;
+    her bacak (x işareti) ayrı. Bacak ekseni çevresinde 48 açı diliminde paçanın en alçak noktası bulunur; bir
+    ayakkabı köşesi kendi açısındaki paça yüksekliğinin `pay` metre üstündeyse örtülüdür. Bütün köşeleri örtülü
+    yüzler silinir (paçanın hemen üstündeki dar bant kalır: kot paçası kalkınca boşluk görünmesin)."""
+    Mg, Ma = giysi.matrix_world, ayakkabi.matrix_world
+    gk = [Mg @ v.co for v in giysi.data.vertices]
+    kenar = Counter(k for p in giysi.data.polygons for k in p.edge_keys)
+    sinir = {i for k, s in kenar.items() if s == 1 for i in k}
+    ak = [Ma @ v.co for v in ayakkabi.data.vertices]
+    ortulu = [False] * len(ak)
+    N = 48
+    rapor = {}
+    for taraf, ad in ((1, 'x+'), (-1, 'x-')):
+        av = [i for i, p in enumerate(ak) if p.x * taraf > 0]
+        if not av:
+            continue
+        ust = max(ak[i].z for i in av)
+        halka = [gk[i] for i in sinir if gk[i].x * taraf > 0 and gk[i].z < ust + 0.15]
+        if len(halka) < 8:
+            rapor[ad] = {'paca': None}
+            continue
+        cx = sum(p.x for p in halka) / len(halka)
+        cy = sum(p.y for p in halka) / len(halka)
+        dilim_no = lambda p: int((math.atan2(p.y - cy, p.x - cx) + math.pi) / (2 * math.pi) * N) % N
+        dilim = [None] * N
+        for p in halka:
+            k = dilim_no(p)
+            dilim[k] = p.z if dilim[k] is None else min(dilim[k], p.z)
+        dolu = [k for k in range(N) if dilim[k] is not None]
+        for k in range(N):
+            if dilim[k] is None:
+                dilim[k] = dilim[min(dolu, key=lambda j: min(abs(j - k), N - abs(j - k)))]
+        say = 0
+        for i in av:
+            if ak[i].z > dilim[dilim_no(ak[i])] + pay:
+                ortulu[i] = True
+                say += 1
+        rapor[ad] = {'paca_z_m': [round(min(dilim), 4), round(max(dilim), 4)], 'ayakkabi_ust_z_m': round(ust, 4), 'ortulu_kose': say}
+    bm = bmesh.new()
+    bm.from_mesh(ayakkabi.data)
+    bm.verts.ensure_lookup_table()
+    once = len(bm.faces)
+    sil = [f for f in bm.faces if all(ortulu[v.index] for v in f.verts)]
+    if sil:
+        bmesh.ops.delete(bm, geom=sil, context='FACES_ONLY')
+        bos = [v for v in bm.verts if not v.link_faces]
+        if bos:
+            bmesh.ops.delete(bm, geom=bos, context='VERTS')
+        bm.to_mesh(ayakkabi.data)
+        ayakkabi.data.update()
+    bm.free()
+    rapor['silinen_yuz'] = len(sil)
+    rapor['yuz'] = [once, once - len(sil)]
+    return rapor
+
+
+# ───────────── 6c, 7: zemin ─────────────
+def z_araligi(nesneler):
+    """Değerlendirilmiş (iskeletle deforme) ağların dünya uzayındaki en alt ve en üst z'si."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    en, ust = float('inf'), float('-inf')
+    for o in nesneler:
+        oe = o.evaluated_get(dg)
+        me = oe.to_mesh()
+        n = len(me.vertices)
+        if n:
+            co = np.empty(n * 3, dtype=np.float64)
+            me.vertices.foreach_get('co', co)
+            M = np.array(oe.matrix_world)
+            z = co.reshape(n, 3) @ M[2, :3] + M[2, 3]
+            en, ust = min(en, float(z.min())), max(ust, float(z.max()))
+        oe.to_mesh_clear()
+    return en, ust
+
+
+def en_alt_z(nesneler):
+    return z_araligi(nesneler)[0]
+
+
+def klip_tabani(rig, eylem, yuva, n, nesneler):
+    """Eylemin bütün karelerinde ağın en alt noktası: (en alt z, kare)."""
+    eylem_ata(rig, eylem, yuva)
+    en, kare = float('inf'), 0
+    for f in range(n):
+        sc.frame_set(f)
+        z = en_alt_z(nesneler)
+        if z < en:
+            en, kare = z, f
+    rig.animation_data.action = None
+    sc.frame_set(0)
+    return en, kare
+
+
 # ───────────── 7–9: animasyon ─────────────
 def hedef_iskelet(rig):
     M = rig.matrix_world
@@ -354,6 +461,32 @@ def glb_ozet(yol):
     return {'eklem': len(skins[0]['joints']) if skins else 0, 'deri': len(skins), 'parcalar': parcalar, 'animasyonlar': anims}
 
 
+def oyun_hizlari(tani):
+    """MIMARI.md §6.7 oyun hızlarında timeScale = hız / adım hızı (ayak kaymasın diye). Bilgi amaçlı."""
+    hizlar = ORTAK.get('oyun_hizlari', {})
+    o = {'not': hizlar.get('not', '')}
+    for klip, v in tani['klipler'].items():
+        if klip == 'bekle' or klip not in hizlar:
+            continue
+        adim = v['adim_hizi_m_sn']
+        o[klip] = {'oyun_m_sn': hizlar[klip], 'adim_hizi_m_sn': adim, 'timeScale': round(hizlar[klip] / adim, 3) if adim > 0 else None}
+    return o
+
+
+def doku_duzeltmeleri(kayit):
+    """sikistir.ts'in uygulayacağı doku düzeltmeleri (araclar/model/deri.ts): logo yamaları, deriye işleme, tek renk."""
+    temizle = ORTAK.get('doku_temizle', {}).get('dokular', {})
+    deri = {}
+    for parca, ayar in ORTAK.get('deriye_isle', {}).get('parcalar', {}).items():
+        a = {k: v for k, v in ayar.items() if k != 'not'}
+        if parca == 'kaslar' and kayit.get('kas_rengi'):
+            a['renk'] = kayit['kas_rengi']
+        deri[parca] = a
+    renk = {k: v for k, v in (('kaslar', kayit.get('kas_rengi')), ('kirpikler', ORTAK['alfa'].get('kirpik_rengi')))
+            if v and not deri.get(k, {}).get('parcayi_sil')}
+    return {'doku_temizle': temizle, 'deriye_isle': deri, 'doku_rengi': renk}
+
+
 # ───────────── ana döngü ─────────────
 URETIM = {'blender': bpy.app.version_string, 'mpfb': '2.0.18',
           'is_akisi': os.environ.get('GITHUB_RUN_ID'), 'commit': os.environ.get('GITHUB_SHA'),
@@ -418,6 +551,24 @@ for kid, proxy in isler:
             if mod.type not in ('ARMATURE',):
                 yaz('uyarı: beklenmeyen değiştirici', p, mod.type, mod.name)
         malzeme_duzelt(o, p, p in ORTAK['alfa']['maske'])
+        yaz(f'{ad} {p} dokuları:', [n.image.name for s_ in o.material_slots if s_.material for n in s_.material.node_tree.nodes
+                                    if n.type == 'TEX_IMAGE' and n.image])
+    # 6b. paça içindeki ayakkabı
+    parca = {p: o for o, p in parca_adi.items()}
+    paca = None
+    if 'ayakkabi' in parca and 'giysi' in parca:
+        paca = paca_alti_ayakkabi_sil(parca['ayakkabi'], parca['giysi'], float(ORTAK.get('paca_payi_m', 0.012)))
+        yaz(f'{ad} paça:', json.dumps(paca, ensure_ascii=False))
+    # 6c. zemin: dinlenme duruşunda en alt nokta z = 0
+    rig.data.pose_position = 'REST'
+    bpy.context.view_layer.update()
+    z0 = en_alt_z(list(parca_adi))
+    rig.location.z -= z0
+    bpy.context.view_layer.update()
+    yaz(f'{ad} dinlenme tabanı {z0 * 1000:.1f} mm → {en_alt_z(list(parca_adi)) * 1000:.1f} mm (iskelet {-z0 * 1000:.1f} mm kaldırıldı)')
+    rig.data.pose_position = 'POSE'
+    bpy.context.view_layer.update()
+    taban_parcalari = [parca[p] for p in ('ayakkabi', 'govde', 'giysi') if p in parca]
     if ORTAK.get('goz_malzemesi'):
         goz = next(o for o, p in parca_adi.items() if p == 'gozler')
         resimler = [n.image.name for s_ in goz.material_slots for n in s_.material.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]
@@ -433,16 +584,32 @@ for kid, proxy in isler:
     bpy.context.view_layer.update()
     hedef = hedef_iskelet(rig)
     sonuclar, tani = yh.yeniden_hedefle(KAYNAK, hedef, ORTAK['klipler'], fps=float(sc.render.fps), tpoz_klibi=ORTAK['tpoz_klibi'])
+    # 7. ağ tabanı: kemikle oturtulan klipte ayakkabının en alt noktası ölçülür, fark kalçaya eklenip yeniden çözülür
+    zemin_ek = {}
+    for klip, s in sonuclar.items():
+        eylem, yuva = eylem_yaz(rig, f'_olcum_{klip}', s)
+        alt, kare = klip_tabani(rig, eylem, yuva, s['kare'], taban_parcalari)
+        bpy.data.actions.remove(eylem)
+        zemin_ek[klip] = -alt
+        yaz(f'{ad} {klip}: kemikle oturtulmuş klipte ağın en altı {alt * 1000:.1f} mm (kare {kare})')
+    sonuclar, tani = yh.yeniden_hedefle(KAYNAK, hedef, ORTAK['klipler'], fps=float(sc.render.fps), tpoz_klibi=ORTAK['tpoz_klibi'],
+                                        zemin_ek=zemin_ek)
     tani['ic_tutarlilik_derece'] = {}
     tani['blender_farki'] = {}
+    tani['ag_tabani'] = {}
     for klip, s in sonuclar.items():
         tani['ic_tutarlilik_derece'][klip] = round(yh.dunya_dogrula(KAYNAK, hedef, s, tpoz_klibi=ORTAK['tpoz_klibi']), 4)
         eylem, yuva = eylem_yaz(rig, klip, s)
         aci, konum = blender_ile_karsilastir(rig, hedef, s, eylem, yuva)
         tani['blender_farki'][klip] = {'aci_derece': round(aci, 4), 'konum_m': round(konum, 5)}
-        yaz(f'{ad} {klip}: {s["kare"]} kare, iç tutarlılık {tani["ic_tutarlilik_derece"][klip]}°, Blender farkı {aci:.4f}° / {konum * 1000:.2f} mm')
+        alt, kare = klip_tabani(rig, eylem, yuva, s['kare'], taban_parcalari)
+        tani['ag_tabani'][klip] = {'en_alt_m': round(alt, 4), 'kare': kare, 'ek_duzeltme_m': round(zemin_ek[klip], 4)}
+        yaz(f'{ad} {klip}: {s["kare"]} kare, iç tutarlılık {tani["ic_tutarlilik_derece"][klip]}°, Blender farkı {aci:.4f}° / {konum * 1000:.2f} mm, '
+            f'ağın en altı {alt * 1000:.1f} mm (kare {kare})')
         if aci > 1.0 or konum > 0.01:
             raise RuntimeError(f'{ad} {klip}: Blender değerlendirmesi yeniden hedeflemeyle uyuşmuyor ({aci:.3f}°, {konum:.4f} m)')
+        if abs(alt) > 0.005:
+            raise RuntimeError(f'{ad} {klip}: ayakkabı tabanı zeminde değil ({alt * 1000:.1f} mm)')
         iz = rig.animation_data.nla_tracks.new()
         iz.name = klip
         serit = iz.strips.new(klip, 0, eylem)
@@ -459,14 +626,7 @@ for kid, proxy in isler:
     # boy: dinlenme duruşunda bütün parçaların en altı ve en üstü
     rig.data.pose_position = 'REST'
     bpy.context.view_layer.update()
-    dg = bpy.context.evaluated_depsgraph_get()
-    zler = []
-    for o in parca_adi:
-        oe = o.evaluated_get(dg)
-        me = oe.to_mesh()
-        zler.extend((oe.matrix_world @ v.co).z for v in me.vertices)
-        oe.to_mesh_clear()
-    zmax, zmin = max(zler), min(zler)
+    zmin, zmax = z_araligi(list(parca_adi))
     rig.data.pose_position = 'POSE'
     bpy.context.view_layer.update()
     # 10. dışa aktarma
@@ -502,7 +662,10 @@ for kid, proxy in isler:
             {'id': 'quaternius-ual', 'metin': 'Quaternius UAL1 ve UAL2 (CC0)', 'not': 'Klipler: ' + ', '.join(f'{k} ← {v}' for k, v in ORTAK['klipler'].items())},
         ],
         'alfa_esigi': {p: ORTAK['alfa']['esik'].get(p, 0.5) for p in ORTAK['alfa']['maske']},
-        'doku_rengi': {k: v for k, v in (('kaslar', kayit.get('kas_rengi')), ('kirpikler', ORTAK['alfa'].get('kirpik_rengi'))) if v},
+        'zemin': {'iskelet_kaldirma_m': round(-z0, 4), 'not': 'Dinlenme duruşunda en alt nokta (ayakkabı tabanı) z = 0; her klipte ağın en alt noktası yeniden_hedef.ag_tabani.'},
+        'paca': paca,
+        'oyun_hizlari': oyun_hizlari(tani),
+        **doku_duzeltmeleri(kayit),
     }
     with open(os.path.join(CIKTI, f'{ad}.bilgi.json'), 'w', encoding='utf-8') as f:
         json.dump(bilgi, f, indent=1, ensure_ascii=False)

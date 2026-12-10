@@ -3,8 +3,13 @@
 //   npm run model:sikistir -- out/ham/oyuncu-male1591.glb --cikti out/karakter [--ktx2 evet|hayir|otomatik]
 //
 // Adımlar:
-//   1. Normal haritaları 512'ye küçültülür (sharp). MASK malzemelerin alfa eşiği <ad>.bilgi.json'daki
-//      'alfa_esigi'nden, renk çarpanı 'malzeme_carpani'ndan alınır.
+//   1. Ön işlem (<ad>.bilgi.json'dan; araclar/model/deri.ts):
+//      a. 'doku_temizle': dokudaki üçüncü taraf logoları aynı dokunun düz bir bölgesinden yamayla örtülür.
+//      b. 'deriye_isle': kaş ve saçın kafa derisine yakın katmanı gövde dokusuna yumuşak alfa ile boyanır;
+//         'parcayi_sil' verilen parça (kaş) GLB'den çıkar.
+//      c. 'doku_rengi': kirpik dokusunun RGB'si tek renge (alfa korunur).
+//      d. MASK malzemelerin alfa eşiği 'alfa_esigi'nden, renk çarpanı 'malzeme_carpani'ndan. Normal haritaları
+//         512'ye küçültülür (sharp).
 //   2. gltf-transform optimize: --compress meshopt --texture-compress webp --texture-size 1024 --simplify false
 //      (birleştirme, düzleştirme, palet ve örnekleme kapalı: parçalar ve adları korunur) → <ad>.glb
 //   3. Aynısı --texture-compress ktx2 ile (KTX-Software 'ktx' komutu gerekir; CI'da kurulu) → <ad>.ktx2.glb
@@ -24,6 +29,8 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import { DEPO_KOKU, depoYolu } from '../yollar.ts';
 import { bilgiYolu, dogrula, glbIncele } from './denetle.ts';
+import { deriyeIsleBelge, tekRenkUygula, yamalariUygula, type DeriIsleme } from './deri.ts';
+import type { Yama } from './doku.ts';
 
 const { values: s, positionals } = parseArgs({
   options: {
@@ -76,25 +83,25 @@ const bilgi: Record<string, unknown> = fs.existsSync(bilgiGirdi) ? JSON.parse(fs
 const esik = (bilgi.alfa_esigi ?? {}) as Record<string, number>;
 // Renk çarpanı (ör. sarayda minarenin kırmızı taş sıraları aynı dokuyu kullanır): baseColorFactor
 const carpan = (bilgi.malzeme_carpani ?? {}) as Record<string, number[]>;
-// Doku rengi (ör. kaş): MASK dokusunun RGB'si tek renge çekilir, alfa korunur. MakeHuman kaş dokusu siyah
-// çizgilerden oluşuyor; eşikle kesilince kenarları kapkara ve sert kalıyordu. Tek renkte mip zinciri de koyulaşmaz.
-const dokuRengi = (bilgi.doku_rengi ?? {}) as Record<string, number[]>;
+// 1a. logolar
+const yamalar = await yamalariUygula(doc, (bilgi.doku_temizle ?? {}) as Record<string, Yama[]>);
+const beklenenYama = Object.keys((bilgi.doku_temizle ?? {}) as object).filter((ad) => doc.getRoot().listTextures().some((t) => t.getName() === ad));
+for (const ad of beklenenYama) if (!(ad in yamalar)) throw new Error(`doku_temizle: ${ad} uygulanmadı`);
+// 1b. kaş ve saç çizgisi deriye
+const deriSonucu = await deriyeIsleBelge(doc, (bilgi.deriye_isle ?? {}) as Record<string, DeriIsleme>);
+// 1c. tek renk (kirpik): MakeHuman dokusundaki siyah çizgiler eşikle kesilince kapkara ve sert kalıyordu
+const tekRenk = await tekRenkUygula(doc, (bilgi.doku_rengi ?? {}) as Record<string, number[]>);
+for (const [ad, n] of Object.entries(yamalar)) console.log(`doku_temizle ${ad}: ${n} piksel`);
+for (const [ad, r] of Object.entries(deriSonucu)) console.log(`deriye_isle ${ad}: ${JSON.stringify(r)}`);
+// GLB'den çıkan parçalar bilgi.json'un parça listesinde işaretlenir
+for (const p of (bilgi.parcalar ?? []) as { ad: string; glb_disi?: string }[]) {
+  if (deriSonucu[p.ad]?.silindi) p.glb_disi = 'gövde dokusuna işlendi (deriye_isle)';
+}
+// 1d. alfa eşiği ve renk çarpanı
 for (const m of doc.getRoot().listMaterials()) {
   if (m.getAlphaMode() === 'MASK' && esik[m.getName()] !== undefined) m.setAlphaCutoff(esik[m.getName()]);
   const c = carpan[m.getName()];
   if (c) m.setBaseColorFactor([c[0], c[1], c[2], 1]);
-  const r = dokuRengi[m.getName()];
-  const t = m.getBaseColorTexture();
-  if (r && t?.getImage()) {
-    const { data, info } = await sharp(t.getImage()!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const [kr, kg, kb] = r.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255));
-    for (let i = 0; i < data.length; i += 4) {
-      data[i] = kr;
-      data[i + 1] = kg;
-      data[i + 2] = kb;
-    }
-    t.setImage(await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer()).setMimeType('image/png');
-  }
 }
 await doc.transform(textureCompress({ encoder: sharp, slots: /^normalTexture$/, resize: [normalBoyu, normalBoyu] }));
 const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'sikistir-'));
@@ -140,6 +147,7 @@ fs.writeFileSync(path.join(cikti, `${ad}.inspect.md`), cli('inspect', webp, '--f
 bilgi.sikistirma = {
   arac: 'gltf-transform 4.5.1 optimize',
   ayar: { meshopt: true, doku_en_cok: dokuBoyu, normal_en_cok: normalBoyu, sadelestirme: false },
+  on_islem: { doku_temizle: yamalar, deriye_isle: deriSonucu, doku_rengi: tekRenk },
   dosyalar,
 };
 fs.writeFileSync(path.join(cikti, `${ad}.bilgi.json`), JSON.stringify(bilgi, null, 1) + '\n');

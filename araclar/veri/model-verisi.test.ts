@@ -49,3 +49,46 @@ test('karakterler.json: iki deneme karakteri, varlık adları ve bulut girdileri
     for (const g of giysiler) assert.ok(['giysi', 'ayakkabi'].includes(g.parca), `${ad}: ${g.parca}`);
   }
 });
+
+test('karakterler.json: logolu varlık ya kullanılmaz ya da dokusu doku_temizle ile yamalanır; yamalar geçerli', () => {
+  const v = oku('karakterler.json');
+  const logolu = v.ortak.logolu_varliklar as Record<string, string>;
+  const yamalar = v.ortak.doku_temizle.dokular as Record<string, { hedef: number[]; kaynak: number[]; yumusak?: number }[]>;
+  assert.ok(Object.keys(logolu).length > 1 && typeof logolu.not === 'string');
+  for (const [ad, k] of Object.entries(v.karakterler) as [string, { giysiler: { varlik: string }[] }][]) {
+    for (const g of k.giysiler) {
+      if (!(g.varlik in logolu)) continue;
+      assert.ok(!/kullanılmaz/.test(logolu[g.varlik]), `${ad}: ${g.varlik} logolu, kullanılmaz`);
+      assert.ok(yamalar[`${g.varlik}_diffuse`]?.length, `${ad}: ${g.varlik} logolu ama doku_temizle'de yaması yok`);
+    }
+  }
+  for (const [doku, l] of Object.entries(yamalar)) {
+    for (const y of l) {
+      const [u0, v0, u1, v1] = y.hedef;
+      const [ku, kv] = y.kaynak;
+      assert.ok(u0 >= 0 && v0 >= 0 && u1 <= 1 && v1 <= 1 && u0 < u1 && v0 < v1, `${doku}: hedef ${y.hedef}`);
+      assert.ok(ku >= 0 && kv >= 0 && ku + (u1 - u0) <= 1 && kv + (v1 - v0) <= 1, `${doku}: kaynak görüntü dışında`);
+      const ortusur = ku < u1 && ku + (u1 - u0) > u0 && kv < v1 && kv + (v1 - v0) > v0;
+      assert.ok(!ortusur, `${doku}: kaynak hedefle örtüşüyor`);
+    }
+  }
+});
+
+test('karakterler.json: deriye işleme, paça payı ve oyun hızları', () => {
+  const o = oku('karakterler.json').ortak;
+  for (const [ad, d] of Object.entries(o.deriye_isle.parcalar) as [string, Record<string, number | boolean>][]) {
+    assert.ok(o.alfa.maske.includes(ad), `${ad}: yalnız MASK parçalar deriye işlenir`);
+    assert.ok((d.en_cok_uzaklik_m as number) > 0 && (d.en_cok_uzaklik_m as number) <= 0.05, `${ad}: en_cok_uzaklik_m`);
+    assert.ok((d.agirlik as number) > 0 && (d.agirlik as number) <= 1, `${ad}: agirlik`);
+  }
+  assert.ok(o.paca_payi_m > 0 && o.paca_payi_m < 0.05);
+  // MIMARI.md §6.7 [oyun ayarı]: yürü 1,4, koş 3,5, hızlı koş 6 m/s
+  assert.deepEqual([o.oyun_hizlari.yuru, o.oyun_hizlari.kos, o.oyun_hizlari.hizli_kos], [1.4, 3.5, 6]);
+});
+
+test('saray-olculer.json: taç kapı nişi geçidi içine alır ve kütlenin içinde kalır', () => {
+  const t = oku('saray-olculer.json').model_v0.tahminler.tac_kapi.deger;
+  assert.ok(t.x0 < t.nis_x0 && t.nis_x0 < t.gecit_x0 && t.gecit_x0 < t.gecit_x1 && t.gecit_x1 < t.nis_x1 && t.nis_x1 < t.x1);
+  assert.ok(t.gecit_yukseklik < t.nis_omuz && t.nis_omuz < t.nis_tepe && t.nis_tepe < t.yukseklik);
+  assert.ok(t.nis_derinlik > 0 && t.nis_derinlik < t.derinlik);
+});

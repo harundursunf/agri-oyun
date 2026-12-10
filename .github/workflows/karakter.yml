@@ -89,8 +89,10 @@ jobs:
         shell: bash
         run: |
           echo "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad  $HOME/mh/mpfb.zip" | sha256sum -c -
-          # sistem paketinin yayımlanmış özeti yok: izlenebilirlik için yazılır
-          sha256sum ~/mh/sistem.zip
+          # Sistem paketinin yayımlanmış özeti yok; ilk indirmenin (karakter #1, 48627131660, 280.737.770 bayt)
+          # özeti sabitlendi. Önbellekten gelen dosya da her koşuda denetlenir: kaynak değişirse koşu burada durur
+          # (o zaman yeni paket incelenir, özet ve önbellek anahtarı birlikte güncellenir).
+          echo "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107  $HOME/mh/sistem.zip" | sha256sum -c -
       - name: MakeHuman önbelleğe
         if: steps.mh.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

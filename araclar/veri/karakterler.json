@@ -11,15 +11,10 @@
     "malzeme_tipi": "GAMEENGINE",
     "alt_bolum": 0,
     "fps": 30,
-    "klipler": {
-      "bekle": "Idle_Loop",
-      "yuru": "Walk_Loop",
-      "kos": "Jog_Fwd_Loop",
-      "hizli_kos": "Sprint_Loop"
-    },
+    "klipler": { "bekle": "Idle_Loop", "yuru": "Walk_Loop", "kos": "Jog_Fwd_Loop", "hizli_kos": "Sprint_Loop" },
     "tpoz_klibi": "A_TPose",
     "alfa": {
-      "not": "MASK parçalar (saç, kaş, kirpik) Blender'da Math ROUND ile 0,5 eşiğiyle çıkar; eşikler sikistir.ts'te buradaki değerlere çekilir. Kaş ve kirpik dokularının RGB'si tek renge (kas_rengi, kirpik_rengi) çevrilir, alfa korunur: MakeHuman dokusundaki siyah çizgiler eşikle kesilince kapkara ve sert kalıyordu, 0,45–0,5 eşikte ise kaş neredeyse kayboluyordu (2026-12-10 görüntüleri). Diğer parçalar OPAQUE ve tek yüzlü.",
+      "not": "MASK parçalar (saç, kaş, kirpik) Blender'da Math ROUND ile 0,5 eşiğiyle çıkar; eşikler sikistir.ts'te buradaki değerlere çekilir. Kaş artık deriye işlenir ve GLB'den çıkarılır (deriye_isle); kirpik dokusunun RGB'si tek renge (kirpik_rengi) çevrilir, alfa korunur. Diğer parçalar OPAQUE ve tek yüzlü.",
       "maske": ["sac", "kaslar", "kirpikler"],
       "esik": { "sac": 0.5, "kaslar": 0.15, "kirpikler": 0.4 },
       "kirpik_rengi": [0.1, 0.08, 0.07]
@@ -33,6 +28,61 @@
       "kirpikler": 0.7,
       "giysi": 0.85,
       "ayakkabi": 0.7
+    },
+    "paca_payi_m": 0.012,
+    "paca_notu": "Pantolon paçasının bu kadar (m) üstündeki ayakkabı yüzleri silinir (blender/oyun-karakter.py, paca_alti_ayakkabi_sil). MakeHuman ayakkabılarında baldırın ortasına (≈21 cm) çıkan bir çorap parçası var; dar kotta paçanın içinden gri-leylak lekeler olarak görünüyordu (2026-12-10 doğrulaması, female_casualsuit01). Paça ≈8–9 cm'de.",
+    "oyun_hizlari": {
+      "not": "MIMARI.md §6.7 [oyun ayarı]. bilgi.json 'oyun_hizlari'nda timeScale = hız / adım hızı yazılır (bilgi amaçlı). UAL1 Jog_Fwd_Loop ve Sprint_Loop'un kendi hızları ≈5,9 ve ≈8,9 m/s (kaynak iskelette ölçüldü): koş 3,5 m/s'de timeScale ≈0,6 olur. Karar P5/bütünleştirmenin (blender/README.md, Bilinen sınırlar).",
+      "yuru": 1.4,
+      "kos": 3.5,
+      "hizli_kos": 6.0
+    },
+    "logolu_varliklar": {
+      "not": "Üçüncü taraf logosu ya da marka deseni taşıyan MakeHuman varlıkları (dokulara bakılarak, 2026-12-10). Ayakkabılar kullanılmaz; giysilerdeki logo doku_temizle ile silinir. model-verisi.test.ts denetler.",
+      "shoes05": "yan yüzlerde üç şerit, tabanda marka logosu: kullanılmaz",
+      "shoes06": "burunda ve yanda marka logosu: kullanılmaz",
+      "female_casualsuit01": "tişörtün önünde büyük MakeHuman logosu: doku_temizle",
+      "male_casualsuit06": "tişörtün önünde ve arkasında MakeHuman logosu, kolda parçası: doku_temizle"
+    },
+    "doku_temizle": {
+      "not": "sikistir.ts (araclar/model/deri.ts yamalariUygula): doku adına göre yamalar. hedef [u0, v0, u1, v1] logoyu yumuşak kenar payıyla örter, kaynak aynı dokunun düz bir bölgesinin sol üstü (aynı boyut); yamanın ortalama rengi hedefin kenarına eşlenir. UV glTF'teki gibi (v aşağı). Koordinatlar dokulara bakılarak ölçüldü.",
+      "dokular": {
+        "female_casualsuit01_diffuse": [
+          {
+            "hedef": [0.6934, 0.1367, 0.8838, 0.3262],
+            "kaynak": [0.1953, 0.1367],
+            "yumusak": 0.1,
+            "not": "önde göğüs logosu; kaynak arka paneldeki düz kumaş"
+          }
+        ],
+        "male_casualsuit06_diffuse": [
+          {
+            "hedef": [0.1914, 0.1094, 0.2979, 0.166],
+            "kaynak": [0.1914, 0.1855],
+            "yumusak": 0.15,
+            "not": "önde küçük göğüs logosu"
+          },
+          {
+            "hedef": [0.4355, 0.1113, 0.6318, 0.2129],
+            "kaynak": [0.4355, 0.2188],
+            "yumusak": 0.15,
+            "not": "arkada büyük logo"
+          },
+          {
+            "hedef": [0.7305, 0.1484, 0.7539, 0.1797],
+            "kaynak": [0.7305, 0.1875],
+            "yumusak": 0.25,
+            "not": "kolda turuncu parça"
+          }
+        ]
+      }
+    },
+    "deriye_isle": {
+      "not": "sikistir.ts (araclar/model/deri.ts deriyeIsleBelge): parçanın gövdeye en_cok_uzaklik_m içindeki üçgenleri gövdenin UV'sine izdüşürülüp dokusu deri dokusuna yumuşak alfa ile boyanır. Kaş: MASK kesimiyle keskin siyah bir çıkartma gibi duruyordu; deride boyanır, parça GLB'den çıkarılır (renk: karakterin kas_rengi). Saç: kafa derisine yakın katman deriye boyanır; MASK'lı saçın alın çizgisi altında deri yerine saç rengi kalır, tırtıklı kesim yumuşar. kazanc: ince kılların ortalama alfası soluk kalmasın.",
+      "parcalar": {
+        "kaslar": { "en_cok_uzaklik_m": 0.012, "agirlik": 0.9, "kazanc": 2, "parcayi_sil": true },
+        "sac": { "en_cok_uzaklik_m": 0.025, "agirlik": 0.9, "kazanc": 1.3, "koyulastir": 0.85 }
+      }
     }
   },
   "karakterler": {
@@ -54,13 +104,13 @@
       "ten": "young_caucasian_female",
       "sac": "ponytail01",
       "kas": "eyebrow010",
-      "kas_rengi": [0.22, 0.15, 0.1],
+      "kas_rengi": [0.27, 0.19, 0.13],
       "kirpik": "eyelashes02",
       "giysiler": [
         { "varlik": "female_casualsuit01", "parca": "giysi" },
-        { "varlik": "shoes05", "parca": "ayakkabi" }
+        { "varlik": "shoes02", "parca": "ayakkabi" }
       ],
-      "not": "Tişört ve kot pantolon (female_casualsuit01), beyaz spor ayakkabı (shoes05), at kuyruğu saç (ponytail01). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
+      "not": "Tişört ve kot pantolon (female_casualsuit01; göğüsteki logo doku_temizle ile silinir), kahverengi deri gündelik ayakkabı (shoes02; önceki shoes05'te marka deseni vardı), at kuyruğu saç (ponytail01). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
     },
     "deneme-erkek": {
       "ad": "Deneme karakteri (erkek)",
@@ -86,7 +136,7 @@
         { "varlik": "male_casualsuit06", "parca": "giysi" },
         { "varlik": "shoes02", "parca": "ayakkabi" }
       ],
-      "not": "Beyaz tişört ve kot pantolon (male_casualsuit06), gri spor ayakkabı (shoes02), kısa siyah saç (short04; short02 ile üçgen bütçesi 16k'yı aşıyordu: 16.536). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
+      "not": "Beyaz tişört ve kot pantolon (male_casualsuit06; logolar doku_temizle ile silinir), kahverengi deri gündelik ayakkabı (shoes02), kısa siyah saç (short04; short02 ile üçgen bütçesi 16k'yı aşıyordu: 16.536). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
     }
   }
 }

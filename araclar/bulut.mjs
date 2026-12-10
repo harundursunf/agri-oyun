@@ -18,6 +18,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const KOK = path.resolve(import.meta.dirname, '..');
@@ -26,7 +27,10 @@ const API = `https://api.github.com/repos/${DEPO}`;
 const IS_AKISLARI = { karakter: 'karakter.yml', saray: 'saray.yml' };
 const BULUT = path.join(KOK, 'ciktilar', 'bulut');
 
+// Doğrudan çalıştırılınca argümanlar okunur; testte (bulut.test.ts) içe aktarılınca boş kalır ve ana() çalışmaz.
+const DOGRUDAN = !!process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 const { values: s, positionals } = parseArgs({
+  args: DOGRUDAN ? process.argv.slice(2) : [],
   options: {
     karakterler: { type: 'string' },
     proxy: { type: 'string' },
@@ -47,17 +51,21 @@ function guncelDal() {
   return r.status === 0 ? r.stdout.trim() : 'main';
 }
 
-/** karakter iş akışının girdileri (girdi adları S0 saplamasında sabitlendi: karakterler, proxy_karsilastirma) */
-function karakterGirdileri() {
-  const tanim = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'veri', 'karakterler.json'), 'utf8'));
-  let karakterler = s.karakterler ?? Object.keys(tanim.karakterler).join(',');
-  let karsilastirma = s.karsilastirma ?? 'evet';
-  if (s.proxy) {
-    const bul = Object.entries(tanim.karakterler).find(([, k]) => k.proxy === s.proxy || k.karsilastirma_proxy === s.proxy);
-    if (!bul) throw new Error(`karakterler.json'da ${s.proxy} proxy'li kayıt yok`);
+/**
+ * karakter iş akışının girdileri (girdi adları S0 saplamasında sabitlendi: karakterler, proxy_karsilastirma).
+ * tanim: karakterler.json; secenek: { karakterler?, proxy?, karsilastirma? } (komut satırındaki gibi).
+ * @param {{ karakterler: Record<string, { proxy: string, karsilastirma_proxy?: string }> }} [tanim]
+ * @param {{ karakterler?: string, proxy?: string, karsilastirma?: string }} [secenek]
+ */
+export function karakterGirdileri(tanim = JSON.parse(fs.readFileSync(path.join(KOK, 'araclar', 'veri', 'karakterler.json'), 'utf8')), secenek = s) {
+  let karakterler = secenek.karakterler ?? Object.keys(tanim.karakterler).join(',');
+  let karsilastirma = secenek.karsilastirma ?? 'evet';
+  if (secenek.proxy) {
+    const bul = Object.entries(tanim.karakterler).find(([, k]) => k.proxy === secenek.proxy || k.karsilastirma_proxy === secenek.proxy);
+    if (!bul) throw new Error(`karakterler.json'da ${secenek.proxy} proxy'li kayıt yok`);
     const [kid, k] = bul;
-    karakterler = k.proxy === s.proxy ? kid : `${kid}@${s.proxy}`;
-    karsilastirma = s.karsilastirma ?? 'hayir';
+    karakterler = k.proxy === secenek.proxy ? kid : `${kid}@${secenek.proxy}`;
+    karsilastirma = secenek.karsilastirma ?? 'hayir';
   }
   for (const k of karakterler.split(',')) {
     const kid = k.split('@')[0].trim();
@@ -109,19 +117,30 @@ function ozetYaz(c, j) {
   }
 }
 
-function sureYaz(c, j) {
-  fs.mkdirSync(BULUT, { recursive: true });
-  const dosya = path.join(BULUT, 'sure.json');
-  const v = fs.existsSync(dosya) ? JSON.parse(fs.readFileSync(dosya, 'utf8')) : { aciklama: 'Actions koşularının süreleri (MIMARI.md §8.1 kota).', kosular: [] };
-  const kayit = {
+/** Biten bir koşunun süre kaydı (GitHub API'nin run ve jobs nesnelerinden). Her iş dakikaya yukarı yuvarlanır, en az 1. */
+export function sureKaydi(c, j) {
+  return {
     id: c.id, no: c.run_number, is_akisi: c.path?.split('/').pop() ?? c.name, ref: c.head_branch, sonuc: c.conclusion,
     olusturma: c.created_at, baslama: c.run_started_at, bitis: c.updated_at,
     sure_dk: Number(dk(c.created_at, c.updated_at).toFixed(2)),
     isler: j.map((x) => ({ ad: x.name, sonuc: x.conclusion, sure_dk: x.started_at && x.completed_at ? Number(dk(x.started_at, x.completed_at).toFixed(2)) : null })),
     faturali_dk: j.reduce((t, x) => t + (x.started_at && x.completed_at ? Math.max(1, Math.ceil(dk(x.started_at, x.completed_at))) : 0), 0),
   };
-  v.kosular = v.kosular.filter((k) => k.id !== c.id).concat(kayit);
-  v.toplam_faturali_dk = v.kosular.reduce((t, k) => t + (k.faturali_dk || 0), 0);
+}
+
+/** sure.json'a kaydı ekler (aynı kimlik varsa yerine koyar) ve toplam faturalı dakikayı günceller. */
+export function sureEkle(v, kayit) {
+  const o = v ?? { aciklama: 'Actions koşularının süreleri (MIMARI.md §8.1 kota).', kosular: [] };
+  o.kosular = o.kosular.filter((k) => k.id !== kayit.id).concat(kayit);
+  o.toplam_faturali_dk = o.kosular.reduce((t, k) => t + (k.faturali_dk || 0), 0);
+  return o;
+}
+
+function sureYaz(c, j) {
+  fs.mkdirSync(BULUT, { recursive: true });
+  const dosya = path.join(BULUT, 'sure.json');
+  const kayit = sureKaydi(c, j);
+  const v = sureEkle(fs.existsSync(dosya) ? JSON.parse(fs.readFileSync(dosya, 'utf8')) : null, kayit);
   fs.writeFileSync(dosya, JSON.stringify(v, null, 1) + '\n');
   console.log(`süre: ${kayit.sure_dk} dk (faturalı ${kayit.faturali_dk} dk; toplam ${v.toplam_faturali_dk} dk) → ${path.relative(KOK, dosya)}`);
 }
@@ -246,9 +265,11 @@ async function ana() {
 }
 
 // --kuru bayrağı komuttan önce de verilebilir: node araclar/bulut.mjs --kuru karakter --proxy male1591
-try {
-  process.exitCode = await ana();
-} catch (h) {
-  console.error(h.message ?? h);
-  process.exitCode = 1;
+if (DOGRUDAN) {
+  try {
+    process.exitCode = await ana();
+  } catch (h) {
+    console.error(h.message ?? h);
+    process.exitCode = 1;
+  }
 }

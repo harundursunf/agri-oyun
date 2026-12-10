@@ -2,8 +2,9 @@
 // ciktilar/model/ altına yazılır (MIMARI.md §8.2; kullanıcı deneme karakterlerini bunlara bakıp seçer).
 //   npm run senaryo -- model
 // Her karakter: önden, yandan, üç çeyrek, yüz; yürüme (0, ¼, ½, ¾) ayrı ayrı ve yan yana; koşu şeridi.
-// Denetlenen: sayfa hatasız açılır, iskeletli ağın sınır kutusu yüksekliği 1,5–2,0 m, dört klip var,
-// klip karelerinde ayak tabanı zeminden çok uzaklaşmaz. Saray: kuş bakışı ve giriş cephesi.
+// Denetlenen: sayfa hatasız açılır, iskeletli ağın sınır kutusu yüksekliği 1,5–2,0 m, dinlenme duruşunda ve
+// her klipte (30 fps'lik bütün kareler) ayakkabı tabanı zeminde: en alt nokta 0 ± 1 cm. Saray: kuş bakışı ve
+// giriş cephesi.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +13,8 @@ import type { SenaryoBaglami } from '../tipler.ts';
 
 const KARAKTERLER = ['oyuncu-female1605', 'oyuncu-male1591', 'oyuncu-female_generic', 'oyuncu-male_generic'];
 const KLIPLER = ['bekle', 'yuru', 'kos', 'hizli_kos'];
+/** Ayakkabı tabanı ile zemin arasındaki izin (m): 0 ± 1 cm */
+const TABAN_IZNI = 0.01;
 const CIKTI = path.join(CIKTILAR, 'model');
 
 interface Kutu { min: number[]; max: number[]; boy: number; en: number; derinlik: number }
@@ -32,6 +35,9 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   };
   const paneller = () => b.sayfa.evaluate(() =>
     (window as unknown as { __agriTest: { model: { paneller: () => unknown } } }).__agriTest.model.paneller()) as Promise<PanelBilgisi[]>;
+  const klipTabani = () => b.sayfa.evaluate(() =>
+    (window as unknown as { __agriTest: { model: { klipTabani: () => unknown } } }).__agriTest.model.klipTabani()) as
+    Promise<{ kare: number; enAlt: number; enAltZaman: number; enUst: number } | null>;
 
   const olcum: Record<string, unknown> = {};
   for (const k of KARAKTERLER) {
@@ -44,21 +50,23 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
     await ac(`${m}&gorunum=on`);
     const [dinlenme] = await paneller();
     b.kanit(dinlenme.kutu.boy >= 1.5 && dinlenme.kutu.boy <= 2.0, `${k}: boy ${dinlenme.kutu.boy.toFixed(3)} m (1,5–2,0 bekleniyordu)`);
+    b.kanit(Math.abs(dinlenme.kutu.min[1]) <= TABAN_IZNI, `${k}: dinlenme duruşunda ayakkabı tabanı ${(dinlenme.kutu.min[1] * 100).toFixed(1)} cm (0 ± 1 cm)`);
     await goruntu(`${k}-on`);
     for (const g of ['yan', 'ucceyrek', 'yuz']) {
       await ac(`${m}&gorunum=${g}`);
       await goruntu(`${k}-${g}`);
     }
-    // Klipler: hepsi var; her klipte ayaklar zemine basar (en alt nokta 0 ± 8 cm)
+    // Klipler: hepsi var; her klipte bütün karelerin en alt noktası (ayakkabı tabanı) 0 ± 1 cm: ne gömülür ne havada
     const klipOlcum: Record<string, unknown> = {};
     for (const klip of KLIPLER) {
       await ac(`${m}&klip=${klip}&kare=0,0.25,0.5,0.75&gorunum=yan`);
       const p = await paneller();
-      const enAlt = Math.min(...p.map((x) => x.kutu.min[1]));
+      const t = await klipTabani();
       const boylar = p.map((x) => Number(x.kutu.boy.toFixed(3)));
-      klipOlcum[klip] = { sure: p[0].sure, enAltM: Number(enAlt.toFixed(3)), boylar };
-      b.kanit(Math.abs(enAlt) < 0.08, `${k} ${klip}: ayak tabanı zeminden ${enAlt.toFixed(3)} m`);
-      if (klip === 'yuru' || klip === 'kos') await goruntu(`${k}-${klip}-serit`);
+      klipOlcum[klip] = { sure: p[0].sure, kare: t?.kare, enAltM: t ? Number(t.enAlt.toFixed(4)) : null, enAltS: t ? Number(t.enAltZaman.toFixed(3)) : null, boylar };
+      b.kanit(t !== null && Math.abs(t.enAlt) <= TABAN_IZNI,
+        `${k} ${klip}: ayakkabı tabanı en alt ${t ? (t.enAlt * 100).toFixed(1) : '?'} cm (0 ± 1 cm, ${t?.kare} kare)`);
+      if (klip !== 'bekle') await goruntu(`${k}-${klip}-serit`);
     }
     for (const oran of [0, 0.25, 0.5, 0.75]) {
       await ac(`${m}&klip=yuru&kare=${oran}&gorunum=yan`);

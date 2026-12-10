@@ -118,6 +118,38 @@ def _kutu_uv(q, n, karo):
     return ((q[0] if n[2] > 0 else -q[0]) / karo, q[1] / karo)
 
 
+def tac_kapi(g, tk, gz0, Z1, karo, kutle):
+    """Taç kapı: ön yüzde geçidi içine alan derin niş, nişin tepesi iki düz parçalı sivri kemer (v0 yaklaşımı);
+    geçit (kapı) nişin arka duvarında. Ölçüler saray-olculer.json model_v0.tac_kapi (tahmin)."""
+    H = tk['yukseklik']
+    a, b = tk['nis_x0'], tk['nis_x1']
+    m = (a + b) / 2
+    s, t = tk['nis_omuz'], tk['nis_tepe']
+    zb = Z1 - tk['nis_derinlik']
+    if not (tk['x0'] < a < tk['gecit_x0'] < tk['gecit_x1'] < b < tk['x1'] and tk['gecit_yukseklik'] < s < t < H and gz0 < zb < Z1):
+        raise ValueError(f'taç kapı ölçüleri tutarsız: {tk}')
+    # Nişin iki yanındaki ayaklar (tam derinlik)
+    kutle('tac_kapi_kuzey', (b, 0, gz0), (tk['x1'], H, Z1))
+    kutle('tac_kapi_guney', (tk['x0'], 0, gz0), (a, H, Z1))
+    # Nişin arkası: geçidin iki yanı ve lentosu
+    kutle('tac_kapi_arka_kuzey', (tk['gecit_x1'], 0, gz0), (b, H, zb))
+    kutle('tac_kapi_arka_guney', (a, 0, gz0), (tk['gecit_x0'], H, zb))
+    kutle('tac_kapi_lento', (tk['gecit_x0'], tk['gecit_yukseklik'], gz0), (tk['gecit_x1'], H, zb), carp_ad=False)
+    # Kemerin üstü (kavsara bloğu)
+    kutle('tac_kapi_kavsara', (a, t, zb), (b, H, Z1), carp_ad=False)
+    # Kemer köşelikleri: ön yüzde üçgen, altta nişe bakan eğik yüz (arka ve üst yüzler katı kütleye dayanır)
+    for x_dis in (a, b):
+        A_on, A_ar = (x_dis, s, Z1), (x_dis, s, zb)
+        B_on, B_ar = (m, t, Z1), (m, t, zb)
+        C_on = (x_dis, t, Z1)
+        if x_dis == a:
+            g.ucgen('tas', A_on, B_on, C_on, karo)
+            g.dortgen('tas', A_on, A_ar, B_ar, B_on, karo)
+        else:
+            g.ucgen('tas', A_on, C_on, B_on, karo)
+            g.dortgen('tas', B_on, B_ar, A_ar, A_on, karo)
+
+
 def model_kur(olculer):
     """saray-olculer.json → (görünen geometri, taban geometrisi, çarpışma kutuları, kullanılan tahminler)."""
     o = olculer['olculer']
@@ -159,14 +191,11 @@ def model_kur(olculer):
     h_on = T('birinci_avlu_kutle_yuksekligi')
 
     # Doğu cephesi duvarı ve taç kapı
-    tk = T('tac_kapi')                 # {x0, x1, derinlik, yukseklik, gecit_x0, gecit_x1, gecit_yukseklik}
+    tk = T('tac_kapi')                 # {x0, x1, derinlik, yukseklik, gecit_*, nis_*}
     gz0 = Z1 - tk['derinlik']
     kutle('dogu_duvari_kuzey', (tk['x1'], 0, av1[3]), (X1, h_dis, Z1))
     kutle('dogu_duvari_guney', (X0, 0, av1[3]), (tk['x0'], h_dis, Z1))
-    kutle('tac_kapi_kuzey', (tk['gecit_x1'], 0, gz0), (tk['x1'], tk['yukseklik'], Z1))
-    kutle('tac_kapi_guney', (tk['x0'], 0, gz0), (tk['gecit_x0'], tk['yukseklik'], Z1))
-    kutle('tac_kapi_ust', (tk['gecit_x0'], tk['gecit_yukseklik'], gz0), (tk['gecit_x1'], tk['yukseklik'], Z1), carp_ad=False)
-    # Taç kapının kemer boşluğu: geçidin iç yüzü kapı derinliğince; üstte sivri kemer yerine düz lento (v0)
+    tac_kapi(g, tk, gz0, Z1, karo_tas, kutle)
     # Birinci avlu çevresi
     kutle('birinci_avlu_kuzey', (av1[1], 0, av1[2]), (X1, h_on, av1[3]))
     kutle('birinci_avlu_guney', (X0, 0, av1[2]), (av1[0], h_on, av1[3]))
