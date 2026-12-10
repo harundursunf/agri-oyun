@@ -78,10 +78,10 @@
       }
     },
     "deriye_isle": {
-      "not": "sikistir.ts (araclar/model/deri.ts deriyeIsleBelge): parçanın gövdeye en_cok_uzaklik_m içindeki üçgenleri gövdenin UV'sine izdüşürülüp dokusu deri dokusuna yumuşak alfa ile boyanır. Kaş: MASK kesimiyle keskin siyah bir çıkartma gibi duruyordu; deride boyanır, parça GLB'den çıkarılır (renk: karakterin kas_rengi). Saç: kafa derisine yakın katman deriye boyanır; MASK'lı saçın alın çizgisi altında deri yerine saç rengi kalır, tırtıklı kesim yumuşar. kazanc: ince kılların ortalama alfası soluk kalmasın.",
+      "not": "sikistir.ts (araclar/model/deri.ts deriyeIsleBelge): parçanın gövdeye en_cok_uzaklik_m içindeki üçgenleri gövdenin UV'sine izdüşürülüp dokusu deri dokusuna yumuşak alfa ile boyanır. Kaş: MASK kesimiyle keskin siyah bir çıkartma gibi duruyordu; deride boyanır, parça GLB'den çıkarılır (renk: karakterin kas_rengi). Saç: kafa derisine yakın katman deriye boyanır; MASK'lı saçın alın çizgisi altında deri yerine saç rengi kalır, tırtıklı kesim yumuşar. kazanc: ince kılların ortalama alfası soluk kalmasın. ince_haric_m: bu kalınlıktan ince gövde parçalarına (kulak) saç işlenmez; short04 kulağın üstüne yaslandığı için kulak sırtında yine de hafif koyuluk kalıyor (2026-12-11 görüntüleri).",
       "parcalar": {
         "kaslar": { "en_cok_uzaklik_m": 0.012, "agirlik": 0.9, "kazanc": 2, "parcayi_sil": true },
-        "sac": { "en_cok_uzaklik_m": 0.025, "agirlik": 0.9, "kazanc": 1.3, "koyulastir": 0.85 }
+        "sac": { "en_cok_uzaklik_m": 0.025, "ince_haric_m": 0.02, "agirlik": 0.9, "kazanc": 1.3, "koyulastir": 0.85 }
       }
     }
   },

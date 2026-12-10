@@ -109,6 +109,10 @@ export async function tekRenkUygula(doc: Document, renkler: Record<string, numbe
 export interface DeriIsleme {
   /** Gövde yüzeyine en çok bu uzaklıktaki (m) üçgenler işlenir */
   en_cok_uzaklik_m: number;
+  /** Bu uzaklığa kadar alfa tam, ötesinde en_cok_uzaklik_m'ye doğru azalır */
+  tam_uzaklik_m?: number;
+  /** Bu kalınlıktan ince gövde parçalarına (kulak) işlenmez */
+  ince_haric_m?: number;
   /** Alfa çarpanı */
   agirlik: number;
   /** Sabit renk (0–1, sRGB); yoksa parçanın kendi dokusu */
@@ -146,7 +150,7 @@ export async function deriyeIsleBelge(doc: Document, isler: Record<string, DeriI
       const doku = ilkel.getMaterial()?.getBaseColorTexture();
       if (!doku) throw new Error(`deriye işleme: '${ad}' dokusuz`);
       const r = deriyeIsle(deri, govde, ilkelAgi(dugum, ilkel), await dokuOku(doku), {
-        enCokUzaklik: is.en_cok_uzaklik_m, agirlik: is.agirlik, renk: is.renk ?? null, koyulastir: is.koyulastir ?? 1, kazanc: is.kazanc ?? 1,
+        enCokUzaklik: is.en_cok_uzaklik_m, tamUzaklik: is.tam_uzaklik_m, inceHaric: is.ince_haric_m, agirlik: is.agirlik, renk: is.renk ?? null, koyulastir: is.koyulastir ?? 1, kazanc: is.kazanc ?? 1,
       });
       for (const k of ['ucgen', 'islenen', 'uzak', 'dikis', 'piksel'] as const) toplam[k] += r[k];
     }

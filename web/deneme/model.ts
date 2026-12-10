@@ -127,6 +127,9 @@ function isikKur(sahne: Scene, boyut: number): void {
   sahne.add(gunes);
   const zemin = new Mesh(new PlaneGeometry(boyut * 8, boyut * 8), new MeshStandardMaterial({ color: 0xb3a892, roughness: 1 }));
   zemin.rotation.x = -Math.PI / 2;
+  // Önizleme zemini modelin y = 0 yüzeyiyle (sarayın avlu döşemesi) aynı düzlemde olmasın: derinlik çakışması avluda
+  // şerit şerit görünüyordu. Karakterde 4 mm, sarayda ≈25 cm aşağıda.
+  zemin.position.y = -0.002 * boyut;
   zemin.receiveShadow = true;
   sahne.add(zemin);
 }

@@ -208,12 +208,13 @@ export class YakinIzgara {
     return [k[i * 3], k[i * 3 + 1], k[i * 3 + 2]];
   }
 
-  /** En yakın yüzey noktası (enCok içinde): üçgen, ağırlıklar, uzaklık, UV; yoksa null. */
-  bul(p: V3): { ucgen: number; agirlik: V3; uzaklik: number; uv: [number, number] } | null {
+  /** En yakın yüzey noktası (enCok içinde; haric'teki üçgenler sayılmaz): üçgen, ağırlıklar, uzaklık, UV; yoksa null. */
+  bul(p: V3, haric?: Set<number>): { ucgen: number; agirlik: V3; uzaklik: number; uv: [number, number] } | null {
     const l = this.hucreler.get(`${Math.floor(p[0] / this.hucre)},${Math.floor(p[1] / this.hucre)},${Math.floor(p[2] / this.hucre)}`);
     if (!l) return null;
     let en: { ucgen: number; agirlik: V3; uzaklik: number } | null = null;
     for (const t of l) {
+      if (haric?.has(t)) continue;
       const ix = this.ag.indis;
       const r = enYakinNokta(p, this.kose(ix[t * 3]), this.kose(ix[t * 3 + 1]), this.kose(ix[t * 3 + 2]));
       const d = Math.hypot(r.nokta[0] - p[0], r.nokta[1] - p[1], r.nokta[2] - p[2]);
@@ -228,11 +229,88 @@ export class YakinIzgara {
   }
 }
 
+/** Işın–üçgen kesişimi (Möller–Trumbore): ışın boyunca uzaklık ya da null. */
+export function isinUcgen(o: V3, d: V3, a: V3, b: V3, c: V3): number | null {
+  const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const p = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
+  const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+  if (Math.abs(det) < 1e-12) return null;
+  const t0 = [o[0] - a[0], o[1] - a[1], o[2] - a[2]];
+  const u = (t0[0] * p[0] + t0[1] * p[1] + t0[2] * p[2]) / det;
+  if (u < 0 || u > 1) return null;
+  const q = [t0[1] * e1[2] - t0[2] * e1[1], t0[2] * e1[0] - t0[0] * e1[2], t0[0] * e1[1] - t0[1] * e1[0]];
+  const v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det;
+  if (v < 0 || u + v > 1) return null;
+  return (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
+}
+
+/**
+ * İnce kanat gibi duran üçgenler (kulak, parmak): ağırlık merkezinden normal boyunca (iki yöne) giden ışın 'kalinlik'
+ * içinde gövdenin başka bir yüzeyine çarpıyorsa. Saç bu üçgenlere işlenmez: saç kartları kulağın üstüne yaslanıyor
+ * ve kulağı koyu boyuyordu.
+ */
+export function inceUcgenler(ag: UcgenAgi, kalinlik: number): Set<number> {
+  const k = ag.konum;
+  const kose = (i: number): V3 => [k[i * 3], k[i * 3 + 1], k[i * 3 + 2]];
+  const hucre = Math.max(kalinlik, 0.005);
+  const hucreler = new Map<string, number[]>();
+  const n = ag.indis.length / 3;
+  for (let t = 0; t < n; t++) {
+    const p = [kose(ag.indis[t * 3]), kose(ag.indis[t * 3 + 1]), kose(ag.indis[t * 3 + 2])];
+    const a = [0, 1, 2].map((e) => Math.floor(Math.min(p[0][e], p[1][e], p[2][e]) / hucre));
+    const b = [0, 1, 2].map((e) => Math.floor(Math.max(p[0][e], p[1][e], p[2][e]) / hucre));
+    for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z = a[2]; z <= b[2]; z++) {
+      const anahtar = `${x},${y},${z}`;
+      const l = hucreler.get(anahtar);
+      if (l) l.push(t);
+      else hucreler.set(anahtar, [t]);
+    }
+  }
+  const ince = new Set<number>();
+  for (let t = 0; t < n; t++) {
+    const [a, b, c] = [kose(ag.indis[t * 3]), kose(ag.indis[t * 3 + 1]), kose(ag.indis[t * 3 + 2])];
+    const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const nr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    const uz = Math.hypot(nr[0], nr[1], nr[2]);
+    if (uz < 1e-12) continue;
+    const o: V3 = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
+    // İki yön: üçgen sırası (dışa/içe bakış) ağdan ağa değişebilir
+    yon: for (const isaret of [-1, 1]) {
+      const d: V3 = [(isaret * nr[0]) / uz, (isaret * nr[1]) / uz, (isaret * nr[2]) / uz];
+      const son = [o[0] + d[0] * kalinlik, o[1] + d[1] * kalinlik, o[2] + d[2] * kalinlik];
+      const mn = [0, 1, 2].map((e) => Math.floor(Math.min(o[e], son[e]) / hucre));
+      const mx = [0, 1, 2].map((e) => Math.floor(Math.max(o[e], son[e]) / hucre));
+      const gorulen = new Set<number>();
+      for (let x = mn[0]; x <= mx[0]; x++) for (let y = mn[1]; y <= mx[1]; y++) for (let z = mn[2]; z <= mx[2]; z++) {
+        for (const u of hucreler.get(`${x},${y},${z}`) ?? []) {
+          if (u === t || gorulen.has(u)) continue;
+          gorulen.add(u);
+          const h = isinUcgen(o, d, kose(ag.indis[u * 3]), kose(ag.indis[u * 3 + 1]), kose(ag.indis[u * 3 + 2]));
+          if (h !== null && h > 1e-4 && h <= kalinlik) {
+            ince.add(t);
+            break yon;
+          }
+        }
+      }
+    }
+  }
+  return ince;
+}
+
 // ───────────── deriye işleme ─────────────
 
 export interface DeriAyari {
   /** Gövde yüzeyine en çok bu uzaklıktaki (m) köşeler izdüşürülür; üç köşesi de içindeyse üçgen işlenir. */
   enCokUzaklik: number;
+  /**
+   * Bu uzaklığa (m) kadar alfa tam, ötesinde enCokUzaklik'e doğru doğrusal azalır (varsayılan enCokUzaklik: azalma
+   * yok). Saçın kafa derisinden uzak katmanları kulak gibi çıkıntılara koyu leke bırakmasın.
+   */
+  tamUzaklik?: number;
+  /** Bu kalınlıktan (m) ince gövde parçalarına (kulak, parmak) işlenmez; yoksa her yere işlenir */
+  inceHaric?: number;
   /** Sabit renk (0–1, sRGB); yoksa kaynak dokunun rengi */
   renk?: number[] | null;
   /** Kaynak rengi bu oranla koyulaştırılır (1 = olduğu gibi) */
@@ -282,21 +360,24 @@ export function govdeUvOrani(ag: UcgenAgi): number {
  */
 export function deriyeIsle(deri: Goruntu, govde: UcgenAgi, kaynak: UcgenAgi, kaynakDoku: Goruntu, ayar: DeriAyari): DeriSonucu {
   const izgara = new YakinIzgara(govde, Math.max(0.01, ayar.enCokUzaklik * 2), ayar.enCokUzaklik);
+  const haric = ayar.inceHaric ? inceUcgenler(govde, ayar.inceHaric) : undefined;
   const enCokOran = govdeUvOrani(govde) * (ayar.dikisKati ?? 3);
   const W = deri.en;
   const H = deri.boy;
   const katmanA = new Float32Array(W * H);
   const katmanR = new Uint8ClampedArray(W * H * 3);
   const sonuc: DeriSonucu = { ucgen: kaynak.indis.length / 3, islenen: 0, uzak: 0, dikis: 0, piksel: 0 };
-  const izdusum = new Map<number, [number, number] | null>();
+  const izdusum = new Map<number, [number, number, number] | null>();
   const kk = kaynak.konum;
   const izdus = (i: number) => {
     if (!izdusum.has(i)) {
-      const r = izgara.bul([kk[i * 3], kk[i * 3 + 1], kk[i * 3 + 2]]);
-      izdusum.set(i, r ? r.uv : null);
+      const r = izgara.bul([kk[i * 3], kk[i * 3 + 1], kk[i * 3 + 2]], haric);
+      izdusum.set(i, r ? [r.uv[0], r.uv[1], r.uzaklik] : null);
     }
     return izdusum.get(i)!;
   };
+  const tam = Math.min(ayar.tamUzaklik ?? ayar.enCokUzaklik, ayar.enCokUzaklik);
+  const solma = (u: number) => (u <= tam ? 1 : Math.max(0, 1 - (u - tam) / Math.max(1e-9, ayar.enCokUzaklik - tam)));
   const koyu = ayar.koyulastir ?? 1;
   const kazanc = ayar.kazanc ?? 1;
   const n = Math.max(1, Math.round(ayar.altOrnek ?? 4));
@@ -308,7 +389,7 @@ export function deriyeIsle(deri: Goruntu, govde: UcgenAgi, kaynak: UcgenAgi, kay
       sonuc.uzak++;
       continue;
     }
-    const d = g as [number, number][];
+    const d = g as [number, number, number][];
     let dikis = false;
     for (let j = 0; j < 3; j++) {
       const a = ix[j];
@@ -348,7 +429,7 @@ export function deriyeIsle(deri: Goruntu, govde: UcgenAgi, kaynak: UcgenAgi, kay
             const w2 = 1 - w0 - w1;
             if (w0 < e || w1 < e || w2 < e) continue;
             const s = ornekle(kaynakDoku, ku[0][0] * w0 + ku[1][0] * w1 + ku[2][0] * w2, ku[0][1] * w0 + ku[1][1] * w1 + ku[2][1] * w2);
-            const a = s[3] / 255;
+            const a = (s[3] / 255) * solma(d[0][2] * w0 + d[1][2] * w1 + d[2][2] * w2);
             say++;
             ta += a;
             for (let c = 0; c < 3; c++) tr[c] += s[c] * a;

@@ -1,7 +1,7 @@
 // doku.ts: logo yaması, tek renk, en yakın nokta ve deriye işleme (P7).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { deriyeIsle, enYakinNokta, govdeUvOrani, ornekle, tekRenk, yamaUygula, YakinIzgara, type Goruntu, type UcgenAgi } from './doku.ts';
+import { deriyeIsle, enYakinNokta, govdeUvOrani, inceUcgenler, isinUcgen, ornekle, tekRenk, yamaUygula, YakinIzgara, type Goruntu, type UcgenAgi } from './doku.ts';
 
 function goruntu(en: number, boy: number, renk: (x: number, y: number) => number[]): Goruntu {
   const veri = new Uint8Array(en * boy * 4);
@@ -127,4 +127,38 @@ test('deriyeIsle: üst üste binen üçgenler iki kez koyulaştırmaz (katmanda 
   deriyeIsle(deri, kare(), iki, yari, { enCokUzaklik: 0.01, agirlik: 1 });
   const p = piksel(deri, 12, 6);
   assert.ok(Math.abs(p[0] - 200 * (1 - 128 / 255)) <= 1, String(p));
+});
+
+test('isinUcgen ve inceUcgenler: ince kanat (iki yüzü 5 mm arayla) işaretlenir, kalın kutu işaretlenmez', () => {
+  assert.equal(isinUcgen([0.2, 0.2, 1], [0, 0, -1], [0, 0, 0], [1, 0, 0], [0, 1, 0]), 1);
+  assert.equal(isinUcgen([2, 2, 1], [0, 0, -1], [0, 0, 0], [1, 0, 0], [0, 1, 0]), null);
+  // iki paralel kare: z = 0 (yukarı bakar) ve z = −0,005 (aşağı bakar) → ince; 10 cm arayla → değil
+  const kanat = (ara: number): UcgenAgi => ({
+    konum: [0, 0, 0, 0.1, 0, 0, 0.1, 0.1, 0, 0, 0.1, 0, 0, 0, -ara, 0.1, 0, -ara, 0.1, 0.1, -ara, 0, 0.1, -ara],
+    uv: new Array(16).fill(0),
+    indis: [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6],
+  });
+  assert.deepEqual([...inceUcgenler(kanat(0.005), 0.015)].sort(), [0, 1, 2, 3]);
+  assert.equal(inceUcgenler(kanat(0.1), 0.015).size, 0);
+});
+
+test('deriyeIsle: tamUzaklik ötesinde alfa azalır, inceHaric ince parçaya işlemez', () => {
+  const kirmizi = goruntu(4, 4, () => [255, 0, 0, 255]);
+  const parca = (z: number): UcgenAgi => ({
+    konum: [0.25, 0.25, z, 0.75, 0.25, z, 0.75, 0.75, z, 0.25, 0.75, z], uv: [0, 0, 1, 0, 1, 1, 0, 1], indis: [0, 1, 2, 0, 2, 3],
+  });
+  const d1 = goruntu(32, 32, () => [0, 0, 0, 255]);
+  deriyeIsle(d1, kare(), parca(0.015), kirmizi, { enCokUzaklik: 0.02, tamUzaklik: 0.01, agirlik: 1 });
+  assert.ok(Math.abs(piksel(d1, 16, 16)[0] - 128) <= 2, String(piksel(d1, 16, 16)));   // yarı yolda yarı alfa
+  const d2 = goruntu(32, 32, () => [0, 0, 0, 255]);
+  deriyeIsle(d2, kare(), parca(0.005), kirmizi, { enCokUzaklik: 0.02, tamUzaklik: 0.01, agirlik: 1 });
+  assert.equal(piksel(d2, 16, 16)[0], 255);
+  // gövdeyi 5 mm arayla iki katlı kanat yap: ince → işlenmez
+  const govde: UcgenAgi = {
+    konum: [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, -0.005, 1, 0, -0.005, 1, 1, -0.005, 0, 1, -0.005],
+    uv: [0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], indis: [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6],
+  };
+  const r = deriyeIsle(goruntu(32, 32, () => [0, 0, 0, 255]), govde, parca(0.003), kirmizi, { enCokUzaklik: 0.006, agirlik: 1, inceHaric: 0.015 });
+  assert.equal(r.islenen, 0);
+  assert.equal(r.uzak, 2);
 });
