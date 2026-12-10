@@ -54,7 +54,12 @@ export interface GlbOzeti {
   ucgen: number;
   cizim: number;
   parcalar: ParcaOzeti[];
+  /** Deri başına eklem sayısı (meshopt nicemlemesi her ağa ayrı deri verir; eklemler ortaktır) */
   eklem: number[];
+  /** Bütün derilerdeki farklı eklem düğümü sayısı */
+  ortakEklem: number;
+  /** Bütün deriler aynı eklem listesini mi kullanıyor */
+  eklemlerAyni: boolean;
   etkiEnCok: number;
   klipler: { ad: string; sure: number; kanal: number }[];
   dokular: { ad: string; mime: string; en: number; boy: number; bayt: number }[];
@@ -174,6 +179,9 @@ export async function glbIncele(yol: string): Promise<GlbOzeti> {
     cizim: parcalar.length,
     parcalar,
     eklem: kok.listSkins().map((s) => s.listJoints().length),
+    ortakEklem: new Set(kok.listSkins().flatMap((s) => s.listJoints())).size,
+    eklemlerAyni: kok.listSkins().every((s, _, l) => s.listJoints().length === l[0].listJoints().length
+      && s.listJoints().every((j, i) => j === l[0].listJoints()[i])),
     etkiEnCok,
     klipler,
     dokular,
@@ -243,8 +251,12 @@ export async function denetle(yol: string, butceAdi: string, butce: Butce): Prom
     h(o.gpuDokuMb <= butce.gpu_doku_ktx2_en_cok_mb, `GPU doku ${o.gpuDokuMb} MB > ${butce.gpu_doku_ktx2_en_cok_mb} MB`);
   }
   if (butce.eklem !== undefined) {
-    h(o.eklem.length === 1, `deri sayısı ${o.eklem.length} (1 bekleniyordu)`);
-    h(o.eklem[0] === butce.eklem, `eklem ${o.eklem[0]} ≠ ${butce.eklem}`);
+    // gltf-transform meshopt nicemlemesi, ters bağ matrislerine ağın nicemleme dönüşümünü katar; bu yüzden her
+    // iskeletli ağın kendi derisi olur. Denetlenen: hepsi aynı eklem düğümlerini aynı sırayla kullanır.
+    olcum.ortakEklem = o.ortakEklem;
+    h(o.eklem.length >= 1, 'deri yok');
+    h(o.eklemlerAyni, 'deriler farklı eklemler kullanıyor');
+    h(o.ortakEklem === butce.eklem, `eklem ${o.ortakEklem} ≠ ${butce.eklem}`);
   }
   if (butce.etki_en_cok !== undefined) h(o.etkiEnCok <= butce.etki_en_cok, `köşe başına etki ${o.etkiEnCok} > ${butce.etki_en_cok}`);
   if (butce.alfa_kipleri) {

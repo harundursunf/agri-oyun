@@ -21,7 +21,6 @@
 #   10. GLB dışa aktarılır (ACTIONS, tek iskelet, zorla örnekleme, köşe başına 4 etki).
 #   11. GLB geri okunur, bilgi.json yazılır; 53 eklem ve 4 klip yoksa HATA.
 import bpy, sys, os, json, time, math, re, importlib, importlib.util, zipfile, copy
-from mathutils import Vector
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BURASI)
@@ -75,6 +74,7 @@ yaz('UAL1:', len(KAYNAK.animasyonlar), 'klip')
 mh.hazirla(VARLIK)
 OS = mh.servis(('objectservice', 'ObjectService'))
 ES = mh.servis(('exportservice', 'ExportService'))
+AS = mh.servis(('assetservice', 'AssetService'))
 GOP = importlib.import_module(mh.PAKET + '.entities.objectproperties').GeneralObjectProperties
 MPFB_VERI = os.path.join(os.path.dirname(importlib.import_module(mh.PAKET).__file__), 'data')
 with open(os.path.join(MPFB_VERI, 'poses', 'game_engine_fk', 't-pose.json'), encoding='utf-8') as f:
@@ -129,6 +129,16 @@ def insan_kur(kid, proxy, ad):
     hi['eyes_material_type'] = ORTAK['malzeme_tipi']
     hi['clothes_material_type'] = ORTAK['malzeme_tipi']
     hi['name'] = ad
+    # Göz rengi: low-poly gözün kendi malzemesi yerine paketteki başka bir göz malzemesi (MPFB alternative_materials,
+    # anahtar mhclo uuid'si). Bulunamazsa üretim durur.
+    if ORTAK.get('goz_malzemesi'):
+        goz_yolu = AS.find_asset_absolute_path(hi['eyes'], 'eyes')
+        with open(goz_yolu, encoding='utf-8') as f:
+            uuid = next((s.split()[1] for s in f if s.startswith('uuid ')), None)
+        malzeme = ORTAK['goz_malzemesi'] + '.mhmat'
+        if not uuid or not AS.find_asset_absolute_path(malzeme, 'eyes'):
+            raise RuntimeError(f'göz malzemesi atanamadı: uuid={uuid}, {malzeme}')
+        hi['alternative_materials'] = {uuid: malzeme}
     ayar = mh.HS.get_default_deserialization_settings()
     ayar.update(subdiv_levels=int(ORTAK.get('alt_bolum', 0)), material_instances='NEVER', load_clothes=True)
     yaz('kuruluyor', ad, json.dumps({x: hi[x] for x in ('rig', 'proxy', 'eyes', 'eyebrows', 'eyelashes', 'hair', 'clothes', 'skin_mhmat')}))
@@ -408,6 +418,12 @@ for kid, proxy in isler:
             if mod.type not in ('ARMATURE',):
                 yaz('uyarı: beklenmeyen değiştirici', p, mod.type, mod.name)
         malzeme_duzelt(o, p, p in ORTAK['alfa']['maske'])
+    if ORTAK.get('goz_malzemesi'):
+        goz = next(o for o, p in parca_adi.items() if p == 'gozler')
+        resimler = [n.image.name for s_ in goz.material_slots for n in s_.material.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]
+        yaz('göz dokuları:', resimler)
+        if not any(ORTAK['goz_malzemesi'] in r for r in resimler):
+            raise RuntimeError(f'{ad}: göz malzemesi {ORTAK["goz_malzemesi"]} uygulanmadı ({resimler})')
     # 7–9. animasyon
     for pb in rig.pose.bones:
         pb.rotation_mode = 'QUATERNION'

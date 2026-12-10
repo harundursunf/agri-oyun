@@ -4,6 +4,8 @@
   "ortak": {
     "iskelet": "game_engine",
     "goz": "low-poly",
+    "goz_malzemesi": "brownlight",
+    "goz_notu": "Paketteki 'brown' gözün irisi kırmızıya çalıyor (yakın görüntüde göz kanlı görünüyordu); 'brownlight' (ela) seçildi. MPFB alternative_materials ile atanır.",
     "dis": null,
     "dil": null,
     "malzeme_tipi": "GAMEENGINE",
@@ -17,9 +19,9 @@
     },
     "tpoz_klibi": "A_TPose",
     "alfa": {
-      "not": "MASK parçalar (saç, kaş, kirpik) Blender'da Math ROUND ile 0,5 eşiğiyle çıkar; ince tel dokularında eşik sikistir.ts'te düşürülür. Diğer parçalar OPAQUE ve tek yüzlü.",
+      "not": "MASK parçalar (saç, kaş, kirpik) Blender'da Math ROUND ile 0,5 eşiğiyle çıkar; kaşta eşik sikistir.ts'te 0,45'e indirilir (0,35'te kaş ve kirpik kalın ve kara görünüyordu). Diğer parçalar OPAQUE ve tek yüzlü.",
       "maske": ["sac", "kaslar", "kirpikler"],
-      "esik": { "sac": 0.5, "kaslar": 0.35, "kirpikler": 0.35 }
+      "esik": { "sac": 0.5, "kaslar": 0.45, "kirpikler": 0.5 }
     },
     "puruzluluk": {
       "not": "Principled BSDF pürüzlülüğü (görsel seçim); metalik hep 0.",
@@ -74,14 +76,14 @@
         "race": { "caucasian": 0.8, "asian": 0.1, "african": 0.1 }
       },
       "ten": "young_caucasian_male",
-      "sac": "short02",
+      "sac": "short04",
       "kas": "eyebrow001",
       "kirpik": "eyelashes01",
       "giysiler": [
         { "varlik": "male_casualsuit06", "parca": "giysi" },
         { "varlik": "shoes02", "parca": "ayakkabi" }
       ],
-      "not": "Beyaz tişört ve kot pantolon (male_casualsuit06), gri spor ayakkabı (shoes02), kısa saç (short02). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
+      "not": "Beyaz tişört ve kot pantolon (male_casualsuit06), gri spor ayakkabı (shoes02), kısa siyah saç (short04; short02 ile üçgen bütçesi 16k'yı aşıyordu: 16.536). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
     }
   }
 }
