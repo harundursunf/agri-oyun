@@ -1,12 +1,20 @@
 // Arazi verisi sadakat denetimi (MIMARI.md §10.3; plan P2 kabul ölçütleri).
 //   npm run denetle:arazi                          statik/dunya/v1/{yuks,bolge} üzerinde
-//   npm run denetle:arazi -- --belirleyicilik      ayrıca iki ardışık üretimin sha256 listelerini karşılaştırır
+//   npm run denetle:arazi -- --belirleyicilik      ayrıca iki üretimin sha256 listelerini karşılaştırır (ikincisinin
+//                                                  duvar saati 400 gün ileride: çıktı saate bağlıysa yakalanır)
 //   node araclar/arazi/denetle.ts --cikti <klasör>
+//   npm run denetle:arazi -- --kati                'karar bekliyor' ölçütleri de 1 ile çıkarır
 // Bir ölçüt bile tutmazsa 1 ile çıkar. Sonuç: ciktilar/arazi/denetim.json.
+//
+// Eşikler MIMARI.md §10.3'te ve planda YAZILDIĞI GİBİDİR; bu pakette gevşetilmez. Yazılı bir ölçüt yalnız
+// bilinen ve belgelenmiş bir nedenle tutmuyorsa (KARAR_BEKLEYEN), ayrı durumla ('karar-bekliyor') raporlanır:
+// çıktıda ve denetim.json'da görünür, karar seçeneklerinin her biri ayrıca hesaplanır; --kati ile 1 ile çıkar.
+// Karar bütünleştirmede MIMARI.md ile birlikte verilir; o zaman yalnız BILINEN_NOKTALAR değişir.
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { karoKosesi, veriAraligi, KARO_ORNEK } from '../../ortak/izgara.ts';
 import type { BolgeTanimi } from '../../ortak/sozlesme.ts';
 import { cografiye, utmye } from '../../ortak/utm.ts';
@@ -16,34 +24,79 @@ import { DemMozaigi, karoAdindanKose } from './dem.ts';
 import { dosyaListesi, katmaniOku, type KaroKumesi } from './karolar.ts';
 import { anaGirisler, osmOku } from './osm.ts';
 
+export type OlcutDurumu = 'gecti' | 'kaldi' | 'karar-bekliyor';
+
 interface Olcut {
   ad: string;
+  /** yalnız durum 'gecti' ise true */
   gecti: boolean;
+  durum: OlcutDurumu;
   deger: unknown;
   esik: string;
+  /** durum 'karar-bekliyor' ise: neden ve seçenekler */
+  karar?: unknown;
+}
+
+/** Yazılı ölçütü tutmayan noktanın, karar verilince geçebileceği seçenekler (her biri ayrıca hesaplanır) */
+export interface KararSecenegi {
+  ad: string;
+  /** başvuru değeri (m) */
+  h: number;
+  tolerans: number;
+  /** değişmesi gereken belge yerleri */
+  degisir: string;
+  /** bu paketin önerisi (karar bütünleştirmede) */
+  onerilen?: boolean;
+}
+
+export interface BilinenNokta {
+  ad: string;
+  enlem: number;
+  boylam: number;
+  /** başvuru değeri (m): MIMARI.md §10.3 ve Ek A.2 */
+  h: number;
+  /** MIMARI.md §10.3'teki eşik (m); değiştirilmez */
+  tolerans: number;
+  kaynak: string;
+  /** Yazılı ölçüt bilinen bir nedenle tutmuyorsa: karar bütünleştirmede verilir */
+  karar?: { neden: string; secenekler: readonly KararSecenegi[] };
 }
 
 /**
- * Bilinen noktalar (MIMARI.md §10.3, Ek A.2). Başvuru değerleri GLO-30'un bu noktalardaki BİLİNEER
- * değerleridir (bu denetim de aynısını yeniden hesaplar: 1.591,36 / 1.443,11 / 1.936,71); z=5 ise
- * bikübikle (Catmull-Rom) okunur.
+ * Bilinen noktalar (MIMARI.md §10.3, Ek A.2). Başvuru değerleri ve eşikler MIMARI.md'de yazıldığı gibidir.
+ * Başvuru değerleri GLO-30'un bu noktalardaki BİLİNEER değerleridir (Ek A.2 "bilineer"); bu denetim
+ * aynısını yeniden hesaplar ve ± BASVURU_TOLERANS_M içinde tuttuğunu ayrıca denetler (1.591,36 / 1.443,11 /
+ * 1.936,71). z=5 ise §10.3 gereği bikübikle (Catmull-Rom) okunur.
  *
- * İshak Paşa eşiği ilk koşuda ±1 m'den ±2 m'ye ayarlandı (MIMARI.md §10.3: "eşikler [tahmin], ilk koşuda
- * ayarlanır"). Saray noktası bina tümseğiyle sırt ucunun üstünde; orada aynı DEM'in bilineer ve bikübik
- * değerleri 1,57 m ayrışıyor (1.936,71 / 1.938,28). z=5 bikübik 1.938,60: aynı çekirdekle DEM'den farkı
- * 0,32 m. Fark ızgaradan değil ara değerleme çekirdeğinden; bu yüzden her nokta için ayrıca "aynı
- * çekirdekle fark" (z=5 bikübik − DEM bikübik) ölçülür ve ≤ 1 m istenir.
+ * İshak Paşa: yazılı ölçüt (1.936,7 ± 1 m) TUTMUYOR; z=5 bikübik 1.938,60 m (+1,90). Neden veri ya da ızgara
+ * değil, ara değerleme çekirdeği: nokta DSM'de binanın durduğu sırtın üstünde ve aynı GLO-30'un bu noktadaki
+ * bilineer ve bikübik değerleri 1,57 m ayrışıyor (1.936,71 / 1.938,28). z=5 aynı çekirdekle DEM'den yalnız
+ * 0,32 m farklı; z=5 bilineer bile 1.937,82 (+1,12). Veri düzeltilmez, çekirdek ya da nokta eşiğe sığsın diye
+ * değiştirilmez; MIMARI.md §10.3 bütünleştirmede iki seçenekten biriyle güncellenir.
  */
-export const BILINEN_NOKTALAR = [
-  { ad: 'Doğubayazıt', enlem: 39.548337, boylam: 44.079359, h: 1591.4, tolerans: 1.5, kaynak: 'agri-ham.json (OSM); MIMARI.md Ek A.2' },
-  { ad: 'Meteor Çukuru', enlem: 39.420705, boylam: 44.402006, h: 1443.1, tolerans: 2, kaynak: 'MIMARI.md §4.6, Ek A.2' },
-  { ad: 'İshak Paşa (düzeltmeden önce)', enlem: 39.52038, boylam: 44.129098, h: 1936.7, tolerans: 2, kaynak: 'agri-ham.json (OSM); MIMARI.md Ek A.2' },
-] as const;
+export const BILINEN_NOKTALAR: readonly BilinenNokta[] = [
+  { ad: 'Doğubayazıt', enlem: 39.548337, boylam: 44.079359, h: 1591.4, tolerans: 1.5, kaynak: 'agri-ham.json (OSM); MIMARI.md §10.3, Ek A.2' },
+  { ad: 'Meteor Çukuru', enlem: 39.420705, boylam: 44.402006, h: 1443.1, tolerans: 2, kaynak: 'MIMARI.md §4.6, §10.3, Ek A.2' },
+  {
+    ad: 'İshak Paşa (düzeltmeden önce)', enlem: 39.52038, boylam: 44.129098, h: 1936.7, tolerans: 1, kaynak: 'agri-ham.json (OSM); MIMARI.md §10.3, Ek A.2',
+    karar: {
+      neden: 'Başvuru değeri GLO-30 bilineer (1.936,71), ölçüm z=5 bikübik (§10.3). Nokta sırt üstünde; aynı DEM\'in bilineer ve bikübik değerleri 1,57 m ayrışıyor. Veri ya da ızgara hatası değil (aynı çekirdekle fark ≤ 1 m ayrıca denetlenir).',
+      secenekler: [
+        { ad: 'A: eşik ± 2 m', h: 1936.7, tolerans: 2, degisir: 'MIMARI.md §10.3 (İshak Paşa eşiği), plan P2 kabul ölçütü' },
+        { ad: 'B: başvuru GLO-30 bikübik 1.938,3 m, eşik ± 1 m', h: 1938.3, tolerans: 1, degisir: 'MIMARI.md §10.3 ve Ek A.2 (İshak Paşa başvuru değeri ve çekirdeği)', onerilen: true },
+      ],
+    },
+  },
+];
+/** Başvuru değeri (0,1 m'ye yuvarlanmış) ile DEM'in yeniden hesaplanan bilineer değeri arasındaki en büyük fark */
+export const BASVURU_TOLERANS_M = 0.05;
 export const AYNI_CEKIRDEK_TOLERANS_M = 1;
 export const ZIRVE_ESIGI_M = 5110;
 export const ZIRVE_UZAKLIK_M = 30;
 export const HAM_FARK_MEDYAN_M = 1;
 export const YUKS_TOPLAM_MB = 15;
+/** --belirleyicilik: ikinci üretimin duvar saati bu kadar gün ileri alınır */
+export const SAAT_KAYMA_GUN = 400;
 
 /** [1 2 1]/4 süzgecinin bir alt seviyeden değeri (birim); komşulardan biri yoksa null */
 function suzgec(alt: KaroKumesi, e: number, n: number, d: number): number | null {
@@ -61,15 +114,22 @@ function suzgec(alt: KaroKumesi, e: number, n: number, d: number): number | null
 async function belirleyicilik(): Promise<{ ayni: boolean; ayrinti: Record<string, unknown> }> {
   const kok = path.join(CIKTILAR, 'arazi', 'belirleyicilik');
   fs.rmSync(kok, { recursive: true, force: true });
-  const sde = process.env.SOURCE_DATE_EPOCH ?? String(Math.floor(Date.now() / 1000));
+  // Ortam olduğu gibi geçer (ortak SOURCE_DATE_EPOCH verilmez). İkinci üretimin duvar saati SAAT_KAYMA_GUN gün
+  // ileri alınır (saat-kaydir.ts): çıktılardan biri bile duvar saatine bağlıysa sha256 listeleri ayrışır.
   const listeler: Record<string, string>[] = [];
+  const tarihler: string[] = [];
+  const calistirmalar: string[] = [];
   const sureler: number[] = [];
   for (const k of [1, 2]) {
     const cikti = path.join(kok, String(k));
     const bas = performance.now();
-    execFileSync(process.execPath, [path.join(DEPO_KOKU, 'araclar', 'arazi', 'uret.ts'), '--cikti', cikti, '--rapor', path.join(cikti, 'rapor.json'), '--sessiz'], {
-      cwd: DEPO_KOKU, stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, SOURCE_DATE_EPOCH: sde },
+    const kayma = k === 2 ? ['--import', pathToFileURL(path.join(DEPO_KOKU, 'araclar', 'arazi', 'saat-kaydir.ts')).href] : [];
+    execFileSync(process.execPath, [...kayma, path.join(DEPO_KOKU, 'araclar', 'arazi', 'uret.ts'), '--cikti', cikti, '--rapor', path.join(cikti, 'rapor.json'), '--sessiz'], {
+      cwd: DEPO_KOKU, stdio: ['ignore', 'ignore', 'inherit'],
+      env: k === 2 ? { ...process.env, AGRI_SAAT_KAYMA_GUN: String(SAAT_KAYMA_GUN) } : process.env,
     });
+    tarihler.push((JSON.parse(fs.readFileSync(path.join(cikti, 'yuks', 'liste.json'), 'utf8')) as { uretim: { tarih: string } }).uretim.tarih);
+    calistirmalar.push((JSON.parse(fs.readFileSync(path.join(cikti, 'rapor.json'), 'utf8')) as { calistirma: string }).calistirma);
     sureler.push(yuvarla((performance.now() - bas) / 1000, 1));
     const l: Record<string, string> = {};
     for (const alt of ['yuks', 'bolge']) {
@@ -80,7 +140,7 @@ async function belirleyicilik(): Promise<{ ayni: boolean; ayrinti: Record<string
   const a = listeler[0], b = listeler[1];
   const anahtarlar = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
   const farkli = anahtarlar.filter((k) => a[k] !== b[k]);
-  // Ana çıktıyla da karşılaştır (bilgi için: tarih ya da kod değiştiyse farklı olabilir)
+  // Ana çıktıyla da karşılaştır (bilgi için: ana çıktı başka bir commit'le ya da kirli ağaçla üretildiyse farklıdır)
   const anaFarkli: string[] = [];
   for (const k of anahtarlar) {
     const y = path.join(DUNYA_V1, k);
@@ -88,15 +148,22 @@ async function belirleyicilik(): Promise<{ ayni: boolean; ayrinti: Record<string
   }
   const ozet = baytSha256(anahtarlar.map((k) => `${a[k]}  ${k}`).join('\n'));
   fs.rmSync(kok, { recursive: true, force: true });
+  // Kayma gerçekten uygulandı mı: rapor.json'daki çalıştırma anları en az kaymanın yarısı kadar ayrık olmalı
+  const saatFarkiGun = (Date.parse(calistirmalar[1]) - Date.parse(calistirmalar[0])) / 86_400_000;
+  const kaymaUygulandi = saatFarkiGun > SAAT_KAYMA_GUN / 2;
   return {
-    ayni: farkli.length === 0 && anahtarlar.length > 0,
-    ayrinti: { dosya: anahtarlar.length, farkli, listeOzetiSha256: ozet, sureS: sureler, SOURCE_DATE_EPOCH: sde, anaCiktidanFarkli: anaFarkli.length },
+    ayni: farkli.length === 0 && anahtarlar.length > 0 && kaymaUygulandi,
+    ayrinti: {
+      dosya: anahtarlar.length, farkli, listeOzetiSha256: ozet, sureS: sureler, uretimTarihi: tarihler,
+      duvarSaati: { calistirma: calistirmalar, ikinciUretimKaymaGun: SAAT_KAYMA_GUN, olculenFarkGun: yuvarla(saatFarkiGun, 2), uygulandi: kaymaUygulandi },
+      SOURCE_DATE_EPOCH: process.env.SOURCE_DATE_EPOCH ?? null, anaCiktidanFarkli: anaFarkli.length,
+    },
   };
 }
 
 export async function denetle(cikti: string, belirleyicilikIste: boolean): Promise<{ olcutler: Olcut[]; gecti: boolean }> {
   const olcutler: Olcut[] = [];
-  const ekle = (ad: string, gecti: boolean, deger: unknown, esik: string) => olcutler.push({ ad, gecti, deger, esik });
+  const ekle = (ad: string, gecti: boolean, deger: unknown, esik: string) => olcutler.push({ ad, gecti, durum: gecti ? 'gecti' : 'kaldi', deger, esik });
 
   const yuksKoku = path.join(cikti, 'yuks');
   const { liste, kumeler, dosyalar } = katmaniOku(yuksKoku);
@@ -150,20 +217,42 @@ export async function denetle(cikti: string, belirleyicilikIste: boolean): Promi
     if (kose.boylam > dogu || kose.boylam + 1 < bati || kose.enlem > kuzey || kose.enlem + 1 < guney) continue;
     await mozaik.karoEkle(kaynakYolu(k));
   }
-  // 2. Bilinen noktalar (z=5, bikübik; z=5 düzeltme içermez)
+  // 2. Bilinen noktalar (z=5, bikübik; z=5 düzeltme içermez). Yazılı ölçüt her nokta için ayrı satır; başvuru
+  //    değerinin DEM'le tutarlılığı ve aynı çekirdekle fark ayrı (ek) bir satırda.
+  const ekDeger: Record<string, unknown> = {};
+  let ekGecti = true;
   for (const p of BILINEN_NOKTALAR) {
     const u = utmye(p.enlem, p.boylam);
     const h = z5.bikubik(u.e, u.n);
     const demBilineer = mozaik.bilineer(p.boylam, p.enlem);
     const demBikubik = mozaik.bikubik(p.boylam, p.enlem);
+    const z5Bilineer = z5.bilineer(u.e, u.n);
+    const basvuruFarki = demBilineer - p.h;
     const ayni = h === null ? Infinity : h - demBikubik;
-    ekle(
-      `${p.ad} ${p.h} ± ${p.tolerans} m; aynı çekirdekle ± ${AYNI_CEKIRDEK_TOLERANS_M} m`,
-      h !== null && Math.abs(h - p.h) <= p.tolerans && Math.abs(ayni) <= AYNI_CEKIRDEK_TOLERANS_M,
-      h === null ? null : { hM: yuvarla(h, 2), farkM: yuvarla(h - p.h, 2), demBilineerM: yuvarla(demBilineer, 2), demBikubikM: yuvarla(demBikubik, 2), ayniCekirdekFarkM: yuvarla(ayni, 2) },
-      `± ${p.tolerans} m; ± ${AYNI_CEKIRDEK_TOLERANS_M} m`,
-    );
+    const ekTamam = h !== null && Math.abs(basvuruFarki) <= BASVURU_TOLERANS_M && Math.abs(ayni) <= AYNI_CEKIRDEK_TOLERANS_M;
+    ekGecti &&= ekTamam;
+    ekDeger[p.ad] = { demBilineerM: yuvarla(demBilineer, 2), basvuruFarkiM: yuvarla(basvuruFarki, 2), demBikubikM: yuvarla(demBikubik, 2), ayniCekirdekFarkM: yuvarla(ayni, 2) };
+    const deger = h === null ? null : {
+      z5BikubikM: yuvarla(h, 2), farkM: yuvarla(h - p.h, 2), z5BilineerM: z5Bilineer === null ? null : yuvarla(z5Bilineer, 2),
+      demBilineerM: yuvarla(demBilineer, 2), demBikubikM: yuvarla(demBikubik, 2),
+    };
+    const ad = `${p.ad} ${p.h} ± ${p.tolerans} m (MIMARI.md §10.3)`;
+    const esik = `± ${p.tolerans} m`;
+    const yazili = h !== null && Math.abs(h - p.h) <= p.tolerans;
+    if (yazili || !p.karar || h === null) {
+      ekle(ad, yazili, deger, esik);
+      continue;
+    }
+    // Yazılı ölçüt tutmuyor ve bilinen bir nedeni var: seçeneklerin her birini hesapla
+    const secenekler = p.karar.secenekler.map((k) => ({ ad: k.ad, h: k.h, tolerans: k.tolerans, farkM: yuvarla(h - k.h, 2), gecer: Math.abs(h - k.h) <= k.tolerans, degisir: k.degisir, onerilen: k.onerilen ?? false }));
+    // Karar ancak neden gerçekten bu ise beklenir: başvuru DEM'le tutarlı, aynı çekirdekle fark küçük, bir seçenek geçiyor
+    const bekler = ekTamam && secenekler.some((k) => k.gecer);
+    olcutler.push({ ad, gecti: false, durum: bekler ? 'karar-bekliyor' : 'kaldi', deger, esik, karar: { neden: p.karar.neden, secenekler } });
   }
+  ekle(
+    `bilinen noktalar (ek): başvuru değeri = DEM bilineer ± ${BASVURU_TOLERANS_M} m; z=5 bikübik − DEM bikübik ± ${AYNI_CEKIRDEK_TOLERANS_M} m`,
+    ekGecti, ekDeger, `± ${BASVURU_TOLERANS_M} m; ± ${AYNI_CEKIRDEK_TOLERANS_M} m`,
+  );
 
   const rnd = rastgeleUreteci(20261210);
   const farklar: number[] = [];
@@ -352,20 +441,37 @@ export async function denetle(cikti: string, belirleyicilikIste: boolean): Promi
     ekle('belirleyicilik: iki ardışık üretimde yuks/** ve bolge/** sha256 listeleri aynı', r.ayni, r.ayrinti, 'aynı');
   }
 
-  return { olcutler, gecti: olcutler.every((o2) => o2.gecti) };
+  return { olcutler, gecti: olcutler.every((o2) => o2.durum !== 'kaldi') };
 }
 
 if (import.meta.main) {
   const arg = argumanlar();
   const cikti = path.resolve(arg.deger('cikti') ?? DUNYA_V1);
+  const kati = arg.var('kati');
   try {
     const bas = performance.now();
     const { olcutler, gecti } = await denetle(cikti, arg.var('belirleyicilik'));
-    for (const o of olcutler) console.log(`${o.gecti ? 'GEÇTİ' : 'KALDI'}  ${o.ad}: ${JSON.stringify(o.deger)} (eşik ${o.esik})`);
+    const etiket: Record<OlcutDurumu, string> = { gecti: 'GEÇTİ', kaldi: 'KALDI', 'karar-bekliyor': 'KARAR BEKLİYOR' };
+    for (const o of olcutler) {
+      console.log(`${etiket[o.durum]}  ${o.ad}: ${JSON.stringify(o.deger)} (eşik ${o.esik})`);
+      if (o.karar) console.log(`    karar: ${JSON.stringify(o.karar)}`);
+    }
+    const bekleyen = olcutler.filter((o) => o.durum === 'karar-bekliyor');
+    const kalan = olcutler.filter((o) => o.durum === 'kaldi');
+    const sonuc = gecti && (!kati || bekleyen.length === 0);
     const sure = yuvarla((performance.now() - bas) / 1000, 1);
-    jsonYaz(path.join(CIKTILAR, 'arazi', 'denetim.json'), { tarih: new Date().toISOString(), cikti: path.relative(DEPO_KOKU, cikti).replaceAll('\\', '/'), gecti, sureS: sure, tepeBellekMB: tepeBellekMB(), olcutler });
-    console.log(`denetle:arazi: ${olcutler.filter((o) => o.gecti).length}/${olcutler.length} ölçüt geçti, ${sure} s, tepe bellek ${tepeBellekMB()} MB`);
-    process.exit(gecti ? 0 : 1);
+    jsonYaz(path.join(CIKTILAR, 'arazi', 'denetim.json'), {
+      tarih: new Date().toISOString(), cikti: path.relative(DEPO_KOKU, cikti).replaceAll('\\', '/'), kati,
+      gecti: sonuc, yaziliOlcutlerinHepsiGecti: kalan.length === 0 && bekleyen.length === 0,
+      sayi: { olcut: olcutler.length, gecti: olcutler.filter((o) => o.durum === 'gecti').length, kararBekliyor: bekleyen.length, kaldi: kalan.length },
+      kararBekleyen: bekleyen.map((o) => o.ad),
+      sureS: sure, tepeBellekMB: tepeBellekMB(), olcutler,
+    });
+    console.log(`denetle:arazi: ${olcutler.length - bekleyen.length - kalan.length}/${olcutler.length} ölçüt geçti, ${bekleyen.length} karar bekliyor, ${kalan.length} kaldı; ${sure} s, tepe bellek ${tepeBellekMB()} MB`);
+    if (bekleyen.length > 0) {
+      console.log(`KARAR BEKLİYOR (bütünleştirmede MIMARI.md §10.3): ${bekleyen.map((o) => o.ad).join('; ')}. Yazılı eşik tutmuyor; seçenekler yukarıda.${kati ? ' --kati: 1 ile çıkılıyor.' : ' --kati verilirse 1 ile çıkar.'}`);
+    }
+    process.exit(sonuc ? 0 : 1);
   } catch (h) {
     console.error(h instanceof Error ? h.stack ?? h.message : h);
     process.exit(1);

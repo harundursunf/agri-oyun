@@ -5,12 +5,12 @@
     "ad": "Copernicus DEM GLO-30 DGED 2023_1 (OpenTopography COP30)",
     "lisans": "Copernicus DEM EULA (GLO-30); atıf metni ortak/atiflar.ts 'copernicus-dem'",
     "doi": "10.5069/G9028PQB",
-    "not": "OpenTopography'nin hesap istemeyen S3 kovası; bu yol hiçbir belgede yazmıyor, listelenerek bulundu (MIMARI.md §5.2). AWS kovasında N39E044 yok (404). Karolar 3601², PixelIsPoint, 1″. 2026-12-10'da HEAD ile Last-Modified 2024-07-23.",
+    "not": "OpenTopography'nin hesap istemeyen S3 kovası; bu yol hiçbir belgede yazmıyor, listelenerek bulundu (MIMARI.md §5.2). AWS kovasında N39E044 yok (404). Karolar 3601², PixelIsPoint, 1″. 2026-12-10'da HEAD ile Last-Modified 2024-07-23. N39E044 S0'dan beri dem/glo30-opentopo/ altında; P2'nin indirdiği beş karo kendi klasöründe (dem/glo30-opentopo-ufuk/). indir.ts, içinde kaynaklar.json'da adı geçmeyen dosya olan bir klasöre indirme yapmaz.",
     "karolar": [
       {
         "karo": "N38E043",
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
-        "dosya": "dem/glo30-opentopo/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo-ufuk/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
         "bayt": 45766869,
         "sha256": "5c48413dd42583cc5a34ab13370d3383f8d25274b94e1eb52ab7c74cc2f36649",
         "indir": true
@@ -18,7 +18,7 @@
       {
         "karo": "N38E044",
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E044_00_DEM.tif",
-        "dosya": "dem/glo30-opentopo/Copernicus_DSM_10_N38_00_E044_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo-ufuk/Copernicus_DSM_10_N38_00_E044_00_DEM.tif",
         "bayt": 56367874,
         "sha256": "ede200d13e34f3007e343946e66b872daf0ba998873e28bc92fe37c616b9fcab",
         "indir": true
@@ -26,7 +26,7 @@
       {
         "karo": "N39E043",
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N39_00_E043_00_DEM.tif",
-        "dosya": "dem/glo30-opentopo/Copernicus_DSM_10_N39_00_E043_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo-ufuk/Copernicus_DSM_10_N39_00_E043_00_DEM.tif",
         "bayt": 55757427,
         "sha256": "5ed5cfe70ab0c83afdbd342000d3a6bcbff29e92eb2d78aa617f13d5d5855874",
         "indir": true
@@ -42,7 +42,7 @@
       {
         "karo": "N40E043",
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N40_00_E043_00_DEM.tif",
-        "dosya": "dem/glo30-opentopo/Copernicus_DSM_10_N40_00_E043_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo-ufuk/Copernicus_DSM_10_N40_00_E043_00_DEM.tif",
         "bayt": 55340795,
         "sha256": "618e8f8c33d741a4cd0e51d4b4ce8c43964655d65b18b044fbaedf1efab43d23",
         "indir": true
@@ -50,7 +50,7 @@
       {
         "karo": "N40E044",
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N40_00_E044_00_DEM.tif",
-        "dosya": "dem/glo30-opentopo/Copernicus_DSM_10_N40_00_E044_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo-ufuk/Copernicus_DSM_10_N40_00_E044_00_DEM.tif",
         "bayt": 56310321,
         "sha256": "69ef18ef453ce180337774a790a04d004e262a580ef102505eed32d2e278c2ed",
         "indir": true
@@ -67,14 +67,22 @@
     }
   },
   "osm": {
-    "ad": "OpenStreetMap, Overpass API anlık görüntüsü (Doğubayazıt çevresi, 8 km)",
-    "url": "overpass:[bbox:39.499,44.053,39.571,44.147] (sorgu: osm/dogubayazit-8km.sorgu.overpassql)",
-    "dosya": "osm/dogubayazit-8km.json",
-    "sha256": "4a349064bc9c9360ec8e72b5972487362485382bc68e2bf76b965cb73b7c4f78",
+    "ad": "OpenStreetMap alt kümesi (Doğubayazıt 8 km Overpass anlık görüntüsünden): saray relation'ı ve üye way'leri, entrance=main düğümleri, 'İshak Paşa Sarayı yolu' (ref 04-28) way'leri",
+    "url": "git:araclar/arazi/anlik/osm-dogubayazit.json",
+    "depoDosyasi": "araclar/arazi/anlik/osm-dogubayazit.json",
+    "bayt": 17465,
+    "sha256": "a15b9d5fd9d497f76a6492899182b7917cf6316f69c858dbcfacc00f0c3bd967",
     "lisans": "ODbL 1.0; © OpenStreetMap katkıda bulunanları",
     "tarih": "2026-12-10T13:46:37Z",
-    "indir": false,
-    "not": "Aynı anlık görüntü yeniden indirilemez (Overpass bugünkü veriyi verir). Dosya yoksa araç durur."
+    "kaynak": {
+      "url": "overpass:[bbox:39.499,44.053,39.571,44.147]",
+      "sorgu": "[out:json][timeout:240][bbox:39.499,44.053,39.571,44.147];\n(way; relation[type=multipolygon]; relation[type=building];);\nout geom qt;\nnode(if:count_tags()>0);\nout qt;\n",
+      "dosya": "osm/dogubayazit-8km.json",
+      "bayt": 1602811,
+      "sha256": "4a349064bc9c9360ec8e72b5972487362485382bc68e2bf76b965cb73b7c4f78",
+      "indir": false
+    },
+    "not": "Tam anlık görüntü (1,6 MB, git dışı) yeniden indirilemez: Overpass her zaman bugünkü veriyi verir. Bu yüzden üretimin okuduğu nesneler git'tedir (depoDosyasi); temiz makinede ve GitHub'da ham OSM önbelleği gerekmez. Alt küme, tam anlık görüntüden 'node araclar/arazi/osm-alt.ts' ile belirleyici olarak çıkarılır (seçim araclar/veri/duzeltmeler.geojson'dan); '--denetle' tam anlık görüntü varsa aynısını yeniden üretip git'tekiyle karşılaştırır. osm.test.ts, alt kümenin duzeltmeler.geojson'un istediği nesnelerin tam olarak kendisi olduğunu CI'da denetler."
   },
   "worldcover": {
     "ad": "ESA WorldCover 10 m 2021 v200, N39E042 karosu (yalnız DSM kabarıklık ölçümü için)",

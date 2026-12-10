@@ -9,6 +9,8 @@ import zlib from 'node:zlib';
 import { ARACLAR, DEPO_KOKU, ONBELLEK } from '../yollar.ts';
 
 export const ARAZI_KLASORU = path.join(ARACLAR, 'arazi');
+/** Bölge dosyasının git'teki anlık görüntüsü (üretilen dosya git dışı; testler CI'da bunu denetler) */
+export const ANLIK_KLASORU = path.join(ARAZI_KLASORU, 'anlik');
 
 export interface KaynakDosyasi {
   url: string;
@@ -25,7 +27,8 @@ export interface DemKaynagi extends KaynakDosyasi { karo: string }
 export interface Kaynaklar {
   surum: 1;
   dem: { ad: string; lisans: string; karolar: DemKaynagi[]; karsilastirma?: DemKaynagi };
-  osm: KaynakDosyasi & { ad: string; tarih: string };
+  /** Üretimin okuduğu OSM alt kümesi (git'te); kaynak: alt kümenin çıkarıldığı tam anlık görüntü (osm-alt.ts) */
+  osm: KaynakDosyasi & { ad: string; tarih: string; kaynak?: KaynakDosyasi & { sorgu?: string } };
   worldcover: KaynakDosyasi & { ad: string };
   ilce: KaynakDosyasi & { ad: string };
 }
@@ -81,14 +84,30 @@ export function gitSha(): string {
   }
 }
 
+/** Üretim tarihi ve nereden alındığı */
+export interface UretimTarihi {
+  /** YYYY-AA-GG (UTC) */
+  tarih: string;
+  kaynak: 'SOURCE_DATE_EPOCH' | 'git HEAD' | 'yedek';
+}
+
 /**
- * Üretim tarihi (YYYY-AA-GG, UTC). SOURCE_DATE_EPOCH verilmişse ondan (yeniden üretilebilir yapı
- * geleneği); belirleyicilik denetimi iki üretimde aynı değeri verir.
+ * Üretim tarihi (YYYY-AA-GG, UTC). Duvar saatinden ALINMAZ: aynı kod ve aynı girdiler hangi gün
+ * çalıştırılırsa çalıştırılsın aynı baytları vermeli (yeniden üretilebilir yapı geleneği).
+ * Sıra: SOURCE_DATE_EPOCH verilmişse o; yoksa HEAD commit'inin tarihi (git log -1 --format=%ct);
+ * git yoksa yedek (kaynaklar.json'daki girdi tarihi).
  */
-export function uretimTarihi(): string {
+export function uretimTarihi(yedek: string): UretimTarihi {
+  const gun = (sn: number) => new Date(sn * 1000).toISOString().slice(0, 10);
   const sde = process.env.SOURCE_DATE_EPOCH;
-  const t = sde && /^\d+$/.test(sde) ? new Date(Number(sde) * 1000) : new Date();
-  return t.toISOString().slice(0, 10);
+  if (sde && /^\d+$/.test(sde)) return { tarih: gun(Number(sde)), kaynak: 'SOURCE_DATE_EPOCH' };
+  try {
+    const ct = execFileSync('git', ['log', '-1', '--format=%ct', 'HEAD'], { cwd: DEPO_KOKU, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    if (/^\d+$/.test(ct)) return { tarih: gun(Number(ct)), kaynak: 'git HEAD' };
+  } catch {
+    // git yok ya da depo değil: yedeğe düş
+  }
+  return { tarih: yedek.slice(0, 10), kaynak: 'yedek' };
 }
 
 /** Tepe bellek (MB): process.resourceUsage().maxRSS KB verir. */

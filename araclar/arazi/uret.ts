@@ -1,10 +1,12 @@
 // Yükseklik boru hattı (MIMARI.md §5.3): indir → dem-oku → ana raster → ölç → düzelt → piramit → bölge.
 //   npm run arazi                         statik/dunya/v1/{yuks,bolge}/ ve ciktilar/arazi/rapor.json
-//   node araclar/arazi/uret.ts --cikti <klasör> --rapor <dosya> [--sessiz]
+//   node araclar/arazi/uret.ts --cikti <klasör> --rapor <dosya> [--sessiz] [--anlik]
+//   --anlik: bölge dosyasını araclar/arazi/anlik/ altına da yazar (git'teki anlık görüntü; bolge.test.ts)
 // Önbellek kökü: AGRI_ONBELLEK (araclar/yollar.ts). Çıktılar git dışıdır.
 //
-// Belirleyici: aynı girdiler ve aynı Node/zlib sürümüyle aynı baytlar. Üretim tarihi SOURCE_DATE_EPOCH'tan
-// alınabilir (denetle.ts --belirleyicilik iki üretimde aynı değeri verir).
+// Belirleyici: aynı girdiler, aynı commit ve aynı Node/zlib sürümüyle aynı baytlar, hangi gün çalışırsa çalışsın.
+// Üretim tarihi duvar saatinden alınmaz: SOURCE_DATE_EPOCH, yoksa HEAD commit'inin tarihi (arac.ts uretimTarihi).
+// rapor.json belirleyici değildir (süre, bellek, çalıştırma anı).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +16,7 @@ import { IZGARA, type Duzeltme as DuzeltmeKaydi, type KaroAdresi, type KatmanLis
 import { cografiye, meridyenYakinsamasi, utmye } from '../../ortak/utm.ts';
 import { ARAC_VERI, CIKTILAR, DEPO_KOKU, DUNYA_V1 } from '../yollar.ts';
 import {
-  argumanlar, baytSha256, dosyaSha256, gitSha, gzipBelirleyici, jsonYaz, kaynaklariOku, SureOlcer, tepeBellekMB,
+  ANLIK_KLASORU, argumanlar, baytSha256, dosyaSha256, gitSha, gzipBelirleyici, jsonYaz, kaynaklariOku, SureOlcer, tepeBellekMB,
   uretimTarihi, yuvarla, yuzdelik,
 } from './arac.ts';
 import { bolgeKur, type BolgeKaydi } from './bolge.ts';
@@ -23,7 +25,7 @@ import {
   duzeltmeleriUygula, etkiKutusu, platformKoseleri, yolParcasiKur, yolProfiliKur,
   type Duzeltme, type PlatformDuzeltmesi, type YolDuzeltmesi, type YolParcasi,
 } from './duzeltme.ts';
-import { kaynakHazirla } from './indir.ts';
+import { bilinenDosyalar, kaynakHazirla } from './indir.ts';
 import { kabariklikOlc } from './olc.ts';
 import { anaGirisler, cokgenAlani, cokgenKenarUzakligi, cokgendeMi, enKucukDikdortgen, iliskiDisHalkasi, osmOku, utmXY, yolParcalari, type UtmXY } from './osm.ts';
 import { anaRasterKur, birime, karoBilineer, karoKes, rasterBikubik, yariyaIndir, YUKS_OLCEK, type Raster, type UtmKutu } from './raster.ts';
@@ -170,11 +172,12 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
   const kaynaklar = kaynaklariOku();
 
   // 1. Kaynaklar: indir ve doğrula
+  const bilinen = bilinenDosyalar(kaynaklar);
   const demHazir = [];
-  for (const k of kaynaklar.dem.karolar) demHazir.push({ karo: k.karo, lisans: kaynaklar.dem.lisans, ...(await kaynakHazirla(k, log)) });
-  const osmHazir = await kaynakHazirla(kaynaklar.osm, log);
-  const wcHazir = await kaynakHazirla(kaynaklar.worldcover, log);
-  const ilceHazir = await kaynakHazirla(kaynaklar.ilce, log);
+  for (const k of kaynaklar.dem.karolar) demHazir.push({ karo: k.karo, lisans: kaynaklar.dem.lisans, ...(await kaynakHazirla(k, bilinen, log)) });
+  const osmHazir = await kaynakHazirla(kaynaklar.osm, bilinen, log);
+  const wcHazir = await kaynakHazirla(kaynaklar.worldcover, bilinen, log);
+  const ilceHazir = await kaynakHazirla(kaynaklar.ilce, bilinen, log);
   const veriDosyalari = ['bolgeler.json', 'saray-olculer.json', 'duzeltmeler.geojson'].map((ad) => path.join(ARAC_VERI, ad));
   const veriSha = await Promise.all(veriDosyalari.map(dosyaSha256));
   sure.adim('kaynaklar');
@@ -435,7 +438,7 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
     toplamBayt += gz.length;
   }
 
-  const tarih = uretimTarihi();
+  const { tarih, kaynak: tarihKaynagi } = uretimTarihi(kaynaklar.osm.tarih);
   const sha = gitSha();
   const girdiler: Uretim['girdiler'] = [
     ...demHazir.map((d) => ({ url: d.url, sha256: d.sha256, lisans: kaynaklar.dem.lisans })),
@@ -498,6 +501,8 @@ export async function uret(s: UretimSecenekleri): Promise<Record<string, unknown
   }
   const rapor = {
     tarih,
+    tarihKaynagi,
+    calistirma: new Date().toISOString(),
     arac: 'araclar/arazi/uret.ts',
     gitSha: sha,
     node: process.version,
@@ -552,6 +557,12 @@ if (import.meta.main) {
     };
     console.log(`arazi: ${r.sureS.toplam} s, tepe bellek ${r.bellek.tepeMB} MB, karolar ${JSON.stringify(r.karolar.sayi)}, toplam ${r.karolar.toplamMB} MB (z=5 ortalama ${r.karolar.z5OrtalamaKB} KB)`);
     console.log(`rapor: ${path.relative(DEPO_KOKU, rapor)}`);
+    if (arg.var('anlik')) {
+      const ad = `${arg.deger('bolge') ?? 'dogubayazit'}.json`;
+      fs.mkdirSync(ANLIK_KLASORU, { recursive: true });
+      fs.copyFileSync(path.join(cikti, 'bolge', ad), path.join(ANLIK_KLASORU, ad));
+      console.log(`anlık görüntü: ${path.relative(DEPO_KOKU, path.join(ANLIK_KLASORU, ad))}`);
+    }
     if (r.bellek.tepeMB > 1536) {
       console.error(`tepe bellek ${r.bellek.tepeMB} MB > 1.536 MB`);
       process.exit(1);

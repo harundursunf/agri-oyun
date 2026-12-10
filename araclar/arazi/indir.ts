@@ -2,6 +2,8 @@
 // her dosyanın bayt sayısını ve sha256'sını doğrular. İndirme önce '<ad>.part-<pid>' dosyasına yapılır;
 // bayt ve sha256 tutarsa yeniden adlandırılır, tutmazsa silinir. Böylece önbelleğe bozuk dosya girmez ve
 // paralel çalışan başka bir araç yarım dosya görmez.
+// İndirmeler kendi klasörlerine yapılır (plan P2: "indirilenler kendi boş klasörlerine konur"): hedef klasörde
+// kaynaklar.json'da adı geçmeyen bir dosya varsa indirme yapılmaz.
 // İndirilen dosyalar güvenilmez veridir: yalnız ayrıştırılır, hiçbir şey çalıştırılmaz.
 
 import fs from 'node:fs';
@@ -9,7 +11,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebAkisi } from 'node:stream/web';
-import { dosyaSha256, kaynakYolu, type KaynakDosyasi } from './arac.ts';
+import { dosyaSha256, kaynakYolu, type KaynakDosyasi, type Kaynaklar } from './arac.ts';
 
 export interface HazirlikSonucu {
   url: string;
@@ -17,6 +19,29 @@ export interface HazirlikSonucu {
   sha256: string;
   bayt: number;
   indirildi: boolean;
+}
+
+/** Yarım kalmış indirme dosyası ('<ad>.part-<pid>'); klasör denetiminde sayılmaz */
+const YARIM = /\.part-\d+$/;
+
+/** kaynaklar.json'da adı geçen önbellek dosyalarının mutlak yolları (klasör denetimi için) */
+export function bilinenDosyalar(k: Readonly<Kaynaklar>): Set<string> {
+  const l: KaynakDosyasi[] = [...k.dem.karolar, k.osm, k.worldcover];
+  if (k.dem.karsilastirma) l.push(k.dem.karsilastirma);
+  return new Set(l.filter((d) => d.dosya).map((d) => path.resolve(kaynakYolu(d))));
+}
+
+/**
+ * İndirme klasörü yalnız bu araca ait olmalı: içinde bilinen dosyalar ve yarım indirmeler dışında bir şey
+ * varsa hata verir (yoksa ya da boşsa geçer). Başka bir aracın ya da elle konmuş bir dosyanın yanına
+ * indirme yapılmaz; güvenilmez veriyle başka verinin karışmasını önler.
+ */
+export function indirmeKlasoruDenetle(klasor: string, bilinen: ReadonlySet<string>): void {
+  if (!fs.existsSync(klasor)) return;
+  const yabanci = fs.readdirSync(klasor).filter((ad) => !YARIM.test(ad) && !bilinen.has(path.resolve(klasor, ad)));
+  if (yabanci.length > 0) {
+    throw new Error(`${klasor}: indirme klasöründe kaynaklar.json'da olmayan dosyalar var (${yabanci.slice(0, 5).join(', ')}${yabanci.length > 5 ? ' …' : ''}); indirmeler kendi boş klasörlerine yapılır`);
+  }
 }
 
 function dogrula(k: Readonly<KaynakDosyasi>, yol: string, bayt: number, sha256: string): void {
@@ -39,12 +64,16 @@ async function indir(k: Readonly<KaynakDosyasi>, hedef: string): Promise<void> {
   }
 }
 
-/** Kaynağı hazırlar: yoksa (indir: true ise) indirir; bayt ve sha256 tutmazsa hata verir. */
-export async function kaynakHazirla(k: Readonly<KaynakDosyasi>, gunluk: (s: string) => void = () => {}): Promise<HazirlikSonucu> {
+/**
+ * Kaynağı hazırlar: yoksa (indir: true ise) indirir; bayt ve sha256 tutmazsa hata verir.
+ * bilinen: kaynaklar.json'daki bütün önbellek dosyaları (bilinenDosyalar); indirmeden önce klasör denetlenir.
+ */
+export async function kaynakHazirla(k: Readonly<KaynakDosyasi>, bilinen: ReadonlySet<string>, gunluk: (s: string) => void = () => {}): Promise<HazirlikSonucu> {
   const yol = kaynakYolu(k);
   let indirildi = false;
   if (!fs.existsSync(yol)) {
     if (!k.indir) throw new Error(`${yol} yok ve indirilemez (${k.url}); MIMARI.md Ek A.1'e bakın`);
+    indirmeKlasoruDenetle(path.dirname(yol), bilinen);
     gunluk(`indiriliyor: ${k.url}`);
     await indir(k, yol);
     indirildi = true;
