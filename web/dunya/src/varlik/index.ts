@@ -2,6 +2,7 @@
 //
 // Saplama: glTF (Meshopt/KTX2'siz) ve tekil doku. dokuDizisi ve ortam (HDR → PMREM) P1'in işi.
 
+import { SRGBColorSpace, TextureLoader } from 'three';
 import type { DataArrayTexture, CompressedArrayTexture, Texture, WebGLRenderer } from 'three';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { VarlikYukleyici } from '../cekirdek/arayuzler.ts';
@@ -21,8 +22,7 @@ export function varlikKur(_renderer: WebGLRenderer): VarlikYukleyici {
     doku(url, renk) {
       let p = dokular.get(url);
       if (!p) {
-        p = import('three').then(async ({ TextureLoader, SRGBColorSpace }) => {
-          const d = await new TextureLoader().loadAsync(url);
+        p = new TextureLoader().loadAsync(url).then((d) => {
           if (renk) d.colorSpace = SRGBColorSpace;
           return d;
         });

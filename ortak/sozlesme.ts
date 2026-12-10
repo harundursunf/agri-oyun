@@ -44,7 +44,7 @@ export const TETIK_CIKIS_ORANI = 1.2;                  // çıkış yarıçapı 
 
 export interface YapiYerlesimi {
   id: string; model: string; konum: UtmNokta; yon: number;
-  taban: { en: number; boy: number };                  // GLB yokken geliştirmede tel kafes kutu
+  taban: { en: number; boy: number };                  // m; en yöne dik (cephe boyunca), boy yön boyunca. GLB yokken geliştirmede tel kafes kutu
   olcuKaynagi: string; durum: 'dogrulandi' | 'tahmin' | 'taslak';
 }
 export interface Duzeltme { id: string; aciklama: string; kaynak: string; durum: 'dogrulandi' | 'tahmin' }
