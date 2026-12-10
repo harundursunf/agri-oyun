@@ -44,12 +44,29 @@ export function indirmeKlasoruDenetle(klasor: string, bilinen: ReadonlySet<strin
   }
 }
 
+/** Bayt sayısı doğru ama sha256 yanlış: sunucu başka bir dosya veriyor; yeniden denenmez */
+class Sha256Hatasi extends Error {}
+
 function dogrula(k: Readonly<KaynakDosyasi>, yol: string, bayt: number, sha256: string): void {
   if (k.bayt !== undefined && bayt !== k.bayt) throw new Error(`${yol}: ${bayt} bayt, beklenen ${k.bayt}`);
-  if (k.sha256 && sha256 !== k.sha256) throw new Error(`${yol}: sha256 ${sha256}, beklenen ${k.sha256}`);
+  if (k.sha256 && sha256 !== k.sha256) throw new Sha256Hatasi(`${yol}: sha256 ${sha256}, beklenen ${k.sha256}`);
 }
 
-async function indir(k: Readonly<KaynakDosyasi>, hedef: string): Promise<void> {
+/** İndirme denemesi sayısı ve denemeler arası bekleme (s; deneme sayısıyla çarpılır) */
+export const INDIRME_DENEMESI = 4;
+const BEKLEME_S = 10;
+
+/** Hatanın iletisi ve nedenleri (fetch 'fetch failed' der; asıl neden cause zincirindedir) */
+export function hataMetni(h: unknown): string {
+  const l: string[] = [];
+  for (let e: unknown = h, i = 0; e && i < 5; e = (e as { cause?: unknown }).cause, i++) {
+    const kod = (e as { code?: unknown }).code;
+    l.push(`${e instanceof Error ? e.message : String(e)}${typeof kod === 'string' ? ` [${kod}]` : ''}`);
+  }
+  return l.join(' ← ');
+}
+
+async function birKezIndir(k: Readonly<KaynakDosyasi>, hedef: string): Promise<void> {
   fs.mkdirSync(path.dirname(hedef), { recursive: true });
   const gecici = `${hedef}.part-${process.pid}`;
   try {
@@ -64,6 +81,20 @@ async function indir(k: Readonly<KaynakDosyasi>, hedef: string): Promise<void> {
   }
 }
 
+/** Ağ hatalarında ve eksik aktarımda INDIRME_DENEMESI kez dener; sha256 tutmazsa hemen durur. */
+async function indir(k: Readonly<KaynakDosyasi>, hedef: string, gunluk: (s: string) => void): Promise<void> {
+  for (let d = 1; ; d++) {
+    try {
+      await birKezIndir(k, hedef);
+      return;
+    } catch (h) {
+      if (h instanceof Sha256Hatasi || d >= INDIRME_DENEMESI) throw new Error(`${k.url}: ${d}. denemede indirilemedi: ${hataMetni(h)}`, { cause: h });
+      gunluk(`indirme denemesi ${d}/${INDIRME_DENEMESI} başarısız (${hataMetni(h)}); ${BEKLEME_S * d} s sonra yeniden`);
+      await new Promise((bitti) => setTimeout(bitti, BEKLEME_S * d * 1000));
+    }
+  }
+}
+
 /**
  * Kaynağı hazırlar: yoksa (indir: true ise) indirir; bayt ve sha256 tutmazsa hata verir.
  * bilinen: kaynaklar.json'daki bütün önbellek dosyaları (bilinenDosyalar); indirmeden önce klasör denetlenir.
@@ -75,7 +106,7 @@ export async function kaynakHazirla(k: Readonly<KaynakDosyasi>, bilinen: Readonl
     if (!k.indir) throw new Error(`${yol} yok ve indirilemez (${k.url}); MIMARI.md Ek A.1'e bakın`);
     indirmeKlasoruDenetle(path.dirname(yol), bilinen);
     gunluk(`indiriliyor: ${k.url}`);
-    await indir(k, yol);
+    await indir(k, yol, gunluk);
     indirildi = true;
   }
   const bayt = fs.statSync(yol).size;

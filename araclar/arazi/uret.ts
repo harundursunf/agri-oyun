@@ -25,7 +25,7 @@ import {
   duzeltmeleriUygula, etkiKutusu, platformKoseleri, yolParcasiKur, yolProfiliKur,
   type Duzeltme, type PlatformDuzeltmesi, type YolDuzeltmesi, type YolParcasi,
 } from './duzeltme.ts';
-import { bilinenDosyalar, kaynakHazirla } from './indir.ts';
+import { bilinenDosyalar, hataMetni, kaynakHazirla } from './indir.ts';
 import { kabariklikOlc } from './olc.ts';
 import { anaGirisler, cokgenAlani, cokgenKenarUzakligi, cokgendeMi, enKucukDikdortgen, iliskiDisHalkasi, osmOku, utmXY, yolParcalari, type UtmXY } from './osm.ts';
 import { anaRasterKur, birime, karoBilineer, karoKes, rasterBikubik, yariyaIndir, YUKS_OLCEK, type Raster, type UtmKutu } from './raster.ts';
@@ -569,6 +569,7 @@ if (import.meta.main) {
     }
   } catch (h) {
     console.error(h instanceof Error ? h.stack ?? h.message : h);
+    if (h instanceof Error && h.cause) console.error(`neden: ${hataMetni(h.cause)}`);
     process.exit(1);
   }
 }
