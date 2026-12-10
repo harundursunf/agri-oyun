@@ -1,5 +1,5 @@
 // araclar/veri/agri-ham.json dosyasından oyunun kullandığı hazır haritayı üretir:
-// public/veri/harita.json
+// statik/veri/harita.json
 //
 // Kullanım:  node araclar/harita-uret.mjs
 //
@@ -374,7 +374,7 @@ const cikti = {
   yerler,
 };
 
-const hedef = path.join(burasi, '..', 'public', 'veri', 'harita.json');
+const hedef = path.join(burasi, '..', 'statik', 'veri', 'harita.json');
 fs.mkdirSync(path.dirname(hedef), { recursive: true });
 fs.writeFileSync(hedef, JSON.stringify(cikti));
 console.log('yazıldı:', path.resolve(hedef), (fs.statSync(hedef).size / 1024).toFixed(0) + ' KB');

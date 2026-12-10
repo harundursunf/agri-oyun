@@ -1,0 +1,22 @@
+{
+  // Node kodu: araçlar, ortak saf kod ve bütün *.test.ts dosyaları.
+  // allowJs: testler 2B'nin .js dosyalarını içe aktarabilir; checkJs kapalı.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": false,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["araclar/**/*.ts", "ortak/**/*.ts", "web/**/*.test.ts", "vite.config.ts"],
+  "exclude": ["node_modules", "dist", "araclar/onbellek", "araclar/_arastirma"]
+}
