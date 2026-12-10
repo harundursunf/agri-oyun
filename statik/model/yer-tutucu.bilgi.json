@@ -55,63 +55,120 @@
     }
   ],
   "adim_hizi_m_sn": {
-    "yuru": 1.055,
-    "kos": 5.894,
-    "hizli_kos": 8.989
+    "yuru": 1.127,
+    "kos": 5.919,
+    "hizli_kos": 8.761
   },
   "ayak_fazi": {
-    "yuru": 0.0844,
+    "yuru": 0.0031,
     "kos": 0.0491,
-    "hizli_kos": 0.0688
+    "hizli_kos": 0.0063
   },
   "boy": 1.783,
   "ayak_y": 0,
   "ileri": "+z",
   "olcum": {
-    "yontem": "three AnimationMixer, 240 Hz; ayak tabanı = DEF-toe kemiğinin kökü; yere basma = en alçak noktanın 2 cm içi; hız = yere basan ayağın köke göre yatay hızının ortancası",
+    "yontem": "web/dunya/src/oyuncu/adim.ts; three AnimationMixer, 240 Hz, kök uzayı, zemin y = 0. Temas: parmak kökü (DEF-toe) dinlenme yüksekliğinin 1 cm içinde YA DA topuk noktası (dinlenmede bileğin altındaki zemin noktası, DEF-foot'a bağlı) 1 cm içinde. Temas noktası: parmak yerdeyse parmak kökü, değilse topuk. adimHizi = temas noktasının köke göre geriye hızının ortancası (iki ayak). Doğrulama: her temas penceresinde yer değiştirme / süre (pencereler[].ortalamaHiz); adimBoyuM = adimHizi · süre / 2 (oran 1). Oyun aynı kodla yüklemede parça tablosu çıkarır (temas fazlı oynatma).",
     "klipler": {
       "yuru": {
-        "adimHizi": 1.0548,
-        "hizYayilimi": 0.0821,
-        "basmaOrani": 0.503,
-        "solAyakFazi": 0.0844,
+        "adimHizi": 1.1272,
+        "hizYayilimi": 0.0838,
+        "temasOrani": 1,
+        "solAyakFazi": 0.0031,
         "ileri": [
           0.0001,
           1
         ],
-        "kokKaymasiM": 0.0579
+        "kokKaymasiM": 0.0578,
+        "adimBoyuM": 0.751,
+        "pencereler": [
+          {
+            "ayak": "sol",
+            "bas": 0.0031,
+            "son": 0.5813,
+            "sure": 0.7708,
+            "yolM": 0.7859,
+            "ortalamaHiz": 1.0251
+          },
+          {
+            "ayak": "sag",
+            "bas": 0.5062,
+            "son": 0.0625,
+            "sure": 0.7417,
+            "yolM": 0.7939,
+            "ortalamaHiz": 1.0765
+          }
+        ]
       },
       "kos": {
-        "adimHizi": 5.8937,
-        "hizYayilimi": 0.2363,
-        "basmaOrani": 0.127,
+        "adimHizi": 5.9189,
+        "hizYayilimi": 0.2416,
+        "temasOrani": 0.277,
         "solAyakFazi": 0.0491,
         "ileri": [
-          -0.013,
+          -0.0142,
           0.9999
         ],
-        "kokKaymasiM": 0.0359
+        "kokKaymasiM": 0.0359,
+        "adimBoyuM": 2.762,
+        "pencereler": [
+          {
+            "ayak": "sol",
+            "bas": 0.0491,
+            "son": 0.183,
+            "sure": 0.125,
+            "yolM": 0.71,
+            "ortalamaHiz": 5.876
+          },
+          {
+            "ayak": "sag",
+            "bas": 0.5402,
+            "son": 0.683,
+            "sure": 0.1333,
+            "yolM": 0.7607,
+            "ortalamaHiz": 5.8896
+          }
+        ]
       },
       "hizli_kos": {
-        "adimHizi": 8.9894,
-        "hizYayilimi": 0.3215,
-        "basmaOrani": 0.053,
-        "solAyakFazi": 0.0688,
+        "adimHizi": 8.7611,
+        "hizYayilimi": 0.8717,
+        "temasOrani": 0.356,
+        "solAyakFazi": 0.0063,
         "ileri": [
-          0,
+          -0.0046,
           1
         ],
-        "kokKaymasiM": 0.0359
+        "kokKaymasiM": 0.0359,
+        "adimBoyuM": 2.92,
+        "pencereler": [
+          {
+            "ayak": "sol",
+            "bas": 0.0063,
+            "son": 0.2125,
+            "sure": 0.1375,
+            "yolM": 0.9749,
+            "ortalamaHiz": 7.3118
+          },
+          {
+            "ayak": "sag",
+            "bas": 0.5938,
+            "son": 0.7438,
+            "sure": 0.1,
+            "yolM": 0.8101,
+            "ortalamaHiz": 8.4533
+          }
+        ]
       }
     },
     "atilanSabitKanal": 428,
     "uyarilar": [
-      "hizli_kos adım hızı 8.989 m/s, planın beklediği 0,5–8 aralığının dışında"
+      "hizli_kos adım hızı 8.761 m/s, planın beklediği 0,5–8 aralığının dışında"
     ]
   },
   "uretim": {
     "tarih": "2026-12-10",
     "arac": "araclar/model/ual-yer-tutucu.ts",
-    "gitSha": "d405bb119a7fa3cf08749d1029f74f8db491e8ac"
+    "gitSha": "aa63482fa9a0d82d0c72fb8894ed3cfa9a42d230"
   }
 }
