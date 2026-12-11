@@ -97,6 +97,18 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
       await b.bekle(50);
     }
   };
+  /**
+   * Tuşu n kare basılı tutar. Test kipinde her kare 1/60 s'lik bir adım; GPU'suz sunucuda kare hızı düşük
+   * olduğundan süre yerine kare sayılır (20 kare yürüyüş ≈ 0,47 m).
+   */
+  const kareBoyuncaBas = async (tus: string, n: number) => {
+    await sayfa.keyboard.down(tus);
+    try {
+      await kareBekle(n);
+    } finally {
+      await sayfa.keyboard.up(tus);
+    }
+  };
   const konum = () => b.testIslevi<UtmNokta>('konum');
   const ziyaretler = () => b.testIslevi<Record<string, string>>('ziyaretler');
   const panelAcik = async () => (await b.testIslevi<{ acik: boolean }>('yerBilgisi')).acik;
@@ -167,7 +179,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   b.kanit(!(await istem()).gorunur, 'panel açıkken istem gizli olmalı');
   // Girdi kapalı: oyuncu yürümez
   const k0 = await konum();
-  await b.basKlavye('ileri', 700);
+  await kareBoyuncaBas('KeyW', 20);
   await kareBekle(3);
   const k1 = await konum();
   b.kanit(Math.hypot(k1.e - k0.e, k1.n - k0.n) < 0.05, `panel açıkken oyuncu yürüdü: ${Math.hypot(k1.e - k0.e, k1.n - k0.n)} m`);
@@ -189,7 +201,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   await kareBekle(5);
   b.kanit(!(await panelAcik()), 'panel kendiliğinden yeniden açılmamalı');
   const k2 = await konum();
-  await b.basKlavye('ileri', 500);
+  await kareBoyuncaBas('KeyW', 20);
   await kareBekle(3);
   const k3 = await konum();
   b.kanit(Math.hypot(k3.e - k2.e, k3.n - k2.n) > 0.05, 'panel kapanınca girdi geri gelmeli (oyuncu yürümedi)');
@@ -221,7 +233,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   b.kanit(z2[tetik.yer] === z1[tetik.yer], `ziyaretin ilk tarihi korunmalı: ${z1[tetik.yer]} → ${z2[tetik.yer]}`);
 
   // 5. Yürü ve sayfayı yenile: konum ve ziyaret geri gelir
-  await b.basKlavye('ileri', 1_500);
+  await kareBoyuncaBas('KeyW', 90);
   await kareBekle(10);
   const once = await konum();
   await erisimTopla('acilis');
