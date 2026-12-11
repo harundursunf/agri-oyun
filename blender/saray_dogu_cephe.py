@@ -98,13 +98,13 @@ def dogu_cephe_kur():
     # KD köşesinden kuzey yan duvarın ilk ≈8 m'si (y = +30,07) — üst kısım krem kesme taş
     bloklu_duvar_yan(g, 'tas_krem', YK1, XK_ARK + 0.04, XK_ON - 0.04, 0.80, Z_UST, yon_sgn=1.0, sira_h=0.41, seed=414)
     # KD köşesi ve kuzey cephe alt beden/set duvarı (tas_koyu_set: küçük koyu kesme taş, eğimli yamaç)
-    g.kutu('tas_koyu_set', (XK_ARK, YK0 + 16.5, -5.50), (XK_ON + 0.05, YK1 + 0.08, 1.05), 1.2, col=(0.78, 0.72, 0.68, 1.0))
-    bloklu_duvar_on(g, 'tas_koyu_set', XK_ON + 0.05, YK0 + 17.5, YK1 + 0.04, -3.50, 1.05, sira_h=0.28, cikinti=0.015, seed=424)
-    bloklu_duvar_yan(g, 'tas_koyu_set', YK1 + 0.06, XK_ARK + 0.04, XK_ON + 0.02, -5.00, 1.05, yon_sgn=1.0, sira_h=0.28, cikinti=0.015, seed=434)
+    g.kutu('tas_koyu_set', (XK_ARK, YK0 + 16.5, -3.50), (XK_ON + 0.05, YK1 + 0.08, 1.05), 1.2, col=(0.78, 0.72, 0.68, 1.0))
+    bloklu_duvar_on(g, 'tas_koyu_set', XK_ON + 0.05, YK0 + 17.5, YK1 + 0.04, -3.40, 1.05, sira_h=0.28, cikinti=0.015, seed=424)
+    bloklu_duvar_yan(g, 'tas_koyu_set', YK1 + 0.06, XK_ARK + 0.04, XK_ON + 0.02, -3.40, 1.05, yon_sgn=1.0, sira_h=0.28, cikinti=0.015, seed=434)
     # Üst taş bandı
     g.kutu('tas_krem', (XK_ARK, YK0, Z_UST - 0.22), (XK_ON + 0.06, YK1 + 0.04, Z_UST + 0.04), 1.8)
     # Kuzey kanat beşik cam alınlıklı koruma çatısı (079 sağda ve 016'da çok belirgin)
-    koruma_catisi_ekle(g, XK_ARK, XK_ON - 0.55, YK0 + 8.50, YK1 - 0.80, Z_UST, Z_UST + 1.85, dogu_alnlk=True)
+    koruma_catisi_ekle(g, XK_ARK, XK_ON - 0.55, YK0 + 8.50, YK1 - 0.80, Z_UST, Z_UST + 1.35, dogu_alnlk=True)
 
     # ─── 3. Render Bağlamı (GLB'ye GİRMEZ: ön meydan zemini + yamaç + 1,75 m ölçek silindiri) ───
     baglam.dortgen('zemin_dis', (-12.0, -45.0, Z_ESIK), (55.0, -45.0, Z_ESIK),
@@ -117,7 +117,7 @@ def dogu_cephe_kur():
     # ─── 4. Çarpışma Kutuları (carp_*, en çok 8) ───
     carp = [
         ('carp_dogu_guney', (XG_ARK, YG0, -1.50), (XG_ON, YG1, Z_UST)),
-        ('carp_dogu_kuzey', (XK_ARK, YK0, -5.50), (XK_ON, YK1, Z_UST)),
+        ('carp_dogu_kuzey', (XK_ARK, YK0, -3.50), (XK_ON, YK1, Z_UST)),
     ]
 
     return g, baglam, carp
@@ -154,7 +154,7 @@ def blender_calistir():
     malzemeler = kapi_malzemeleri_kur(bpy, DOKU_KOK)
     asset_set, hex_set, pur_set = POLYHAVEN_DOKULAR['tas_koyu_set']
     malzemeler['tas_koyu_set'] = doku_malzeme(bpy, 'tas_koyu_set', asset_set, hex_set, pur_set, DOKU_KOK)
-    malzemeler['cati_koyu'] = duz_malzeme(bpy, 'cati_koyu', '#3d4147', 0.55, metalik=0.35)
+    malzemeler['cati_koyu'] = duz_malzeme(bpy, 'cati_koyu', '#2f3338', 0.58, metalik=0.35)
     malzemeler['cam_koruma'] = duz_malzeme(bpy, 'cam_koruma', '#5a636d', 0.12, metalik=0.10)
 
     cephe_obj, _ = orgu_nesne(bpy, 'dogu_cephe', orgu, malzemeler)
