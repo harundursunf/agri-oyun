@@ -105,6 +105,9 @@ export function adres(kok: string, sayfa: string): string {
   return kok + sayfa.replace(/^\/+/, '');
 }
 
+/** Yazılım GPU'sunda (SwiftShader) bütün sahne ≈ 1–4 s/kare: zaman aşımları AGRI_ZAMAN_CARPANI ile çarpılır (varsayılan 1) */
+export const ZAMAN_CARPANI = Math.max(1, Number(process.env.AGRI_ZAMAN_CARPANI) || 1);
+
 export interface BeklemeSecenegi {
   bekle?: BeklemeKipi;
   /** Hazır olduktan sonra ek bekleme (ms). yukleme kipinde varsayılan 1500. */
@@ -115,7 +118,7 @@ export interface BeklemeSecenegi {
 /** Sayfayı açar ve kipe göre hazır olmasını bekler. data-durum="hata" olursa hata fırlatır. */
 export async function acVeBekle(sayfa: Page, url: string, s: BeklemeSecenegi = {}): Promise<void> {
   const kip = s.bekle ?? 'hazir';
-  const zamanAsimi = s.zamanAsimiMs ?? 60_000;
+  const zamanAsimi = (s.zamanAsimiMs ?? 60_000) * ZAMAN_CARPANI;
   await sayfa.goto(url, { waitUntil: 'load', timeout: zamanAsimi });
   if (kip === 'hazir') {
     await sayfa.waitForFunction(

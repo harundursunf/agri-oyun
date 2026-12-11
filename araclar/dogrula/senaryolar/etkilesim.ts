@@ -28,7 +28,7 @@ import { cokgenIcinde, sinirUzakligi } from '../../../web/dunya/src/etkilesim/co
 import { SINIR } from '../../../web/dunya/src/etkilesim/sinir.ts';
 import { DEPO_KOKU, TABAN } from '../../yollar.ts';
 import { karsilastir } from '../karsilastir.ts';
-import { acVeBekle, adres, sayfaAc, tarayiciAc } from '../tarayici.ts';
+import { acVeBekle, adres, sayfaAc, tarayiciAc, ZAMAN_CARPANI } from '../tarayici.ts';
 import type { SenaryoBaglami } from '../tipler.ts';
 
 const DUNYA_ANAHTARI = 'agri-dunya-1';
@@ -82,7 +82,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   };
   const depoOku = (k: string) => sayfa.evaluate((a) => (window as unknown as { __depoOku: (k: string) => string | null }).__depoOku(a), k);
   const kare = () => b.testIslevi<number>('kare');
-  const kareBekle = async (n: number, enCokMs = 60_000) => {
+  const kareBekle = async (n: number, enCokMs = 60_000 * ZAMAN_CARPANI) => {
     const hedef = (await kare()) + n;
     const son = Date.now() + enCokMs;
     while ((await kare()) < hedef) {
@@ -90,7 +90,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
       await b.bekle(30);
     }
   };
-  const kosulBekle = async (ad: string, f: () => Promise<boolean>, enCokMs = 20_000) => {
+  const kosulBekle = async (ad: string, f: () => Promise<boolean>, enCokMs = 20_000 * ZAMAN_CARPANI) => {
     const son = Date.now() + enCokMs;
     while (!(await f())) {
       if (Date.now() > son) throw new Error(`beklenen olmadı: ${ad}`);
@@ -237,8 +237,8 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   await kareBekle(10);
   const once = await konum();
   await erisimTopla('acilis');
-  await sayfa.reload({ waitUntil: 'load', timeout: 60_000 });
-  await sayfa.waitForFunction(() => ['hazir', 'hata'].includes(document.documentElement.dataset.durum ?? ''), null, { timeout: 60_000, polling: 100 });
+  await sayfa.reload({ waitUntil: 'load', timeout: 60_000 * ZAMAN_CARPANI });
+  await sayfa.waitForFunction(() => ['hazir', 'hata'].includes(document.documentElement.dataset.durum ?? ''), null, { timeout: 60_000 * ZAMAN_CARPANI, polling: 100 });
   b.kanit((await sayfa.evaluate(() => document.documentElement.dataset.durum)) === 'hazir', 'yenilemeden sonra sayfa hazır değil');
   const gezinti = await sayfa.evaluate(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type);
   const sonra = await konum();
@@ -280,7 +280,7 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   let goruntuAlindi = false;
   try {
     while (Date.now() - t0 < 60_000 || (await kare()) - kare0 < 300) {
-      if (Date.now() - t0 > 240_000) throw new Error('sınır testi 240 s içinde 300 kareye ulaşmadı');
+      if (Date.now() - t0 > 240_000 * ZAMAN_CARPANI) throw new Error('sınır testi 240 s içinde 300 kareye ulaşmadı');
       const d = await b.testIslevi<SinirDurumu>('sinir');
       const p = await konum();
       enAzMesafe = Math.min(enAzMesafe, d.mesafe);
