@@ -131,16 +131,17 @@ const KASABA = { e: 420_898, n: 4_378_034 };
 export interface OrtuPayi { otlak: number; ciplak: number; tarla: number; yapi: number }
 
 /**
- * Bir noktanın örtü payları (toplam 1). yerlesim: analitik dünyada kasaba lekesi eklensin mi (gerçek
- * yükseklikten üretimde eklenmez: yerleşimin biçimini bilmiyoruz).
+ * Bir noktanın örtü payları (toplam 1). yerlesim: analitik dünyanın uydurma öğeleri (220 × 170 m'lik tarla
+ * hücreleri ve kasaba lekesi) eklensin mi. Gerçek yükseklikten üretimde (P3 verisi yokken) eklenmez: tarlaların
+ * ve yerleşimin gerçek yerini bilmiyoruz; yalnız eğim ve yükseklikten doğal örtü kalır.
  */
 export function ortuPayi(e: number, n: number, h: number, egim: number, yerlesim: boolean, c: OrtuPayi): OrtuPayi {
   const g1 = fbm(e / 700, n / 700, 3, 11);
   const g2 = fbm(e / 140, n / 140, 2, 23);
   let ciplak = Math.min(1, yumusakBasamak(9, 26, egim) + 0.45 * yumusakBasamak(0.52, 0.78, g1) + 0.25 * yumusakBasamak(2_600, 3_400, h));
-  // Tarlalar: ovada (eğim < 5°, 2.100 m altı), 220 × 170 m'lik hücrelerin bir kısmı
+  // Tarlalar (yalnız analitik dünyada): ovada (eğim < 5°, 2.100 m altı), 220 × 170 m'lik hücrelerin bir kısmı
   let tarla = 0;
-  if (egim < 6 && h < 2_150) {
+  if (yerlesim && egim < 6 && h < 2_150) {
     const hx = Math.floor(e / 220), hy = Math.floor(n / 170);
     const sec = karma2(hx, hy, 31);
     const sarayaUzak = Math.hypot(e - ANALITIK.merkez.e, n - ANALITIK.merkez.n) > 700;

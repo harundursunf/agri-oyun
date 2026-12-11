@@ -157,7 +157,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
   let sonOzetKare = -1_000;
   let bakis: { konum: UtmNokta; hedef: UtmNokta } | null = null;
   /** Ana iş parçacığında karo başına iş (ms) */
-  const anaIs = { dugum: [] as number[], katman: [] as number[], gonderim: [] as number[], isciDugumMs: [] as number[] };
+  const anaIs = { dugum: [] as number[], katman: [] as number[], gonderim: [] as number[], isciDugumMs: [] as number[], guncelle: [] as number[] };
   const olcumEkle = (d: number[], x: number) => {
     if (d.length >= 4_000) d.splice(0, 2_000);
     d.push(x);
@@ -821,6 +821,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
 
     guncelle(kamera) {
       if (!orgu || birakildi) return;
+      const t0 = performance.now();
       kare++;
       if (catlak) {
         b.sahne.background = MAGENTA;
@@ -845,6 +846,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
       sonIstekSayisi = istekleriBaslat(secim.iste);
       cizimiUygula();
       temizle();
+      olcumEkle(anaIs.guncelle, performance.now() - t0);
       if (kare - sonOzetKare > 60 && isciler.length > 0) {
         sonOzetKare = kare;
         void isciIste<OzetYaniti>({ tur: 'ozet', no: yeniNo() }).then((y) => {
@@ -941,7 +943,10 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     b.test.islevEkle('arazi.yukseklik', (e, n) => sistem.yukseklik(Number(e), Number(n)));
     b.test.islevEkle('arazi.anaIs', () => {
       const ozetle = (x: number[]) => ({ sayi: x.length, ort: x.length ? x.reduce((a, c) => a + c, 0) / x.length : 0, p95: yuzde(x, 95), enCok: x.length ? Math.max(...x) : 0 });
-      return { dugum: ozetle(anaIs.dugum), katman: ozetle(anaIs.katman), gonderim: ozetle(anaIs.gonderim), isciDugumMs: ozetle(anaIs.isciDugumMs) };
+      return {
+        dugum: ozetle(anaIs.dugum), katman: ozetle(anaIs.katman), gonderim: ozetle(anaIs.gonderim), isciDugumMs: ozetle(anaIs.isciDugumMs),
+        guncelle: ozetle(anaIs.guncelle),
+      };
     });
     b.test.islevEkle('arazi.bakis', (konum, hedefN) => {
       bakis = konum && hedefN ? { konum: konum as UtmNokta, hedef: hedefN as UtmNokta } : null;
