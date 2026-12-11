@@ -163,11 +163,11 @@ class Orgu:
 # ───────────── Kesme Taş Örgüsü & Sivri Kemerler ─────────────
 
 def bloklu_duvar_on(g, m, x_yuz, y0, y1, z0, z1, sira_h=0.40, cikinti=0.018, seed=42):
-    """072'deki gibi 0,38-0,44 m sıralı, değişken boylu, hafif ton farklı ve derzli ön taş örgü."""
+    """072'deki gibi 0,38-0,44 m sıralı, değişken boylu, ton farklı, aşınmalı ve yamalı ön taş örgü."""
     rng = random.Random(seed)
     z = z0
     sira = 0
-    derz = 0.012
+    derz = 0.014
     while z < z1 - 0.05:
         h = min(z1 - z, sira_h + rng.uniform(-0.03, 0.04))
         if z1 - (z + h) < 0.15:
@@ -180,13 +180,26 @@ def bloklu_duvar_on(g, m, x_yuz, y0, y1, z0, z1, sira_h=0.40, cikinti=0.018, see
             ilk = False
             if y1 - (y + w) < 0.25:
                 w = y1 - y
-            # 072'den ölçülen doğal taş ton varyasyonu (pembemsi-somon .. açık krem)
-            t_r = rng.uniform(0.86, 1.08)
-            t_g = t_r * rng.uniform(0.92, 0.99)
-            t_b = t_r * rng.uniform(0.88, 0.96)
-            col = (min(1.0, t_r), min(1.0, t_g), min(1.0, t_b), 1.0)
-            dx = rng.uniform(-0.004, cikinti)
-            # Hafif pahlı/girintili blok ön yüzü
+            # Doğal taş ton varyasyonu + bazı bloklarda koyu leke/yama + kaideye yakın koyulaşma
+            yama = rng.random()
+            if yama < 0.10:
+                baz = rng.uniform(0.76, 0.84)   # koyu lekeli eski taş
+            elif yama > 0.88:
+                baz = rng.uniform(1.03, 1.09)   # açık onarım taşı
+            else:
+                baz = rng.uniform(0.91, 1.04)
+            # Kaideye (z < 2.2) yakın nem/kir koyulaşması
+            if z < 2.2:
+                baz *= (0.86 + 0.14 * max(0.0, (z - 0.8) / 1.4))
+            col = (
+                min(1.0, baz * rng.uniform(0.98, 1.03)),
+                min(1.0, baz * rng.uniform(0.94, 0.99)),
+                min(1.0, baz * rng.uniform(0.92, 0.97)),
+                1.0,
+            )
+            # Köşe/kenar bloklarında hafif aşınma (geri çekilme)
+            kenar_mi = (y <= y0 + 0.1 or y + w >= y1 - 0.1)
+            dx = rng.uniform(-0.015, 0.002) if (kenar_mi and rng.random() < 0.35) else rng.uniform(-0.005, cikinti)
             g.kutu(m, (x_yuz - 0.03, y + derz, z + derz),
                    (x_yuz + dx, y + w - derz, z + h - derz), olcek=1.6, alt=True, col=col)
             y += w
@@ -251,42 +264,54 @@ def ciz_pahli_kemer(g, m, x_on, x_arka, ic_yol, dis_yol, pah=0.07, olcek=1.2, no
                   (x_arka, oy1, oz1), (x_arka, oy0, oz0), olcek)
 
 
-# ───────────── Gerçek 7 Kademeli Mukarnaslı Kavsara ─────────────
+# ───────────── Yatay Sıralı, Sivri Kemerli Mukarnaslı Kavsara ─────────────
 
 def ciz_mukarnas_kavsara(g, m_tas, m_derin, x_on, y_yarim, z_alt, z_ust, derinlik):
-    """Yarım çokgen/daire niş içinde 7 kademeli gerçek mukarnas (074 ve 050 referanslı).
+    """074 ve 072'deki gibi yatay sıralı, sivri kemerli hücre ağızlı 7 kademeli mukarnas.
 
-    Hücre sayıları yukarı doğru azalır: [13, 11, 9, 7, 5, 3, 1].
-    Her kademe yarım elips/çokgen yayına dizilir, üst kademe alttakinin üstüne konsollanır.
-    Her hücre 6 dilimli sivri tepeli içbükey yarım-kubbe (kabuk) + altta sarkıt prizmadır.
+    - İç kemerin tepesine (z_ust) kadar tüm nişi doldurur, üstte boş üçgen alan bırakmaz.
+    - Her kademe yatay bir sıra oluşturur ve altındakinin üstüne öne doğru konsollanır.
+    - Her hücre: küçük sivri kemerli ön çerçeve + derin içbükey oyuk kabuk + altta sarkıt prizma.
     """
-    kademeler = [13, 11, 9, 7, 5, 3, 1]
+    kademeler = [11, 9, 7, 5, 4, 3, 1]
     n_kad = len(kademeler)
     kh = (z_ust - z_alt) / n_kad
-    x_arka = x_on - derinlik
 
-    # Arka kapatma niş duvarı (yarım silindirik kabuk - tamamen sızdırmaz)
-    n_nis = 20
+    # Arka kapatma niş duvarı (yarım silindirik derin gölge kabuk)
+    n_nis = 22
     for i in range(n_nis):
         a0 = -0.5 * math.pi + math.pi * i / n_nis
         a1 = -0.5 * math.pi + math.pi * (i + 1) / n_nis
         y0, x0 = (y_yarim + 0.35) * math.sin(a0), x_on - (derinlik + 0.15) * math.cos(a0)
         y1, x1 = (y_yarim + 0.35) * math.sin(a1), x_on - (derinlik + 0.15) * math.cos(a1)
-        g.dortgen(m_derin, (x0, y0, z_alt - 0.15), (x1, y1, z_alt - 0.15),
-                  (x1, y1, z_ust + 0.8), (x0, y0, z_ust + 0.8), 1.5)
+        g.dortgen(m_derin, (x0, y0, z_alt - 0.2), (x1, y1, z_alt - 0.2),
+                  (x1, y1, z_ust + 0.5), (x0, y0, z_ust + 0.5), 1.5, col=(0.72, 0.68, 0.65, 1.0))
 
     for k_idx, n_hucre in enumerate(kademeler):
         z0 = z_alt + k_idx * kh
         z1 = z0 + kh
         t_yuk = k_idx / max(1, n_kad - 1)
 
-        # Yukarı çıktıkça niş yarıçapı daralır, kademe öne doğru konsollanır
-        r_y = y_yarim * (1.0 - 0.78 * (t_yuk ** 1.30))
-        r_x = derinlik * (0.88 - 0.58 * (t_yuk ** 1.25))
-        # Konsol taşması (her kademe altındakinin biraz önüne sarkar)
-        x_merkez = x_on - derinlik * (0.10 + 0.25 * (1.0 - t_yuk))
+        # Niş iç kemer profiline göre daralır, tepeye kadar tam doldurur
+        r_y = y_yarim * (1.0 - 0.80 * (t_yuk ** 1.38))
+        r_x = derinlik * (0.85 - 0.62 * (t_yuk ** 1.30))
+        x_merkez = x_on - derinlik * (0.08 + 0.22 * (1.0 - t_yuk))
 
-        # Yarım yay boyunca açısal hücreler
+        # Her kademe altındakinin önüne taşan yatay konsol bandı (yatay gölge çizgisi)
+        if k_idx > 0:
+            n_raf = 16
+            r_y_alt = y_yarim * (1.0 - 0.80 * (((k_idx - 1) / max(1, n_kad - 1)) ** 1.38))
+            r_x_alt = derinlik * (0.85 - 0.62 * (((k_idx - 1) / max(1, n_kad - 1)) ** 1.30))
+            x_m_alt = x_on - derinlik * (0.08 + 0.22 * (1.0 - (k_idx - 1) / max(1, n_kad - 1)))
+            for i in range(n_raf):
+                aa0 = -0.49 * math.pi + 0.98 * math.pi * i / n_raf
+                aa1 = -0.49 * math.pi + 0.98 * math.pi * (i + 1) / n_raf
+                pa0 = (x_m_alt - r_x_alt * math.cos(aa0), r_y_alt * math.sin(aa0), z0)
+                pa1 = (x_m_alt - r_x_alt * math.cos(aa1), r_y_alt * math.sin(aa1), z0)
+                pu0 = (x_merkez - r_x * math.cos(aa0), r_y * math.sin(aa0), z0 + 0.04)
+                pu1 = (x_merkez - r_x * math.cos(aa1), r_y * math.sin(aa1), z0 + 0.04)
+                g.dortgen(m_derin, pa0, pa1, pu1, pu0, 1.0, col=(0.75, 0.70, 0.68, 1.0))
+
         ang_bas = -0.48 * math.pi
         ang_son = 0.48 * math.pi
         da = (ang_son - ang_bas) / n_hucre
@@ -295,49 +320,53 @@ def ciz_mukarnas_kavsara(g, m_tas, m_derin, x_on, y_yarim, z_alt, z_ust, derinli
             a0 = ang_bas + i * da
             a1 = a0 + da
             am = 0.5 * (a0 + a1)
+            # Hücrenin ön düzlemindeki sol, orta, sağ noktaları
+            p_sol = (x_merkez - r_x * math.cos(a0), r_y * math.sin(a0))
+            p_sag = (x_merkez - r_x * math.cos(a1), r_y * math.sin(a1))
+            p_ort = (x_merkez - r_x * math.cos(am), r_y * math.sin(am))
+            # Hücre içi derin oyuk merkezi (0.32 m içeri)
+            dx_in = (p_ort[0] - x_merkez) * 0.35 - 0.28
+            p_ic = (p_ort[0] + dx_in, p_ort[1] * 0.92)
 
-            # Hücrenin içbükey yarım-kubbe/kabuk noktaları (4 dilimli badem oyuk)
-            n_dil = 4
-            p_alt = []
-            for d in range(n_dil + 1):
-                aa = a0 + (a1 - a0) * (d / n_dil)
-                # İçbükey derinlik profili: ortada daha içeri girer
-                icerik = 1.0 + 0.22 * math.sin(math.pi * d / n_dil)
-                py = r_y * icerik * math.sin(aa)
-                px = x_merkez - r_x * icerik * math.cos(aa)
-                p_alt.append((px, py, z0))
+            z_omuz = z0 + kh * 0.52
+            z_tepe = z1
 
-            # Hücre tepesi (öne doğru konsollanmış sivri tepe noktası)
-            tepe_x = x_merkez - r_x * 0.72 * math.cos(am)
-            tepe_y = r_y * 0.72 * math.sin(am)
-            tepe = (tepe_x, tepe_y, z1 + kh * 0.08)
+            # Ön yan ayaklar (sivri kemerli hücre ağzının sol/sağ dikmeleri)
+            c_sol = (p_sol[0] * 0.85 + p_ort[0] * 0.15, p_sol[1] * 0.85 + p_ort[1] * 0.15)
+            c_sag = (p_sag[0] * 0.85 + p_ort[0] * 0.15, p_sag[1] * 0.85 + p_ort[1] * 0.15)
+            g.dortgen(m_tas, (p_sol[0], p_sol[1], z0), (c_sol[0], c_sol[1], z0),
+                      (c_sol[0], c_sol[1], z_omuz), (p_sol[0], p_sol[1], z_omuz), 0.9)
+            g.dortgen(m_tas, (c_sag[0], c_sag[1], z0), (p_sag[0], p_sag[1], z0),
+                      (p_sag[0], p_sag[1], z_omuz), (c_sag[0], c_sag[1], z_omuz), 0.9)
+            # Üst sivri kemer köşelikleri
+            g.ucgen(m_tas, (p_sol[0], p_sol[1], z_omuz), (c_sol[0], c_sol[1], z_omuz),
+                    (p_ort[0], p_ort[1], z_tepe), 0.9)
+            g.ucgen(m_tas, (p_sol[0], p_sol[1], z_omuz), (p_ort[0], p_ort[1], z_tepe),
+                    (p_sol[0], p_sol[1], z_tepe), 0.9)
+            g.ucgen(m_tas, (c_sag[0], c_sag[1], z_omuz), (p_sag[0], p_sag[1], z_omuz),
+                    (p_ort[0], p_ort[1], z_tepe), 0.9)
+            g.ucgen(m_tas, (p_sag[0], p_sag[1], z_omuz), (p_sag[0], p_sag[1], z_tepe),
+                    (p_ort[0], p_ort[1], z_tepe), 0.9)
 
-            # Orta kademe halkası (içbükey kemerli kubbecik)
-            zm = z0 + kh * 0.58
-            p_orta = []
-            for d in range(n_dil + 1):
-                aa = a0 + (a1 - a0) * (d / n_dil)
-                icerik = 0.88 + 0.14 * math.sin(math.pi * d / n_dil)
-                py = r_y * icerik * math.sin(aa)
-                px = x_merkez - r_x * icerik * math.cos(aa)
-                p_orta.append((px, py, zm))
+            # İçbükey derin gölgeli niş kabuğu
+            col_ic = (0.76, 0.72, 0.70, 1.0)
+            g.dortgen(m_derin, (c_sol[0], c_sol[1], z0), (p_ic[0], p_ic[1], z0),
+                      (p_ic[0], p_ic[1], z_omuz), (c_sol[0], c_sol[1], z_omuz), 0.9, col=col_ic)
+            g.dortgen(m_derin, (p_ic[0], p_ic[1], z0), (c_sag[0], c_sag[1], z0),
+                      (c_sag[0], c_sag[1], z_omuz), (p_ic[0], p_ic[1], z_omuz), 0.9, col=col_ic)
+            g.ucgen(m_derin, (c_sol[0], c_sol[1], z_omuz), (p_ic[0], p_ic[1], z_omuz),
+                    (p_ort[0], p_ort[1], z_tepe), 0.9, col=col_ic)
+            g.ucgen(m_derin, (p_ic[0], p_ic[1], z_omuz), (c_sag[0], c_sag[1], z_omuz),
+                    (p_ort[0], p_ort[1], z_tepe), 0.9, col=col_ic)
 
-            col_h = (0.96, 0.94, 0.92, 1.0) if (k_idx % 2 == 0) else (0.92, 0.90, 0.88, 1.0)
-            for d in range(n_dil):
-                g.dortgen(m_tas, p_alt[d], p_alt[d + 1], p_orta[d + 1], p_orta[d], 0.9, col=col_h)
-                g.ucgen(m_tas, p_orta[d], p_orta[d + 1], tepe, 0.9, col=col_h)
-
-            # Kademe altı konsol tablası / badem sarkıt (özellikle alt sıralarda belirgin)
+            # Hücreler arası sarkan prizma sarkıt (en alt sırada belirgin)
             if i < n_hucre - 1:
-                sy = r_y * math.sin(a1)
-                sx = x_merkez - r_x * math.cos(a1)
-                sr = min(0.11, (r_y * da) * 0.34)
-                s_len = kh * (0.48 if k_idx == 0 else 0.32)
+                sy, sx = p_sag[1], p_sag[0]
+                sr = min(0.09, (r_y * da) * 0.28)
+                s_len = kh * (0.42 if k_idx == 0 else 0.24)
                 uc = (sx, sy, z0 - s_len)
-                q0 = (sx + sr, sy, z0 + 0.06)
-                q1 = (sx, sy + sr, z0 + 0.06)
-                q2 = (sx - sr, sy, z0 + 0.06)
-                q3 = (sx, sy - sr, z0 + 0.06)
+                q0, q1 = (sx + sr, sy, z0 + 0.03), (sx, sy + sr, z0 + 0.03)
+                q2, q3 = (sx - sr, sy, z0 + 0.03), (sx, sy - sr, z0 + 0.03)
                 for qa, qb in ((q0, q1), (q1, q2), (q2, q3), (q3, q0)):
                     g.ucgen(m_tas, qa, qb, uc, 0.8)
 
@@ -579,38 +608,33 @@ def cumle_kapisi_kur():
         g.kutu('beyaz_panjur', (-0.55, -4.65, pz), (-0.49, -0.14, pz + 0.045), 1.0)
         g.kutu('beyaz_panjur', (-0.55, 0.14, pz), (-0.49, 4.65, pz + 0.045), 1.0)
 
-    # Kalın kahverengi lamine ahşap saçak — kenarlardan taşar, uçları yukarı kıvrık (072)
-    # Saçak gövdesi (y: -5,55 .. +5,55, uçlarda yukarı kalkık profil)
-    sac_x0, sac_x1 = -D_KUTLE - 0.15, 0.25
+    # Kalın koyu kahverengi ahşap alın tahtası + uçları AŞAĞI yuvarlanan saçak (072)
+    sac_x0, sac_x1 = -D_KUTLE - 0.15, 0.28
     sac_pts = [
-        (-5.60, Z_KUTU_UST + 0.56), (-5.35, Z_KUTU_UST + 0.18), (-4.85, Z_KUTU_UST + 0.02),
+        (-5.55, Z_KUTU_UST - 0.14), (-5.28, Z_KUTU_UST - 0.02), (-4.85, Z_KUTU_UST + 0.02),
         (0.0, Z_KUTU_UST + 0.02),
-        (4.85, Z_KUTU_UST + 0.02), (5.35, Z_KUTU_UST + 0.18), (5.60, Z_KUTU_UST + 0.56),
+        (4.85, Z_KUTU_UST + 0.02), (5.28, Z_KUTU_UST - 0.02), (5.55, Z_KUTU_UST - 0.14),
     ]
-    sac_kal = 0.34
+    sac_kal = 0.36
     for i in range(len(sac_pts) - 1):
         y0, z0 = sac_pts[i]
         y1, z1 = sac_pts[i + 1]
-        # Ön yüz
         g.dortgen('ahsap_lamine', (sac_x1, y0, z0), (sac_x1, y1, z1),
                   (sac_x1, y1, z1 + sac_kal), (sac_x1, y0, z0 + sac_kal), 1.4)
-        # Arka yüz
         g.dortgen('ahsap_lamine', (sac_x0, y1, z1), (sac_x0, y0, z0),
                   (sac_x0, y0, z0 + sac_kal), (sac_x0, y1, z1 + sac_kal), 1.4)
-        # Alt yüzey
         g.dortgen('ahsap_lamine', (sac_x0, y0, z0), (sac_x0, y1, z1),
                   (sac_x1, y1, z1), (sac_x1, y0, z0), 1.4)
-        # Üst yüzey
         g.dortgen('ahsap_lamine', (sac_x1, y0, z0 + sac_kal), (sac_x1, y1, z1 + sac_kal),
                   (sac_x0, y1, z1 + sac_kal), (sac_x0, y0, z0 + sac_kal), 1.4)
     # Altında eğik beyaz metal destekler (072: iki köşede diyagonal destek)
     for sgn in (-1.0, 1.0):
-        ya, yb = sgn * 4.75, sgn * 5.25
-        za, zb = Z_UST + 0.08, Z_KUTU_UST + 0.15
-        g.dortgen('beyaz_panjur', (-0.45, ya, za), (-0.45, yb, zb),
-                  (-0.35, yb, zb + 0.08), (-0.35, ya, za + 0.08), 1.0)
-        g.dortgen('beyaz_panjur', (-0.35, ya, za), (-0.35, yb, zb),
-                  (-0.25, yb, zb + 0.08), (-0.25, ya, za + 0.08), 1.0)
+        ya, yb = sgn * 4.72, sgn * 5.20
+        za, zb = Z_UST + 0.12, Z_KUTU_UST - 0.02
+        g.dortgen('beyaz_panjur', (-0.42, ya, za), (-0.42, yb, zb),
+                  (-0.32, yb, zb + 0.09), (-0.32, ya, za + 0.09), 1.0)
+        g.dortgen('beyaz_panjur', (-0.32, ya, za), (-0.32, yb, zb),
+                  (-0.22, yb, zb + 0.09), (-0.22, ya, za + 0.09), 1.0)
 
     # 12. İki yanda bağlam doğu cephe duvarları (taçkapı yan yüzlerine tam oturur)
     # Güney duvarı: ön yüz x = -1,13 (taşma 1,13 m), arka x = -4,40 (kapı yan yüzüne oturur)
@@ -633,10 +657,10 @@ def cumle_kapisi_kur():
 # ───────────── CC0 Dokular & Yordamsal Bezeme + AO Haritası ─────────────
 
 POLYHAVEN_DOKULAR = {
-    'tas_krem': ('sandstone_blocks_08', '#c8a996', 0.90),
+    'tas_krem': ('sandstone_blocks_08', '#d5b3a3', 0.91),
     'tas_bazalt': ('rock_wall_16', '#6e6f73', 0.88),
     'zemin_dis': ('cobblestone_floor_09', '#9a9188', 0.92),
-    'ahsap_lamine': ('wood_table_001', '#9a6a55', 0.68),
+    'ahsap_lamine': ('wood_table_001', '#5a3b2c', 0.72),
 }
 
 
@@ -716,13 +740,16 @@ def bezeme_haritalari_uret(nor_yol, ao_yol, w=512, h=512, tip='rumi'):
                 if v < 0.10 or v > 0.90:
                     val = 0.75
             else:
-                # Pano: iç içe çerçeve + madalyon + kıvrık dal
+                # Dikey eksenli pano: uzun dikey çerçeve, 3 dikey kartuş/badem madalyon + kıvrık dal (072)
                 du = abs(u - 0.5) * 2.0
                 dv = abs(v - 0.5) * 2.0
-                cer = 0.85 if (0.76 < max(du, dv) < 0.90 or 0.58 < max(du, dv) < 0.66) else 0.0
-                ic = 0.60 * math.exp(-((math.hypot(u - 0.5, v - 0.5) - 0.16) ** 2) / 0.005)
-                dal = 0.45 * math.exp(-(((u - 0.5) - 0.14 * math.sin(v * 6.0 * math.pi)) ** 2) / 0.003) if max(du, dv) < 0.55 else 0.0
-                val = max(cer, ic, dal)
+                cer = 0.85 if (0.76 < max(du, dv) < 0.90) else 0.0
+                vy = (v * 3.0) % 1.0 - 0.5
+                ux = u - 0.5
+                badem = math.exp(-((ux * 1.8) ** 2 + (vy * 1.2) ** 2) / 0.06) * (0.65 + 0.35 * math.cos(8.0 * math.atan2(vy, ux)))
+                dal = 0.50 * math.exp(-((ux - 0.18 * math.sin(v * 6.0 * math.pi)) ** 2) / 0.0025)
+                dal2 = 0.50 * math.exp(-((ux + 0.18 * math.sin(v * 6.0 * math.pi)) ** 2) / 0.0025)
+                val = max(cer, badem if du < 0.72 else 0.0, (dal if du < 0.72 else 0.0), (dal2 if du < 0.72 else 0.0))
             yuk[y][x] = val
 
     nor_pix = bytearray(w * h * 3)
@@ -806,22 +833,25 @@ def blender_calistir():
         tex_d = nt.nodes.new('ShaderNodeTexImage')
         tex_d.image = bpy.data.images.load(diff_yol)
 
-        # Tonu SARAY.md §5 + 072 ölçümüyle çarp
-        mix = nt.nodes.new('ShaderNodeMix')
-        mix.data_type = 'RGBA'
-        mix.blend_type = 'MULTIPLY'
-        mix.inputs['Factor'].default_value = 0.72
-        mix.inputs[7].default_value = _hex_linear(hex_renk)
-        nt.links.new(tex_d.outputs['Color'], mix.inputs[6])
+        # Doku rengini nötrleştirip mikro-parlaklık detayı olarak kullan, asıl somon-pembe rengi koru
+        bw = nt.nodes.new('ShaderNodeRGBToBW')
+        nt.links.new(tex_d.outputs['Color'], bw.inputs['Color'])
 
-        # Köşe rengi (bloklar arası doğal taş ton farkı)
-        vcol = nt.nodes.new('ShaderNodeVertexColor')
-        vcol.layer_name = 'Col'
+        mix_det = nt.nodes.new('ShaderNodeMix')
+        mix_det.data_type = 'RGBA'
+        mix_det.blend_type = 'MIX'
+        mix_det.inputs['Factor'].default_value = 0.25 if ad == 'tas_krem' or ad.startswith('bezeme_') else 0.65
+        mix_det.inputs[6].default_value = _hex_linear(hex_renk)
+        nt.links.new(bw.outputs['Val'] if ad == 'tas_krem' or ad.startswith('bezeme_') else tex_d.outputs['Color'], mix_det.inputs[7])
+
+        # Köşe rengi (bloklar arası doğal taş ton farkı -> ShaderNodeAttribute COLOR_0 uyumlu)
+        vcol = nt.nodes.new('ShaderNodeAttribute')
+        vcol.attribute_name = 'Col'
         mix_v = nt.nodes.new('ShaderNodeMix')
         mix_v.data_type = 'RGBA'
         mix_v.blend_type = 'MULTIPLY'
         mix_v.inputs['Factor'].default_value = 1.0
-        nt.links.new(mix.outputs[2], mix_v.inputs[6])
+        nt.links.new(mix_det.outputs[2], mix_v.inputs[6])
         nt.links.new(vcol.outputs['Color'], mix_v.inputs[7])
 
         son_renk = mix_v.outputs[2]
@@ -879,7 +909,7 @@ def blender_calistir():
             ekstra_nor=n_yol, ekstra_ao=ao_yol,
         )
 
-    malzemeler['tas_golge'] = duz_malzeme('tas_golge', '#7d5f4e', 0.96)
+    malzemeler['tas_golge'] = duz_malzeme('tas_golge', '#8c6958', 0.96)
     malzemeler['metal_koyu'] = duz_malzeme('metal_koyu', '#2b2f36', 0.45, metalik=0.7)
     malzemeler['beyaz_panjur'] = duz_malzeme('beyaz_panjur', '#e8e8e6', 0.55)
     malzemeler['olcek_insan'] = duz_malzeme('olcek_insan', '#2c6aa0', 0.70)
@@ -925,6 +955,7 @@ def blender_calistir():
         export_apply=False, export_animations=False, export_skins=False,
         export_morph=False, export_cameras=False, export_lights=False,
         export_extras=False, export_image_format='JPEG', export_materials='EXPORT',
+        export_vertex_color='MATERIAL', export_attributes=True,
         export_tangents=False, export_draco_mesh_compression_enable=False,
     )
     for _ in range(len(kw)):
