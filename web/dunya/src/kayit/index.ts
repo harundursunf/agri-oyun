@@ -1,25 +1,26 @@
-// S0 saplaması → P6. Kayıt servisi (MIMARI.md §6.8).
+// Kayıt servisi (MIMARI.md §6.8). P6.
 //
-// Saplama: her şey bellekte; sayfa yenilenince kaybolur. localStorage'a hiç dokunmaz. P6,
-// YerelKayitDeposu ile yalnız 'agri-dunya-1'i okuyup yazar; 'agri-kayit-1'e (2B) asla dokunmaz.
+// - YerelKayitDeposu (localStorage) yalnız 'agri-dunya-1'i okur ve yazar (konum + ziyaretler). 2B'nin
+//   'agri-kayit-1'ine hiç dokunulmaz; depo başka anahtarı reddeder (depo.ts).
+// - Konum: dunyaYaz 2 s geciktirerek, sürekli yürürken 10 s'de bir yazar; sayfa gizlenince ve kapanırken
+//   (visibilitychange, pagehide) bekleyen kayıt hemen yazılır. Ziyaret hemen yazılır, ilk tarih korunur.
+// - ?sifirla açılışta yalnız 'agri-dunya-1'i siler (acilis.ts).
+// - Bozuk JSON ya da kota hatasında oyun çökmez; kayıt o oturumla sınırlı kalır.
+// - Backend ayrım noktası: KayitDeposu'nun sunucu gerçeklemesi yazılınca yalnız burası değişir.
 
-import type { DunyaKaydi } from '../../../../ortak/sozlesme.ts';
 import type { KayitServisi } from '../cekirdek/arayuzler.ts';
+import { acilisKaydi } from './acilis.ts';
+import { kayitServisiKur } from './servis.ts';
 
 export function kayitKur(): KayitServisi {
-  let dunya: Omit<DunyaKaydi, 'ziyaretler'> | null = null;
-  const ziyaretler: Record<string, string> = {};
-  return {
-    dunyaOku(bolge) {
-      return dunya && dunya.bolge === bolge ? { ...dunya, ziyaretler: { ...ziyaretler } } : null;
-    },
-    dunyaYaz(k) {
-      dunya = { ...k, konum: { ...k.konum } };
-    },
-    ziyaretler: () => ziyaretler,
-    ziyaretEt(yerId) {
-      if (!(yerId in ziyaretler)) ziyaretler[yerId] = new Date().toISOString();
-    },
-    bosalt: async () => {},
+  const { depo, kayit } = acilisKaydi();
+  const servis = kayitServisiKur(depo, kayit);
+  // ana.ts pagehide'da bosalt'ı çağırır; gizlenme (sekme değişimi, mobilde arka plan) burada yakalanır.
+  // bosalt yalnız bekleyen değişiklik varsa yazar; iki kez çağrılması zararsız.
+  const gizlenince = () => {
+    if (document.visibilityState === 'hidden') void servis.bosalt();
   };
+  document.addEventListener('visibilitychange', gizlenince);
+  addEventListener('pagehide', () => void servis.bosalt());
+  return servis;
 }
