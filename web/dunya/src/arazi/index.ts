@@ -536,17 +536,19 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
    * (8 m’ye varan yükseklik farkı, "araziye gömülme" ve kamera dönünce "gidip gelme").
    */
   function yerAc(oncelik: number): boolean {
-    if (oncelik >= ONYUKLEME_CEZASI) return false;
+    // Yalnız zorunlu istek (oyuncunun altı) yer açar. Diğerleri açsaydı tutulan önyükleme düğümleri atılıp yeniden
+    // istenir, sonsuz döngü olurdu (bosta() hiç gelmez). Önce bu karede hiç kullanılmayanlar, sonra uzaktakiler.
+    if (oncelik > -1e8) return false;
+    void ONYUKLEME_CEZASI;
     let kurban: Dugum | null = null;
-    let enUzak = -1;
+    let enIyi = -Infinity;
     for (const d of dugumler.values()) {
       if (d.durum !== 'hazir' || d.z <= 3 || d.yuva < 0 || sabitlenen.has(d.s)) continue;
       if (cizilenYuvalar.has(d.yuva)) continue;
       if (zorunlu && zorunluyuKeser(zorunlu, d.z, d.x, d.y)) continue;
-      const u = Math.hypot(d.merkezE - oyuncuE, d.merkezN - oyuncuN);
-      if (oncelik > -1e8 && u <= oncelik) continue;
-      if (u > enUzak) {
-        enUzak = u;
+      const u = Math.hypot(d.merkezE - oyuncuE, d.merkezN - oyuncuN) + (d.son < kare ? 1e9 : 0);
+      if (u > enIyi) {
+        enIyi = u;
         kurban = d;
       }
     }
