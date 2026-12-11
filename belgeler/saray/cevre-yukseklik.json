@@ -1,0 +1,100 @@
+{
+  "aciklama": "İshak Paşa Sarayı çevresi 800x800 m yerel yükseklik haritası (oyun karolarından Catmull-Rom)",
+  "cerceve": {
+    "e0": 425196.744,
+    "n0": 4374861.281,
+    "h0": 1936.4,
+    "gammaDerece": 25.854,
+    "olcekK": 0.99967
+  },
+  "izgara": {
+    "xMin": -400,
+    "xMax": 400,
+    "yMin": -400,
+    "yMax": 400,
+    "adim": 2,
+    "nx": 401,
+    "ny": 401,
+    "duzen": "satir_sira_y_sonra_x_float32_le_metre",
+    "dosya": "cevre-yukseklik.bin"
+  },
+  "istatistik": {
+    "minZYerel": -150.39,
+    "maxZYerel": 162.39,
+    "kullanilanKaroZ": [
+      8
+    ]
+  },
+  "dogrulamaNoktalari": [
+    {
+      "ad": "cumle_kapisi",
+      "x": 0,
+      "y": 0,
+      "e": 425196.744,
+      "n": 4374861.281,
+      "h": 1936.393,
+      "zYerel": -0.007,
+      "zKaro": 8
+    },
+    {
+      "ad": "on_meydan_dogu",
+      "x": 25,
+      "y": 0,
+      "e": 425219.234,
+      "n": 4374850.383,
+      "h": 1937.228,
+      "zYerel": 0.828,
+      "zKaro": 8
+    },
+    {
+      "ad": "otopark_merkez",
+      "x": 36,
+      "y": -16,
+      "e": 425222.155,
+      "n": 4374831.194,
+      "h": 1938.302,
+      "zYerel": 1.902,
+      "zKaro": 8
+    },
+    {
+      "ad": "gd_kose",
+      "x": -1.13,
+      "y": -20.86,
+      "e": 425186.634,
+      "n": 4374843.008,
+      "h": 1936.378,
+      "zYerel": -0.022,
+      "zKaro": 8
+    },
+    {
+      "ad": "guney_egik_orta",
+      "x": -50,
+      "y": -30,
+      "e": 425138.685,
+      "n": 4374856.089,
+      "h": 1935.443,
+      "zYerel": -0.957,
+      "zKaro": 8
+    },
+    {
+      "ad": "harem_gb",
+      "x": -123.25,
+      "y": -16.62,
+      "e": 425078.622,
+      "n": 4374900.059,
+      "h": 1934.959,
+      "zYerel": -1.441,
+      "zKaro": 8
+    },
+    {
+      "ad": "muze_cafe_yakini",
+      "x": 75,
+      "y": -35,
+      "e": 425248.957,
+      "n": 4374797.099,
+      "h": 1943.953,
+      "zYerel": 7.553,
+      "zKaro": 8
+    }
+  ]
+}
