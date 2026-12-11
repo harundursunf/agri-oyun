@@ -45,6 +45,26 @@ test('bolgeler.json: kutular ızgarayla tutarlı (MIMARI.md §4.3)', () => {
   }
 });
 
+test('bolgeler.json: P2 alanları (zirve, başlangıç, görüş yarıçapı, test kameraları, ölçüm yolu)', () => {
+  const b = oku('bolgeler.json').bolgeler.find((x: { id: string }) => x.id === 'dogubayazit');
+  // Zirve: Wikidata Q72303 → UTM ≈ E 439.846 / N 4.394.912 (MIMARI.md §10.1)
+  const z = utmye(b.zirve.enlem, b.zirve.boylam);
+  assert.ok(Math.hypot(z.e - 439_846.04, z.n - 4_394_912.07) < 0.5);
+  assert.match(b.zirve.kaynak, /wikidata:Q72303/);
+  assert.ok(b.baslangic.yolBoyuM > 0 && b.baslangic.yon === 'saraya-dogru' && b.baslangic.durum === 'tahmin');
+  // Görüş yarıçapı orijinden ufuk kutusunun en yakın kenarını aşmaz
+  const u = b.ufukKutusu.utm;
+  const enYakin = Math.min(b.orijin.e - u.eMin, u.eMax - b.orijin.e, b.orijin.n - u.nMin, u.nMax - b.orijin.n);
+  assert.ok(b.gorusYaricapi.deger <= enYakin, `${b.gorusYaricapi.deger} > ${enYakin}`);
+  assert.deepEqual(Object.keys(b.testKameralari).sort(), ['dogubayazit-300m', 'karakter', 'saray-onu', 'ust-2km']);
+  for (const [ad, k] of Object.entries(b.testKameralari) as [string, { tur: string; tarif: string }][]) {
+    assert.ok(['giris-onu', 'saray-ustu', 'nokta', 'baslangic-arkasi'].includes(k.tur), `${ad}: tür ${k.tur}`);
+    assert.ok(k.tarif.length > 0, `${ad}: tarif`);
+  }
+  assert.ok(b.olcumYolu.adimM > 0);
+  assert.equal(b.yapilar[0].model, 'model/saray.glb');
+});
+
 test('bolgeler.json ile ortak/test/ornek-bolge.ts aynı kökleri ve oynanabilir kutuyu kullanır', () => {
   const b = oku('bolgeler.json').bolgeler[0];
   const kokler = new Set<string>();

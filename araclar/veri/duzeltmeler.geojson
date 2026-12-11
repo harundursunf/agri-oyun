@@ -1,0 +1,74 @@
+{
+  "type": "FeatureCollection",
+  "aciklama": "Yükseklik düzeltmeleri (MIMARI.md §5.3 adım 5). Elle yazılır; sahibi P2. Öğeler bu sırayla uygulanır (yol: h ← h + w·(hedef − h), w yataktan uzaklığa göre smoothstep; platform: içeride platform yüksekliği, dışarıda şev zarfına yumuşak kırpma, araclar/arazi/duzeltme.ts). geometry null olan öğelerin geometrisi araç tarafından OSM anlık görüntüsünden (araclar/arazi/kaynaklar.json 'osm') çıkarılır; uygulanan geometri ciktilar/arazi/duzeltmeler-uygulanan.geojson'a yazılır. Her öğede 'kaynak' ve 'durum' (dogrulandi | tahmin) zorunlu. Düzeltmeler yalnız z=6–8 karolarına uygulanır; z=3–5 DEM'in kendisidir.",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "saray-yolu",
+        "tur": "yol",
+        "aciklama": "İshak Paşa Sarayı yolu yatağı: 8 m genişlikte enine eğimi sıfır, boyuna eğimi yumuşatılmış yatak; kenarlarda 8 m yumuşak geçiş. Köprü parçaları atlanır. Yolun saray ucu ana girişe (OSM node 14122206741) düz bir bağlantıyla uzatılır; girişten geriye 100 m'lik rampada profil, platform yüksekliğine eğimsiz varacak biçimde kübik eğriyle iner.",
+        "osmSecim": {
+          "etiketler": {
+            "ref": "04-28",
+            "name": "İshak Paşa Sarayı yolu"
+          },
+          "atla": {
+            "bridge": "yes"
+          }
+        },
+        "genislikM": 8,
+        "omuzM": 8,
+        "profil": {
+          "adimM": 2,
+          "sigmaM": 30,
+          "yontem": "Gauss ağırlıklı yerel doğrusal uydurma; taban: z=5'in bikübik büyütmesi"
+        },
+        "girisBaglantisi": {
+          "platform": "saray-platformu",
+          "giris": "node/14122206741",
+          "rampaM": 100,
+          "not": "OSM'de yol, girişin ≈ 44 m güneydoğusunda bitiyor. Bu aradaki ham DSM ve yolun son ≈ 50 m'si, kapı eşiğinden (platform, 1.936,4 m) ≈ 1,5–1,7 m yüksek bir kabarıklık taşıyor (yolun OSM ucunda 1.938,1 m, giriş önünde ≈ 1.937,8 m). Kapı eşiği platformla aynı kotta varsayılır; rampa bu kabarıklığı yatağa geçirmez. Rampa uzunluğu tahmin."
+        },
+        "kaynak": "geometri: OpenStreetMap 'İshak Paşa Sarayı yolu' (ref 04-28, highway=secondary), anlık görüntü 2026-12-10T13:46Z; giriş bağlantısı: osm:node/14122206741 (entrance=main); genişlik, omuz, yumuşatma ölçeği ve rampa uzunluğu tahmin (OSM'de width yok)",
+        "durum": "tahmin"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "saray-platformu",
+        "tur": "platform",
+        "aciklama": "İshak Paşa Sarayı platformu: 115 × 50 m düz taban; merkez OSM dış halkasının ağırlık merkezi, uzun eksen en küçük dikdörtgeninden; yükseklik, ana girişi (kapı eşiği) çevreleyen dört ham DSM pikselinin medyanı. Dışarıda zemin, kenarda sıfırdan başlayıp 15 m'de şev sınırına (dolgu 43°, yarma 20°) çıkan şev zarfına yumuşakça kırpılır; zemin zarfın içindeyse değişmez.",
+        "osm": "relation/1382693",
+        "taban": "araclar/veri/saray-olculer.json#taban",
+        "merkez": "agirlik-merkezi",
+        "merkezNot": "En küçük dikdörtgenin merkezi (plandaki ilk yorum) 115 × 50 tabanı güneybatıya kaydırıyordu: OSM halkasının batı bloğu kuzey-kuzeydoğuya kayık; dikdörtgenin güneybatı köşesi halkanın dışında kalıyor ve orada ham DSM platformun ≈ 13 m altındaydı. Ağırlık merkezi bina kütlesinin ortasıdır (dikdörtgen merkezine 5,7 m; bolgeler.json orijinine ≈ 2 m); örtüşme ve iki merkez ciktilar/arazi/rapor.json'da.",
+        "yukseklik": {
+          "yontem": "giris-pikselleri",
+          "giris": "node/14122206741",
+          "icM": 40,
+          "disM": 100,
+          "dilim": {
+            "yon": "ana-giris",
+            "yariAciDerece": 45
+          },
+          "olcu": "Ana giriş düğümünü çevreleyen dört 1″ ham DEM pikselinin medyanı (ortadaki iki değerin ortalaması): kapı eşiği zemin seviyesindedir; dört pikselden biri kuzeye inen yamaçta, biri güneydoğudaki yüksek düzlükte, medyan ikisini de dışarıda bırakır. icM, disM ve dilim yalnız karşılaştırma kestirimleri için (rapor.json yukseklik.karsilastirma).",
+          "not": "MIMARI.md §5.3'teki 'sarayın 40–100 m dışındaki halkanın DSM medyanı' burada 1.905,1 m çıkıyor: saray merkezindeki DSM'nin ≈ 33 m altı; saray bir sırtın ucunda, kuzey ve batı yanları dik iniyor ve platform tepenin içine çukur olarak oyuluyordu. Önceki sürümdeki 'halkanın girişe bakan ±45° dilimi' 18 piksellik iki tepeli bir dağılımın medyanıydı ve merkeze duyarlıydı (merkez 5,7 m kayınca 1.935,5 → 1.938,4 m). Girişteki dört piksel bina içindeki avlu pikselleriyle (≈ 1.935,5–1.936,3 m) de uyumlu. Bütün kestirimler ciktilar/arazi/rapor.json'da."
+        },
+        "gecisM": 15,
+        "sev": {
+          "dolguEgimSiniriDerece": 43,
+          "yarmaEgimSiniriDerece": 20,
+          "diz": 0.1,
+          "etkiYaricapiM": 80,
+          "not": "Eski 15 m'lik yumuşak geçiş (zemini sabit platform yüksekliğine karıştırma) yamaç eğimine eklendiği için batı ucunda ve güney-güneybatı yanında 64–67°'lik dik set oluşturuyordu. Dolgu şevi sınırı 43° tahmin: saray çevresindeki doğal yamaçların en dik eğiminin (ham DSM, 400 × 400 m, ≈ 44,6°) biraz altı; şev, çevresindeki yamaçlardan dik görünmesin diye. Yarma şevi 20° tahmin: platformun yukarı yanındaki kabarıklıklar (girişin önü) dik bir sırt bırakmadan açılsın diye. Etki yarıçapının son 10 m'sinde etki söner; araç, sönüm bandında 0,1 m'den büyük etki görürse durur."
+        },
+        "kaynak": "taban 115 × 50 m: TDV İslâm Ansiklopedisi (Eyice), Yıldırım 2011, Kültür Portalı (saray-olculer.json#taban); merkez (dış halkanın ağırlık merkezi) ve eksen (en küçük dikdörtgen): osm:relation/1382693; ana giriş: osm:node/14122206741; yükseklik: Copernicus GLO-30 DSM, ana girişi çevreleyen dört pikselin medyanı (hesap); şev sınırı ve geçiş: tahmin",
+        "durum": "tahmin"
+      }
+    }
+  ]
+}
