@@ -78,10 +78,11 @@ test('LOD: bölünme derinlik sınırına (veri z + 2) uyuyor; sınırı aşan h
       assert.ok(a.z <= sinir || zorunluyuKeser(zb, ust.z, ust.x, ust.y), `${a.z}/${a.x}/${a.y}: sınır ${sinir}`);
       assert.ok(a.z <= INCE_Z);
     }
-    // Atalarının hiçbirinde z=5'ten derin veri olmayan, zorunlu bölgeyi kesmeyen düğümler en çok z=7
+    // Ebeveyni z=5'ten derin veri içermeyen ve zorunlu bölgeyi kesmeyen düğümler en çok z=7 (zorunlu
+    // bölgeyi kesen ebeveynin bütün çocukları, kesmeyenler de, onun yüzünden bölünmüş olabilir)
     const yalnizZ5 = sec.ciz.map(coz).filter((a) => {
-      if (zorunluyuKeser(zb, a.z, a.x, a.y)) return false;
       const ust = { z: a.z - 1, x: Math.floor(a.x / 2), y: Math.floor(a.y / 2) };
+      if (zorunluyuKeser(zb, ust.z, ust.x, ust.y)) return false;
       return (icDerinlik.get(sayiAnahtari(ust.z, ust.x, ust.y)) ?? -1) <= 5 && enDerinKaro(a, kume)!.z <= 5;
     });
     assert.ok(yalnizZ5.length > 0);

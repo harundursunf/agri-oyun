@@ -36,10 +36,14 @@ import { ornekMesafeleri, ufukAcisi as ufukHesapla } from './ufuk.ts';
 
 type CarpismaHedefi = Parameters<AraziSistemi['carpismaBagla']>[0];
 
-/** BatchedMesh yuva sayısı (aynı anda kurulu düğüm üst sınırı) [tahmin; ilk ölçümle ayarlanır] */
-const YUVA = { dusuk: 160, orta: 192, yuksek: 256 } as const;
+/**
+ * BatchedMesh yuva sayısı (aynı anda kurulu düğüm üst sınırı): çizilen düğümler + ataları (LOD'da ebeveyn
+ * yedeği) + zorunlu bölge. Başlangıçta 5 yönde en çok çizilen düğüm (lod.test.ts): düşük 119, orta 165,
+ * yüksek 228; atalarla ≈ 4/3 katı ve pay [ölçüm + tahmin].
+ */
+const YUVA = { dusuk: 224, orta: 288, yuksek: 384 } as const;
 /** İşçide aynı anda bekleyen istek üst sınırı (işçi başına) */
-const ISCI_KUYRUK = 6;
+const ISCI_KUYRUK = 8;
 const RENK_EN_DERIN_Z = 5;
 
 interface Dugum {
@@ -174,6 +178,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     istekler.delete(y.no);
     isciYuku[ist.isci]--;
     ist.coz(y);
+    if (!birakildi) pompala();
     olayBekleyen?.();
   }
 
@@ -432,6 +437,26 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     return k;
   }
 
+  /**
+   * Karonun katmanı; havuz doluysa (bütün katmanların başvurusu var) havuzda zaten bulunan kaba atası
+   * kullanılır, o da yoksa −1 (yedek renk ya da varsayılan örtü).
+   */
+  function katmanSec(tur: 'renk' | 'ortu', karo: KaroAdresi): [number, KaroAdresi | null] {
+    const k = katmanHazirla(tur, karo);
+    if (k >= 0) return [k, karo];
+    const havuz = tur === 'renk' ? renkHavuzu! : ortuHavuzu!;
+    const kume = tur === 'renk' ? renk.kume : ortu.kume;
+    for (let z = karo.z - 1; z >= 0; z--) {
+      const f = karo.z - z;
+      const a = { z, x: Math.floor(karo.x / 2 ** f), y: Math.floor(karo.y / 2 ** f) };
+      const s = sayiAnahtari(a.z, a.x, a.y);
+      if (!kume.has(s) || havuz.bul(s) < 0) continue;
+      const ka = katmanHazirla(tur, a);
+      if (ka >= 0) return [ka, a];
+    }
+    return [-1, null];
+  }
+
   function katmanGonderimiPlanla(): void {
     if (hazirlaniyor) {
       gonder();
@@ -480,15 +505,9 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     yuvalar[yuva].dugum = s;
     dugumler.set(s, d);
     const rk = enDerinKaro(adres, renk.kume, RENK_EN_DERIN_Z);
-    if (rk) {
-      d.renkKatman = katmanHazirla('renk', rk);
-      d.renkKaro = d.renkKatman >= 0 ? rk : null;
-    }
+    if (rk) [d.renkKatman, d.renkKaro] = katmanSec('renk', rk);
     const ok = enDerinKaro(adres, ortu.kume);
-    if (ok) {
-      d.ortuKatman = katmanHazirla('ortu', ok);
-      d.ortuKaro = d.ortuKatman >= 0 ? ok : null;
-    }
+    if (ok) [d.ortuKatman, d.ortuKaro] = katmanSec('ortu', ok);
     isciIste<DugumYaniti>({ tur: 'dugum', no: yeniNo(), adres, hucre, yuks: yk }).then(
       (yan) => {
         karoSinirlari.set(sayiAnahtari(yk.z, yk.x, yk.y), yan.karoSinir);
@@ -594,31 +613,37 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     zorunlu: null,
   };
 
+  /** Son seçimin henüz başlatılmamış istekleri (öncelik sırasıyla); işçiden her yanıt gelince sürdürülür */
+  let istekKuyrugu: { z: number; x: number; y: number; oncelik: number }[] = [];
+
   /**
-   * İstenen düğümleri öncelik sırasıyla başlatır (işçi kuyruğu doluysa sonraki karelere kalır). Dönen sayı
-   * hâlâ beklenen düğümlerdir; yuva kalmadığı için başlatılamayanlar sayılmaz (onların yerine ebeveyn çizilir;
-   * yuvaYetmedi'de raporlanır), yoksa arazi hiç boşa çıkmazdı.
+   * İstenen düğümleri öncelik sırasıyla kuyruğa koyar ve işçi kuyruğu elverdiğince başlatır; kalanlar işçiden
+   * yanıt geldikçe başlar (kare hızından bağımsız). Dönen sayı hâlâ beklenen düğümlerdir; yuva kalmadığı için
+   * başlatılamayanlar sayılmaz (onların yerine ebeveyn çizilir; yuvaYetmedi'de raporlanır), yoksa arazi hiç
+   * boşa çıkmazdı.
    */
   function istekleriBaslat(iste: { z: number; x: number; y: number; oncelik: number }[]): number {
     let bekleyen = 0;
     yuvaYetmedi = 0;
     iste.sort((a, c) => a.oncelik - c.oncelik);
-    const kapasite = ISCI_KUYRUK * Math.max(1, isciler.length);
+    istekKuyrugu = [];
     for (const i of iste) {
       const d = dugumler.get(sayiAnahtari(i.z, i.x, i.y));
       if (d?.durum === 'hata') continue;
-      if (d) {
-        bekleyen++;
-        continue;
-      }
-      if (yoldaki() >= kapasite) {
-        bekleyen++;
-        continue;
-      }
-      if (dugumBaslat(i.z, i.x, i.y)) bekleyen++;
-      else yuvaYetmedi++;
+      bekleyen++;
+      if (!d) istekKuyrugu.push(i);
     }
-    return bekleyen;
+    pompala();
+    return bekleyen - yuvaYetmedi;
+  }
+
+  function pompala(): void {
+    const kapasite = ISCI_KUYRUK * Math.max(1, isciler.length);
+    while (istekKuyrugu.length > 0 && yoldaki() < kapasite) {
+      const i = istekKuyrugu.shift()!;
+      if (dugumler.has(sayiAnahtari(i.z, i.x, i.y))) continue;
+      if (!dugumBaslat(i.z, i.x, i.y)) yuvaYetmedi++;
+    }
   }
 
   /** Kullanılan düğümleri ve atalarını işaretler */
@@ -661,7 +686,13 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     gecici.pm.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse);
     gecici.frustum.setFromProjectionMatrix(gecici.pm, kamera.coordinateSystem, kamera.reversedDepth);
     const o = b.orijin.orijin;
+    const ke = o.e + kamera.position.x, kn = o.n - kamera.position.z;
+    const gorus = kademe.gorusM;
     return (e0, n0, e1, n1, hMin, hMax) => {
+      // Kademenin görüş mesafesinin ötesi sisin içinde: çizilmez
+      const dx = ke < e0 ? e0 - ke : ke > e1 ? ke - e1 : 0;
+      const dy = kn < n0 ? n0 - kn : kn > n1 ? kn - n1 : 0;
+      if (dx * dx + dy * dy > gorus * gorus) return false;
       gecici.kutu.min.set(e0 - o.e, hMin - o.h, -(n1 - o.n));
       gecici.kutu.max.set(e1 - o.e, hMax - o.h, -(n0 - o.n));
       return gecici.frustum.intersectsBox(gecici.kutu);

@@ -62,7 +62,10 @@ export interface LodIstegi { z: number; x: number; y: number; oncelik: number }
 export interface LodSecimi {
   /** Çizilecek düğümler (sayısal anahtar) */
   ciz: number[];
-  /** Kurulu kalması gereken ama görünmeyen düğümler (zorunlu bölge) */
+  /**
+   * Kurulu kalması gereken ama çizilmeyen düğümler: görünmeyen zorunlu bölge ve kardeşleri henüz hazır
+   * olmadığı için ebeveyni çizilen hazır çocuklar.
+   */
   tut: number[];
   /** Kurulması istenen düğümler; oncelik küçük olan önce */
   iste: LodIstegi[];
@@ -120,6 +123,7 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
       const cz = z + 1;
       const ck = k / 2;
       let hepsiHazir = true;
+      let hazirCocuk = 0;
       for (let c = 0; c < 4; c++) {
         const cx = x * 2 + (c & 1);
         const cy = y * 2 + (c >> 1);
@@ -134,7 +138,13 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
           hepsiHazir = false;
           const cd = kutuUzakligi(ke, kn, kh, ce0, cn0, ce0 + ck, cn0 + ck, cs.hMin, cs.hMax);
           iste(cz, cx, cy, czor ? cd - 1e9 : cd);
+        } else {
+          hazirCocuk |= 1 << c;
         }
+      }
+      if (!hepsiHazir) {
+        // Hazır olan kardeşler, öbürleri gelene dek tutulur (yoksa yer darlığında çıkarılıp yeniden istenirdi)
+        for (let c = 0; c < 4; c++) if (hazirCocuk & (1 << c)) cikti.tut.push(sayiAnahtari(cz, x * 2 + (c & 1), y * 2 + (c >> 1)));
       }
       if (hepsiHazir) {
         // Sınır nesneleri seviye başına tek; çocuğa inerken bu düğümünkü kopyalanır

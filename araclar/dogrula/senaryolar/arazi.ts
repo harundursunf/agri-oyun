@@ -195,20 +195,26 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   for (let i = 0; i + 1 < yol.length; i++) {
     const a = yol[i], c = yol[i + 1];
     const u = Math.hypot(c.e - a.e, c.n - a.n);
-    const s = Math.max(1, Math.ceil(u / 200));
+    const s = Math.max(1, Math.ceil(u / 300));
     for (let t = 0; t < s; t++) adimlar.push({ e: a.e + ((c.e - a.e) * t) / s, n: a.n + ((c.n - a.n) * t) / s, h: 0 });
   }
+  b.rapor('sizintiAdimM', 300);
   const turlar: Record<string, number>[] = [];
   for (let tur = 0; tur < 3 && adimlar.length > 0; tur++) {
     for (const p of adimlar) {
       await b.testIslevi('isinla', p.e, p.n);
-      await bostaBekle(20_000);
+      // Kamera oyuncunun 200 m gerisinden, 150 m yukarıdan ileri bakar: LOD ve zorunlu bölge oyuncuyla
+      // birlikte akar; ekranın çoğu uzak olduğu için yazılım GPU'sunda kareler de kısa kalır
+      const h = (await b.testIslevi<number | null>('arazi.yukseklik', p.e, p.n)) ?? hNode(p.e, p.n) ?? M.h;
+      await b.testIslevi('arazi.bakis', { e: p.e, n: p.n - 200, h: h + 150 }, { e: p.e, n: p.n + 300, h });
+      await bostaBekle(30_000);
     }
     await b.bekle(300);
     const m = await b.olc();
     const o = await ozet();
     turlar.push({ geometri: m?.geometri ?? -1, doku: m?.doku ?? -1, kurulu: o.kurulu, yuva: o.yuva, jsBayt: o.jsBayt, gpuBayt: o.gpuBayt });
   }
+  await b.testIslevi('arazi.bakis', null, null);
   b.rapor('sizinti', { adim: adimlar.length, turlar });
   if (turlar.length === 3) {
     for (const t of turlar.slice(1)) {

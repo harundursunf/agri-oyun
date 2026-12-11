@@ -379,10 +379,11 @@ const DOKU_GUC: Record<DetayKatmani, number> = { otlak: 2.2, ciplak: 3, tarla: 2
 function dokuYuksekligi(k: DetayKatmani, u: number, v: number): number {
   switch (k) {
     case 'otlak': {
+      // Kuru ot: öbekler (Worley) + iki ölçekte yönsüz gürültü
       const taban = fbm(u * 8, v * 8, 3, 101, 8);
-      // Kuru ot sapları: bir yönde sık, öbür yönde seyrek gürültü
-      const sap = fbm(u * 96, v * 12, 2, 105, 96, 12);
-      return 0.45 * taban + 0.55 * sap;
+      const ince = fbm(u * 64, v * 64, 2, 105, 64);
+      const obek = 1 - yumusakBasamak(0.15, 0.6, worley(u * 18, v * 18, 107, 18));
+      return 0.4 * taban + 0.3 * ince + 0.3 * obek;
     }
     case 'ciplak': {
       const taban = fbm(u * 8, v * 8, 4, 111, 8);
