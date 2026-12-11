@@ -71,7 +71,7 @@
       "ad": "kar",
       "ortu": "kar kuralından (ortu/liste.json uretim.parametre.kar)",
       "varlik": "snow_02",
-      "gerekce": "Yaz öğlesinde kar yalnız dağın üst kesiminde; pürüzsüz, rüzgârla düzlenmiş kar alanı.",
+      "gerekce": "Yaz öğlesinde kar yalnız dağın üst kesiminde; pürüzsüz, rüzgârla düzlenmiş kar alanı. Asıl diff ve nor haritasında 2 × 2 m karede bir tekrarlanacak koyu kıvrık izler var: üretimde silinir (araclar/yuzey/doku.ts KOYU_IZ; önce/sonra ciktilar/yuzey/doku-kar-temizleme.png). Diğer Poly Haven kar dokuları ayak izli (snow_01), çamurlu (snow_03, snow_04, snow_05) ya da 80 m havadan çekim (snow_field_aerial).",
       "dayanak": ["WorldCover 70 maskesiyle kalibre edilen kar kuralı"],
       "alternatifler": [
         { "varlik": "snow_field_aerial", "neden": "80 m havadan çekim; yakın plan için kaba" }

@@ -154,14 +154,18 @@ async function ortuAdimi(k: Kaynaklar, wc: DosyaGirdisi, kar: { veri: KarVerisi;
     let yolOrnek = 0;
     if (s.z >= 7) yolOrnek = yolBoya(iz, oranlar, yol, YOL_YARI_GENISLIK_M);
     let bayt = 0;
+    // oturum bütçesi gözlemi (MIMARI.md §5.6, §9): oynanabilir alan + 8 km'ye değen karoların baytı (renk z=5 kapsamı)
+    const yakin = new Set(kesisenKarolar(s.z, o.eMin - 8000, o.nMin - 8000, o.eMax + 8000, o.nMax + 8000).map((a) => `${a.x}/${a.y}`));
+    let yakinBayt = 0, yakinKaro = 0;
     for (const a of s.karolar) {
       const veri = karoyuKes(iz, oranlar, a);
       const g = ortuKarosuPaketle(a, veri);
       dosyaYaz(path.join(KATMAN_KLASORU.ortu, String(a.z), String(a.x), `${a.y}.karo`), g);
       bayt += g.byteLength;
+      if (yakin.has(`${a.x}/${a.y}`)) { yakinBayt += g.byteLength; yakinKaro++; }
     }
     tumKarolar.push(...s.karolar);
-    istatistik[String(s.z)] = { karo: s.karolar.length, bayt, ornekAraligiM: iz.aralik, altOrnek: ao, izgara: [iz.NI, iz.NJ], bilinmeyenAltOrnek: r.bilinmeyen, disaridaAltOrnek: r.disarida, yolBoyaliOrnek: yolOrnek };
+    istatistik[String(s.z)] = { karo: s.karolar.length, bayt, ornekAraligiM: iz.aralik, altOrnek: ao, izgara: [iz.NI, iz.NJ], bilinmeyenAltOrnek: r.bilinmeyen, disaridaAltOrnek: r.disarida, yolBoyaliOrnek: yolOrnek, oynanabilir8km: { karo: yakinKaro, bayt: yakinBayt } };
     gunluk(`örtü z=${s.z}: ${s.karolar.length} karo, ${(bayt / 1e6).toFixed(2)} MB, bilinmeyen ${r.bilinmeyen}, dışarıda ${r.disarida}, yol ${yolOrnek}`);
   }
   const liste: KatmanListesi = {

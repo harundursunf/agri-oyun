@@ -51,7 +51,7 @@ test('karo düzeltmesi: kar lekesi çevre rengine iner, ayrıntı kalır, kenard
   const sabit = (v: number) => new Float32Array(NI * NJ).fill(v);
   const z: DagIzgarasi = { E0, N0, ar, NI, NJ, h: sabit(3500), R: sabit(0), G: sabit(0), B: sabit(0), cR: sabit(KAYA[0]), cG: sabit(KAYA[1]), cB: sabit(KAYA[2]), izin: sabit(1), kar: sabit(0) };
   const t: DagTablosu = {
-    doymaEsigi: 2600, maviEsigi: 2100, temizEsigi: 1400, karUcu: [...KAR], kural: { altSinirM: 4800, kuzeyFarkM: 500, enDikEgimDerece: 40, gecisM: 400 },
+    doymaEsigi: 2600, maviEsigi: 2100, temizEsigi: 1400, maviOranEsigi: 0.8, karUcu: [...KAR], kural: { altSinirM: 4800, kuzeyFarkM: 500, enDikEgimDerece: 40, gecisM: 400 },
     ayar: DAG_AYAR, analizKutusu: { eMin: 0, nMin: 0, eMax: 0, nMax: 0 }, esikKutusu: { eMin: 0, nMin: 0, eMax: 0, nMax: 0 }, istatistik: {},
   };
   const ham = new Float32Array(W * H * 3);

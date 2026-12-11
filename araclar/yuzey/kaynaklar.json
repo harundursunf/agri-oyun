@@ -101,13 +101,13 @@
     "onbellek": "polyhaven",
     "not": "API şartları 2.4: istekler benzersiz bir kullanıcı aracıyla atılır (kişisel bilgi yok). Dosyalar kendi sunucumuzdan sunulur, canlı API çağrılmaz; 2.5 atıf şartı yalnız canlı API kullanımı içindir. md5 API'nin dosya listesinden doğrulanır; 'sabitler' indirilen asılların sha256'sını sabitler (ilk üretim ciktilar/yuzey/yeni-sabitler.json'a yazar).",
     "sabitler": {
-      "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_noon_puresky_1k.hdr": {
-        "bayt": 1089069,
-        "sha256": "7b51637c363377f25bcd1df8ab679127353de7f7ee0622b046f392e822e2ec76"
+      "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_05_puresky_1k.hdr": {
+        "bayt": 1086297,
+        "sha256": "9da5a7f9c799fa6e41cac8fbc4fb7aa2d4556e2f00ce9943abe0fd83b6d4caf5"
       },
-      "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/qwantani_noon_puresky_2k.hdr": {
-        "bayt": 4184949,
-        "sha256": "d070d48c8e802c92027b0f7b1965b5bd820b0d25afca225503abfec67e00ad07"
+      "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_05_puresky_2k.hdr": {
+        "bayt": 3966045,
+        "sha256": "e27abb53a2e14b1d791b43c182a7e86261e16cf4a284becb8904cf335c34a624"
       },
       "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_arm_1k.jpg": {
         "bayt": 296770,

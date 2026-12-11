@@ -9,7 +9,8 @@
 //   ICC profili yok sayılır, renk altörneklemesi yapılmaz (4:4:4).
 // - Koyu iz temizleme (yalnız KOYU_IZ.katmanlar; snow_02'de diff ve nor'da 2 m'de bir tekrarlanacak koyu kıvrık izler
 //   var): diff parlaklığının dikişsiz (sarmal) kapanışı (en büyük sonra en küçük süzgeç, yarıçap W·yaricapOran) ile
-//   farkı esik'i aşan pikseller iz sayılır, maske genislet piksel genişletilir; diff, nor ve arm'da maskeli pikseller
+//   farkı esik'i aşan pikseller iz sayılır; tek tük kar tanesi açmayla (en küçük sonra en büyük süzgeç) atılır, maske
+//   izin nor'daki kabartısını da kapsayacak kadar genişletilir; diff, nor ve arm'da maskeli pikseller
 //   çevreden itme-çekmeyle doldurulur (nor yeniden birim yapılır). Kenara değen izde dolgu yalnız iç komşulardan gelir.
 // - doku.json: katman başına ölçü (m), kaynak URL, asıl dosyaların ve çıktıların sha256'sı, lisans, diff'in doğrusal
 //   ortalama rengi (arazi malzemesinde 'detay × makro / detayOrtalaması', MIMARI.md §6.5).
@@ -51,7 +52,7 @@ export const KODLAMA = {
 } as const;
 
 /** Koyu iz temizleme ayarları [seçim]: izler 2k'de ≈ 10–20 piksel genişliğinde (doku-pano gözlemi) */
-export const KOYU_IZ = { katmanlar: ['kar'], yaricapOran: 12 / 2048, esik: 0.07, genisletOran: 3 / 2048 } as const;
+export const KOYU_IZ = { katmanlar: ['kar'], yaricapOran: 12 / 2048, esik: 0.12, acmaOran: 2 / 2048, genisletOran: 20 / 2048 } as const;
 
 interface ApiDosyasi { url: string; md5: string; size: number }
 type ApiDosyalari = Record<string, Record<string, Record<string, ApiDosyasi>>>;
@@ -109,7 +110,8 @@ export function koyuIzMaskesi(rgb: Uint8Array, w: number, h: number): { maske: F
   const kapanis = sarmalSuzgec(sarmalSuzgec(L, w, h, r, true), w, h, r, false);
   const m0 = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) m0[i] = kapanis[i] - L[i] > KOYU_IZ.esik ? 1 : 0;
-  const maske = sarmalSuzgec(m0, w, h, Math.max(1, Math.round(KOYU_IZ.genisletOran * w)), true);
+  const ra = Math.max(1, Math.round(KOYU_IZ.acmaOran * w));
+  const maske = sarmalSuzgec(sarmalSuzgec(m0, w, h, ra, false), w, h, ra + Math.max(1, Math.round(KOYU_IZ.genisletOran * w)), true);
   let say = 0;
   for (let i = 0; i < w * h; i++) say += maske[i];
   return { maske, oran: say / (w * h) };

@@ -13,13 +13,15 @@
 // A. Analiz ızgarası (bir kez; bütün seviyeler ve karolar aynı ızgarayı kullanır): ufuk kutusunu kaplayan
 //    aralikM = 60 m UTM ızgarası; S2'nin 8 katlı overview'undan (z=3 karolarının okuduğu aralıklar: S2 bütçesine ek
 //    yok) bilineer, DEM'den bilineer (nokta türü).
-//    1. Eşikler (eski yöntemden): zirve ±18 km kutusunda h < hReferansM olan WorldCover 60 (çıplak) hücrelerinde
-//       min(R,G,B)'nin 99,9 / 99 / 90. yüzdeliği: doymaEsigi, maviEsigi, temizEsigi (ham, yansıma × 10.000).
+//    1. Eşikler: zirve ±18 km kutusunda h < hReferansM olan WorldCover 60 (çıplak) hücrelerinde min(R,G,B)'nin
+//       99,9 / 99 / 90. yüzdeliği: doymaEsigi, maviEsigi, temizEsigi (ham, yansıma × 10.000); B/R'nin 99. yüzdeliği:
+//       maviOranEsigi.
 //    2. Kar ucu s0: kar kuralının (yumuşak) ≥ 0,9 ve doymuş dediği hücrelerin bileşen medyanı (zirvedeki buz).
-//    3. Temiz renk c(E, N): karlı olmayan hücrelerin σ = temizSigmaM Gauss ağırlıklı ortalaması; karlı bölgelerin içi
-//       itme-çekmeyle (suzgec.ts itCek) çevredeki temiz hücrelerden düzgünce dolar. Karlı hücreler yinelemeyle
-//       bulunur: önce eşiklerle (doymuş ya da B ≥ 0,9·R ve min ≥ temizEsigi), sonra c'ye göre maskeyle (B.2),
-//       her turda 1 hücre genişletilerek.
+//    3. Temiz renk c(E, N): KESİN TEMİZ hücrelerin (min(R,G,B) ≤ temizEsigi ve B/R ≤ maviOranEsigi; yani alçaktaki
+//       çıplak zeminden daha parlak ya da daha mavi olmayan) σ = temizSigmaM Gauss ağırlıklı ortalaması; arada kalan
+//       bölgeler itme-çekmeyle (suzgec.ts itCek) çevredeki temiz hücrelerden düzgünce dolar. Ayrıca c'ye göre maske
+//       (B.2) yinelemeyle eklenir, her turda 1 hücre genişletilerek. Kesin temiz koşulu, bütünüyle hafif kar karışımlı
+//       bölgelerin (KB yamaç, Küçük Ağrı tepesi) kendi kirli ortalamalarını 'temiz' saymasını önler.
 //    4. İzin: smoothstep(hRef − hGecis/2, hRef + hGecis/2, h) · (1 − smoothstep(tutA, tutB, kar kuralı)). DEM yoksa 0.
 // B. Karo başına (her seviye kendi pikselinde; karo her yanda pay ile hesaplanır, komşu karoların ortak pikselleri
 //    aynı sonucu alır):
@@ -30,8 +32,10 @@
 //    2. Maske: w0 = max(smoothstep(fA, fB, f), smoothstep(doymaEsigi, parlakKat·doymaEsigi, min(p)));
 //       genişletme genisletPx piksel (eşiğe yakın açık kenar piksellerini içine alır), kenar Gauss σ = yumusatPx;
 //       W = maske · izin.
-//    3. Yerel ayrıntı: L = (R + G + B)/3'ün 3 × 3 medyanı; Lw = karlı piksellerde (ağırlık w0) σ = ayrintiSigmaM Gauss
-//       ortalaması; d = kenetle(L / Lw, ayrintiMin, ayrintiMax); d' = 1 + w0·(d − 1) (genişletme halkasında 1).
+//    3. Yerel ayrıntı: çekirdek k = Gauss_σ=1(en küçük süzgeç(w0, cekirdekPx)) (karlı bölgenin kenardan cekirdekPx
+//       içerisi; kenardaki karışık pikseller ayrıntı vermez, yoksa saf kar ortalamasına göre koyu çizgi bırakırlar);
+//       L = (R + G + B)/3'ün 3 × 3 medyanı; Lw = çekirdek ağırlıklı σ = ayrintiSigmaM Gauss ortalaması;
+//       d = kenetle(L / Lw, ayrintiMin, ayrintiMax); d' = 1 + k·(d − 1).
 //    4. Sonuç: p' = p·(1 − W) + c·d'·W.
 // Önceki yöntem (iniş yolu medyanı, bakı dilimi tablosu) her pikselin rengini tek bir yoldan alıyordu: komşu pikseller
 // aynı yola düştüğü için zirveden ışınsal, düz renkli dilimler ve maske kenarında açık renkli basamaklar kalıyordu.
@@ -52,6 +56,7 @@ export const DAG_AYAR = {
   yuzdelik: 99.9,
   maviYuzdelik: 99,
   temizYuzdelik: 90,
+  maviOranYuzdelik: 99,
   karUcuKurali: 0.9,
   temizSigmaM: 120,
   tamDoluluk: 0.3,
@@ -61,6 +66,7 @@ export const DAG_AYAR = {
   parlakKat: 1.5,
   genisletPx: 2,
   yumusatPx: 1,
+  cekirdekPx: 2,
   ayrintiSigmaM: 150,
   ayrintiMin: 0.7,
   ayrintiMax: 1.3,
@@ -73,6 +79,8 @@ export interface DagTablosu {
   doymaEsigi: number;
   maviEsigi: number;
   temizEsigi: number;
+  /** temiz renk kaynağı için B/R üst sınırı (alçaktaki çıplak zeminin maviOranYuzdelik'i) */
+  maviOranEsigi: number;
   /** kar ucu (ham RGB) */
   karUcu: [number, number, number];
   kural: KarKurali;
@@ -97,7 +105,7 @@ export interface DagIzgarasi {
   kar: Float32Array;
 }
 
-type Esikler = Pick<DagTablosu, 'doymaEsigi' | 'maviEsigi' | 'temizEsigi'>;
+type Esikler = Pick<DagTablosu, 'doymaEsigi' | 'maviEsigi' | 'temizEsigi' | 'maviOranEsigi'>;
 
 /** Doymuş (kar karışımlı) ham renk mi (eski tanım; ilk maske ve kar ucu için) */
 export function doymusMu(t: Readonly<Pick<DagTablosu, 'doymaEsigi' | 'maviEsigi'>>, r: number, g: number, b: number): boolean {
@@ -197,12 +205,17 @@ export function dagDuzeltmesiUygula(g: DuzeltmeGirdisi, t: Readonly<DagTablosu>,
   if (!izinVar) return { duzeltilen: 0, karli: 0 };
   const a = t.ayar;
   const ws = gaussBulanik(enBuyukSuzgec(w0, W, H, a.genisletPx), W, H, a.yumusatPx);
+  const ters = new Float32Array(N);
+  for (let o = 0; o < N; o++) ters[o] = -w0[o];
+  const cekirdek = enBuyukSuzgec(ters, W, H, a.cekirdekPx);
+  for (let o = 0; o < N; o++) cekirdek[o] = -cekirdek[o];
+  const k = gaussBulanik(cekirdek, W, H, 1);
   const Lm = medyan3(L, W, H);
   const sig = a.ayrintiSigmaM / px;
   const wL = new Float32Array(N);
-  for (let o = 0; o < N; o++) wL[o] = w0[o] * Lm[o];
+  for (let o = 0; o < N; o++) wL[o] = k[o] * Lm[o];
   const pay = gaussBulanik(wL, W, H, sig);
-  const payda = gaussBulanik(w0, W, H, sig);
+  const payda = gaussBulanik(k, W, H, sig);
   let duzeltilen = 0, karli = 0;
   for (let o = 0; o < N; o++) {
     if (w0[o] > 0.5) karli++;
@@ -214,7 +227,7 @@ export function dagDuzeltmesiUygula(g: DuzeltmeGirdisi, t: Readonly<DagTablosu>,
       if (!(d >= a.ayrintiMin)) d = a.ayrintiMin;
       else if (d > a.ayrintiMax) d = a.ayrintiMax;
     }
-    const de = 1 + w0[o] * (d - 1);
+    const de = 1 + Math.max(0, Math.min(1, k[o])) * (d - 1);
     ham[o * 3] = ham[o * 3] * (1 - ww) + cr[o] * de * ww;
     ham[o * 3 + 1] = ham[o * 3 + 1] * (1 - ww) + cg[o] * de * ww;
     ham[o * 3 + 2] = ham[o * 3 + 2] * (1 - ww) + cb[o] * de * ww;
@@ -308,6 +321,7 @@ export async function dagIzgarasiKur(
   const t = new Float64Array(2);
   const rgb = new Float64Array(3);
   const alcak: number[] = [];
+  const alcakMavi: number[] = [];
   for (let J = 0; J < NJ; J++) {
     const n = N0 + J * ar;
     const esikSatiri = n >= esikKutu.nMin && n <= esikKutu.nMax;
@@ -322,18 +336,23 @@ export async function dagIzgarasiKur(
       const e = E0 + I * ar;
       if (esikSatiri && e >= esikKutu.eMin && e <= esikKutu.eMax && gecerli[o] && z.h[o] < ayar.hReferansM) {
         const ix = enYakinIndis(wcp, pikselX(t[1], wcp.dbp, false), pikselY(t[0], wcp.dbp, false));
-        if (ix >= 0 && (wcp.bantlar[0] as Uint8Array)[ix] === ayar.medyanSinifi) alcak.push(Math.min(rgb[0], rgb[1], rgb[2]));
+        if (ix >= 0 && (wcp.bantlar[0] as Uint8Array)[ix] === ayar.medyanSinifi) {
+          alcak.push(Math.min(rgb[0], rgb[1], rgb[2]));
+          alcakMavi.push(rgb[2] / rgb[0]);
+        }
       }
     }
   }
   s2p = null; wcp = null; demp = null; // büyük pencereler bırakılır
   const { h, R, G, B } = z;
   alcak.sort((a, b) => a - b);
+  alcakMavi.sort((a, b) => a - b);
   if (alcak.length < 1000) throw new Error(`dağ düzeltmesi: eşik kutusunda yalnız ${alcak.length} alçak çıplak hücre`);
   const esikler: Esikler = {
     doymaEsigi: Math.round(yuzdelikSirali(alcak, ayar.yuzdelik)),
     maviEsigi: Math.round(yuzdelikSirali(alcak, ayar.maviYuzdelik)),
     temizEsigi: Math.round(yuzdelikSirali(alcak, ayar.temizYuzdelik)),
+    maviOranEsigi: Math.round(yuzdelikSirali(alcakMavi, ayar.maviOranYuzdelik) * 1000) / 1000,
   };
 
   // kar kuralı ve izin
@@ -359,18 +378,19 @@ export async function dagIzgarasiKur(
   const tabloAra = { ...esikler, karUcu, ayar };
 
   // temiz renk alanı: yinelemeli maske, Gauss ağırlıklı ortalama, itme-çekme
-  let maske = new Float32Array(N);
+  // kesin temiz olmayan hücreler (alçaktaki çıplak zeminden daha parlak ya da daha mavi) temiz renge hiç girmez
+  const kesinDegil = new Float32Array(N);
   for (let o = 0; o < N; o++) {
     if (!gecerli[o]) continue;
-    const m = Math.min(R[o], G[o], B[o]);
-    if (doymusMu(esikler, R[o], G[o], B[o]) || (B[o] >= 0.9 * R[o] && m >= esikler.temizEsigi)) maske[o] = 1;
+    if (Math.min(R[o], G[o], B[o]) > esikler.temizEsigi || B[o] > esikler.maviOranEsigi * R[o]) kesinDegil[o] = 1;
   }
+  let maske = new Float32Array(N);
   const sig = ayar.temizSigmaM / ar;
-  const turlar: { karliHucre: number }[] = [];
+  const turlar: { karliHucre: number; temizKaynakHucre: number }[] = [];
   for (let tur = 0; ; tur++) {
     const gen = enBuyukSuzgec(maske, NI, NJ, 1);
     const ag = new Float32Array(N);
-    for (let o = 0; o < N; o++) ag[o] = gecerli[o] ? 1 - Math.min(1, gen[o]) : 0;
+    for (let o = 0; o < N; o++) ag[o] = gecerli[o] && !kesinDegil[o] ? 1 - Math.min(1, gen[o]) : 0;
     const tp = [R, G, B].map((k) => {
       const d = new Float32Array(N);
       for (let o = 0; o < N; o++) d[o] = k[o] * ag[o];
@@ -378,9 +398,12 @@ export async function dagIzgarasiKur(
     });
     const c = itCek(tp, gaussBulanik(ag, NI, NJ, sig), NI, NJ, ayar.tamDoluluk);
     z.cR = c[0]; z.cG = c[1]; z.cB = c[2];
-    let say = 0;
-    for (let o = 0; o < N; o++) if (maske[o] > 0.5) say++;
-    turlar.push({ karliHucre: say });
+    let say = 0, kaynak = 0;
+    for (let o = 0; o < N; o++) {
+      if (maske[o] > 0.5) say++;
+      if (ag[o] > 0.5) kaynak++;
+    }
+    turlar.push({ karliHucre: say, temizKaynakHucre: kaynak });
     if (tur >= ayar.yineleme) break;
     maske = new Float32Array(N);
     for (let o = 0; o < N; o++) if (gecerli[o]) maske[o] = karMaskesi(tabloAra, R[o], G[o], B[o], z.cR[o], z.cG[o], z.cB[o]);
