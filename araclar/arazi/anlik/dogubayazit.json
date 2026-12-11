@@ -146,6 +146,22 @@
       },
       "olcuKaynagi": "araclar/veri/saray-olculer.json#taban",
       "durum": "taslak"
+    },
+    {
+      "id": "saray-cumle-kapisi",
+      "model": "model/saray-kapi.glb",
+      "konum": {
+        "e": 425196.744,
+        "n": 4374861.281,
+        "h": 1936.4
+      },
+      "yon": 3.59283,
+      "taban": {
+        "en": 10.6,
+        "boy": 5.2
+      },
+      "olcuKaynagi": "belgeler/saray/SARAY.md §4.2 (genişlik 10,6 dogrulandi; derinlik 5,2 celiskili)",
+      "durum": "taslak"
     }
   ],
   "testKameralari": {
@@ -342,7 +358,7 @@
   "uretim": {
     "tarih": "2026-12-11",
     "arac": "araclar/arazi/uret.ts",
-    "gitSha": "f1d64b9838a0d46ecf9a3fe6c4118936a94856f2",
+    "gitSha": "2805b7effe3626850407f39cc6f69d21c8c3869e",
     "girdiler": [
       {
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
@@ -381,7 +397,7 @@
       },
       {
         "url": "git:araclar/veri/bolgeler.json",
-        "sha256": "77130cf92bafd5c496ebc03e618f0a9cf173cd919c8d8b5d49034fb919d63c68",
+        "sha256": "0a67a9c58c84ef3e68bc3988d64295b16025b8443ba6a4016db94b501303ce9d",
         "lisans": "proje verisi"
       },
       {
