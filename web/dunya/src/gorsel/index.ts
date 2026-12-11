@@ -166,7 +166,8 @@ export async function gorselKur(b: DunyaBaglami): Promise<GorselSistemP1> {
   const gunes = new SunLight(new Color(...olcum.gunesRengi), olcum.gunesAydinligi);
   gunes.name = 'gunes';
   gunes.position.set(olcum.gunesYonu.x, olcum.gunesYonu.y, olcum.gunesYonu.z);
-  const golgeli = kademe.golge === 'gunes';
+  // ?golge=0: titreşim tanısı için gölgesiz
+  const golgeli = kademe.golge === 'gunes' && new URLSearchParams(location.search).get('golge') !== '0';
   gunes.castShadow = golgeli;
   if (golgeli) {
     gunes.shadow.mapSize.set(kademe.golgeBoyutu, kademe.golgeBoyutu);

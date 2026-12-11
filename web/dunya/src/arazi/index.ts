@@ -47,6 +47,8 @@ const YUVA = { dusuk: 224, orta: 288, yuksek: 384 } as const;
 const ONYUKLEME_M = 1000;
 /** Geomorph başlangıcı, bitiş uzaklığının oranı [oyun ayarı] */
 const MORF_BASLANGIC = 0.7;
+/** ?morf=0: titreşim tanısı için yumuşak geçiş kapalı */
+const MORF_KAPALI = typeof location !== 'undefined' && new URLSearchParams(location.search).get('morf') === '0';
 /** Yuvaların bu oranı doluysa önyükleme yapılmaz: görünen arazinin yeri hiç daralmasın */
 const ONYUKLEME_YUVA_ORANI = 0.7;
 /** İşçide aynı anda bekleyen istek üst sınırı (işçi başına) */
@@ -360,7 +362,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     }
     // Sütun 2: geomorph aralığı (m, kameradan köşeye). Düğüm, üst düğümün bölünme sınırında (lod.ts: üst düğüm
     // d < K · 2k iken bölünür) üst düğümün şekline varmış olmalı: bitiş K · 2k, başlangıç bunun %70’i.
-    const bitis = kademe.lodKatsayisi * 2 * kenar(d.z);
+    const bitis = MORF_KAPALI ? 0 : kademe.lodKatsayisi * 2 * kenar(d.z);
     e[8] = bitis * MORF_BASLANGIC;
     e[9] = bitis;
     const o = b.orijin.orijin;

@@ -49,6 +49,9 @@ export interface YapiYerlesimi {
   /** İsteğe bağlı kesmeler: her biri için (e, n) noktasından yon (ızgara azimutu, rad) doğrultusunda ötesi çizilmez. Birebir
    *  parçalar eski kaba modelin üstüne oturunca eskisinin o kısmını gizlemek için. */
   kes?: { e: number; n: number; yon: number }[];
+  /** Zemin örtüsü (meydan, yol): görünür ağlar da yürünebilir üçgen çarpıştırıcı olur ve arazinin önünde çizilir
+   *  (derinlik kaydırma; araziyle titreşmez). */
+  zemin?: boolean;
 }
 export interface Duzeltme { id: string; aciklama: string; kaynak: string; durum: 'dogrulandi' | 'tahmin' }
 

@@ -152,9 +152,47 @@ export function yapiYerlestir(
       d.receiveShadow = true;
     }
   });
+  if (y.zemin) sekiller = sekiller.concat(zeminOrtusu(kok));
   sahneyeKoy(ctx, kok, y, zemin);
   if (sekiller.length) fizik.yapiEkle(y.id, sekiller, { e: y.konum.e, n: y.konum.n, h: zemin }, y.yon);
   return sekiller;
+}
+
+/**
+ * Zemin örtüsü: görünür ağlar kökün çerçevesinde tek üçgen kümesi olarak çarpıştırıcıya verilir (oyuncu meydanın
+ * taşına basar, arazinin içine gömülmez); malzemelere derinlik kaydırma verilir (arazi ile aynı yükseklikte
+ * titreşmez, "gidip gelme" olmaz). Gölge düşürmez (yere yapışık örtü).
+ */
+export function zeminOrtusu(kok: Object3D): CarpismaSekli[] {
+  kok.updateMatrixWorld(true);
+  const kokTers = new Matrix4().copy(kok.matrixWorld).invert();
+  const m = new Matrix4();
+  const v = new Vector3();
+  const konum: number[] = [];
+  const indis: number[] = [];
+  kok.traverse((d) => {
+    if (!agMi(d) || d.name.startsWith(CARPISMA_ONEKI)) return;
+    const g = d.geometry;
+    const p = g.getAttribute('position');
+    if (!p) return;
+    m.multiplyMatrices(kokTers, d.matrixWorld);
+    const taban = konum.length / 3;
+    for (let i = 0; i < p.count; i++) {
+      v.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(m);
+      konum.push(v.x, v.y, v.z);
+    }
+    if (g.index) for (let i = 0; i < g.index.count; i++) indis.push(taban + g.index.getX(i));
+    else for (let i = 0; i < p.count; i++) indis.push(taban + i);
+    d.castShadow = false;
+    const liste = Array.isArray(d.material) ? d.material : [d.material];
+    for (const mt of liste) {
+      mt.polygonOffset = true;
+      mt.polygonOffsetFactor = -2;
+      mt.polygonOffsetUnits = -4;
+    }
+  });
+  if (indis.length === 0) return [];
+  return [{ tur: 'ucgenler', konumlar: new Float32Array(konum), indisler: new Uint32Array(indis) }];
 }
 
 /** GLB yokken geliştirme yer tutucusu: taban ölçüsünde tel kafes kutu ve tek kutu çarpıştırıcısı */

@@ -221,7 +221,8 @@
         "boy": 200
       },
       "olcuKaynagi": "OSM (otopark, yollar) ve belgeler/saray/cevre-yukseklik.json",
-      "durum": "taslak"
+      "durum": "taslak",
+      "zemin": true
     }
   ],
   "testKameralari": {

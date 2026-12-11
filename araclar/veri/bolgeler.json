@@ -178,7 +178,8 @@
             "kaynak": "OSM (otopark, yollar) ve belgeler/saray/cevre-yukseklik.json"
           },
           "not": "Saray çevresi 1. adım: kapı önü meydan, otopark, yollar, direkler (Gemini, blender/saray_cevre_meydan.py). Yükseklik haritası oyunun arazisinden (araclar/saray-cevre/yukseklik.ts).",
-          "durum": "taslak"
+          "durum": "taslak",
+          "zemin": true
         }
       ],
       "testKameralari": {
