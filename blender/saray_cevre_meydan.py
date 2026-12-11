@@ -61,11 +61,8 @@ class YukseklikHaritasi:
 
 
 def meydan_z(yh, x, y):
-    """Kapı önü meydan ve otopark kotu: kapı önünde düz (~0,04 m), dışa doğru araziyi izler (+10 cm)."""
-    zh = yh.z(x, y) + 0.10
-    if x <= 11.0 and -24.0 <= y <= 24.0:
-        return max(0.04, zh)
-    return max(0.04, zh)
+    """Kapı önü meydan ve otopark kotu: araziyi +12 cm izler, kapı önünde en az +4 cm."""
+    return max(0.04, yh.z(x, y) + 0.12)
 
 
 # OSM yolları (kapı yerel çerçevesinde metre)
@@ -236,6 +233,8 @@ def cevre_meydan_kur(kok):
     meydan_izgara_ekle(g, yh, -2.0, 13.0, 14.0, 29.0, adim=2.0, etek_der=1.80, m_zemin='parke_tasi')
 
     # Güney otopark dış kenar bordürü + beton babalar (027, 079)
+    serit_yol_ekle(g, yh, [(-4.0, -44.0), (26.0, -44.0)], 0.35, 'beton_bordur', etek_der=0.60, bordur=False,
+                   z_fn=lambda x, y: meydan_z(yh, x, y) + 0.08)
     for k in range(12):
         bx = -2.5 + k * 2.25
         by = -43.5
@@ -246,8 +245,9 @@ def cevre_meydan_kur(kok):
         sz = meydan_z(yh, sx, sy)
         g.kutu('beton_bordur', (sx - 0.35, sy - 0.35, sz), (sx + 0.35, sy + 0.35, sz + 0.42), 0.5)
 
-    # 072: Kapı önü ızgaralı su kanalı
-    g.kutu('metal_koyu', (0.42, -5.40, 0.01), (0.92, 5.40, 0.06), 0.8)
+    # 072: Kapı önü ızgaralı su kanalı (meydan yüzeyinin hemen üstünde)
+    zg_alt = meydan_z(yh, 0.67, 0.0) - 0.02
+    g.kutu('metal_koyu', (0.42, -5.40, zg_alt), (0.92, 5.40, zg_alt + 0.04), 0.8)
 
     # ─── 2. Yol Ağı (OSM) ───
     serit_yol_ekle(g, yh, YOL_04_28, 7.0, 'parke_tasi', etek_der=1.60, bordur=True)
@@ -287,8 +287,8 @@ def cevre_meydan_kur(kok):
     carp.append(('carp_bilgi_tabelasi', (bx - 0.80, by - 0.15, bz), (bx + 0.80, by + 0.15, bz + 2.15)))
 
     # ─── 4. Render Bağlamı: Gerçek Oyun Arazisi Ağ Örgüsü (GLB'ye GİRMEZ) ───
-    adim = 6.0
-    x0, x1, y0, y1 = -210.0, 210.0, -210.0, 150.0
+    adim = 3.0
+    x0, x1, y0, y1 = -165.0, 165.0, -165.0, 120.0
     nx = int((x1 - x0) / adim)
     ny = int((y1 - y0) / adim)
     apts = [[(x0 + i * adim, y0 + j * adim, yh.z(x0 + i * adim, y0 + j * adim))
