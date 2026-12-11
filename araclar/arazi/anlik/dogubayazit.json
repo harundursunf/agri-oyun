@@ -206,6 +206,22 @@
       },
       "olcuKaynagi": "belgeler/saray/SARAY.md §4.1, §4.10, §4.11 (doğu cephe güney ucundan harem GB köşesine 114,12 m)",
       "durum": "taslak"
+    },
+    {
+      "id": "saray-cevre-meydan",
+      "model": "model/saray-cevre-meydan.glb",
+      "konum": {
+        "e": 425196.744,
+        "n": 4374861.281,
+        "h": 1936.4
+      },
+      "yon": 3.59283,
+      "taban": {
+        "en": 200,
+        "boy": 200
+      },
+      "olcuKaynagi": "OSM (otopark, yollar) ve belgeler/saray/cevre-yukseklik.json",
+      "durum": "taslak"
     }
   ],
   "testKameralari": {
@@ -402,7 +418,7 @@
   "uretim": {
     "tarih": "2026-12-11",
     "arac": "araclar/arazi/uret.ts",
-    "gitSha": "e6160f3c9320831a8d59983d2d74606962008037",
+    "gitSha": "1ac8b8c636ababf5aaf29d1d9c407c871728fa9d",
     "girdiler": [
       {
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
@@ -441,7 +457,7 @@
       },
       {
         "url": "git:araclar/veri/bolgeler.json",
-        "sha256": "926b6c790619a9ca989bb5af10b4d9aac416712c6cdf7b57ed65141a469a1120",
+        "sha256": "2f91ed2ceb263e180a676577ec4c24fdb76a1b24b674323ba51d91067a4f70db",
         "lisans": "proje verisi"
       },
       {
