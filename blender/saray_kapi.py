@@ -257,8 +257,8 @@ def ciz_mukarnas_kavsara(g, m_tas, m_golge, x_on, y_yarim, z_alt, z_ust, derinli
     # Arka kapatma duvarı (mukarnasların gerisi sızdırmaz olsun)
     g.dortgen(
         m_golge,
-        (x_arka - 0.05, -y_yarim, z_alt), (x_arka - 0.05, y_yarim, z_alt),
-        (x_arka - 0.05, y_yarim, z_ust), (x_arka - 0.05, -y_yarim, z_ust),
+        (x_arka - 0.05, -y_yarim - 0.55, z_alt - 0.2), (x_arka - 0.05, y_yarim + 0.55, z_alt - 0.2),
+        (x_arka - 0.05, y_yarim + 0.55, z_ust + 1.1), (x_arka - 0.05, -y_yarim - 0.55, z_ust + 1.1),
         2.0,
     )
 
@@ -266,11 +266,11 @@ def ciz_mukarnas_kavsara(g, m_tas, m_golge, x_on, y_yarim, z_alt, z_ust, derinli
         z0 = z_alt + k_idx * kh
         z1 = z0 + kh
         t_yuk = k_idx / max(1, n_kad - 1)
-        # Yukarı çıktıkça genişlik sivri kemer profiline uyar
-        w_kad = y_yarim * (1.0 - 0.72 * (t_yuk ** 1.35))
+        # Yukarı çıktıkça genişlik iç kemer profiline uyar
+        w_kad = y_yarim * math.sqrt(max(0.08, 1.0 - (t_yuk ** 1.45) * 0.90))
         # Ön düzlem ve arka oyuk düzlemi
-        x_dis_k = x_on - derinlik * (0.12 + 0.55 * t_yuk)
-        x_ic_k = x_on - derinlik * (0.38 + 0.52 * t_yuk)
+        x_dis_k = x_on - derinlik * (0.05 + 0.58 * t_yuk)
+        x_ic_k = x_on - derinlik * (0.34 + 0.58 * t_yuk)
         x_ic_k = max(x_arka, x_ic_k)
 
         hucre_w = (2.0 * w_kad) / n_hucre
@@ -408,6 +408,10 @@ def cumle_kapisi_kur():
     silme_sol = [(-W_YARI + 0.14, Z_KAIDE), (-W_YARI + 0.14, Z_KORNIS_ALT - 0.12),
                  (W_YARI - 0.14, Z_KORNIS_ALT - 0.12), (W_YARI - 0.14, Z_KAIDE)]
     g.profil_supur_yz('tas_krem', 0.08, silme_sol, kalinlik_x=0.20, kalinlik_r=0.22, olcek=1.5)
+    # Eyvan üst yan duvarları (z = 5,20 .. Z_KORNIS_ALT, ışık sızıntısını önler)
+    g.kutu('tas_krem', (-D_KUTLE, -Y_PAYE, 5.15), (-0.45, -2.25, Z_KORNIS_ALT), 2.2)
+    g.kutu('tas_krem', (-D_KUTLE, 2.25, 5.15), (-0.45, Y_PAYE, Z_KORNIS_ALT), 2.2)
+    g.kutu('tas_krem', (-D_KUTLE, -Y_PAYE, 8.75), (-0.45, Y_PAYE, Z_KORNIS_ALT), 2.2)
 
     # 4. Üst korniş ve konsollar (Z_KORNIS_ALT .. Z_UST)
     g.kutu('tas_krem', (-D_KUTLE, -W_YARI - 0.12, Z_KORNIS_ALT + 0.14),
@@ -452,12 +456,16 @@ def cumle_kapisi_kur():
                      ic_yol=ic_ic, dis_yol=dis_ic, olcek=1.5)
 
     # Kemer köşelikleri (spandrel): kemer üstünden Z_KORNIS_ALT'a kadar düz taş duvar
-    # Basit ve temiz: dis_dis noktasından z = Z_KORNIS_ALT'a dikey şeritler
     for i in range(len(dis_dis) - 1):
         y0, z0 = dis_dis[i]
         y1, z1 = dis_dis[i + 1]
         g.dortgen('tas_krem', (0.0, y0, z0), (0.0, y1, z1),
                   (0.0, y1, Z_KORNIS_ALT), (0.0, y0, Z_KORNIS_ALT), 2.2)
+    # Paye ile kemer arasındaki ince yan şerit (y: ±3,20 .. ±3,26)
+    g.dortgen('tas_krem', (0.0, -Y_PAYE - 0.02, 5.20), (0.0, -3.19, 5.20),
+              (0.0, -3.19, Z_KORNIS_ALT), (0.0, -Y_PAYE - 0.02, Z_KORNIS_ALT), 2.2)
+    g.dortgen('tas_krem', (0.0, 3.19, 5.20), (0.0, Y_PAYE + 0.02, 5.20),
+              (0.0, Y_PAYE + 0.02, Z_KORNIS_ALT), (0.0, 3.19, Z_KORNIS_ALT), 2.2)
     # Köşeliklerin üst arka bloğu (eyvanın üstünü kapatır)
     g.kutu('tas_krem', (-D_KUTLE, -Y_PAYE, 9.85), (-0.05, Y_PAYE, Z_KORNIS_ALT), 2.2)
 
@@ -570,9 +578,9 @@ def cumle_kapisi_kur():
     # Kuzey duvarı x = -2,58 .. -5,05 (y: 5,30 .. 13,30)
     g.kutu('tas_krem', (-5.05, W_YARI, 0.0), (-2.58, 13.30, 7.22), 2.4)
 
-    # 13. Ön meydan zemini (Arnavut kaldırımı, z = Z_ESIK = 0,22, ön x: 0 .. +16 m)
-    g.dortgen('zemin_dis', (0.0, -14.0, Z_ESIK), (18.0, -14.0, Z_ESIK),
-              (18.0, 14.0, Z_ESIK), (0.0, 14.0, Z_ESIK), 3.0)
+    # 13. Ön meydan zemini (Arnavut kaldırımı, z = Z_ESIK = 0,22)
+    g.dortgen('zemin_dis', (-10.0, -26.0, Z_ESIK), (32.0, -26.0, Z_ESIK),
+              (32.0, 26.0, Z_ESIK), (-10.0, 26.0, Z_ESIK), 3.0)
 
     # 14. Ölçek için 1,75 m insan boyu silindir (kapı önünde sağda, y = -2,3 m, x = +1,8 m)
     g.silindir_z('olcek_insan', 1.80, -2.30, 0.22, Z_ESIK, Z_ESIK + 1.75, n=16, olcek=1.0)
@@ -583,7 +591,7 @@ def cumle_kapisi_kur():
 # ───────────── CC0 Doku İndirme & Yordamsal Bezeme Haritası ─────────────
 
 POLYHAVEN_DOKULAR = {
-    'tas_krem': ('sandstone_blocks_08', '#c6b09f', 0.88),
+    'tas_krem': ('sandstone_blocks_08', '#d2a582', 0.88),
     'tas_bazalt': ('rock_wall_16', '#6e6f73', 0.85),
     'zemin_dis': ('cobblestone_floor_09', '#9a9188', 0.90),
     'ahsap_lamine': ('wood_table_001', '#9a6a55', 0.65),
@@ -665,7 +673,7 @@ def bezeme_normal_png(yol, w=256, h=256, tip='rumi'):
                     val = 0.35 * math.sin(u * 6.0 * math.pi) * math.sin(v * 10.0 * math.pi)
             yuk[y][x] = val
     pix = bytearray(w * h * 3)
-    k = 2.5
+    k = 4.5
     for y in range(h):
         ym = (y - 1) % h
         yp = (y + 1) % h
@@ -745,7 +753,7 @@ def blender_calistir():
         mix = nt.nodes.new('ShaderNodeMix')
         mix.data_type = 'RGBA'
         mix.blend_type = 'MULTIPLY'
-        mix.inputs['Factor'].default_value = 0.55
+        mix.inputs['Factor'].default_value = 0.78
         mix.inputs[7].default_value = _hex_linear(hex_renk)
         nt.links.new(tex_d.outputs['Color'], mix.inputs[6])
         nt.links.new(mix.outputs[2], p.inputs['Base Color'])
@@ -754,7 +762,7 @@ def blender_calistir():
         tex_n.image = bpy.data.images.load(ekstra_nor or nor_yol)
         tex_n.image.colorspace_settings.name = 'Non-Color'
         nm = nt.nodes.new('ShaderNodeNormalMap')
-        nm.inputs['Strength'].default_value = 1.2 if ekstra_nor else 0.75
+        nm.inputs['Strength'].default_value = 2.8 if ekstra_nor else 0.85
         nt.links.new(tex_n.outputs['Color'], nm.inputs['Color'])
         nt.links.new(nm.outputs['Normal'], p.inputs['Normal'])
 
@@ -779,9 +787,9 @@ def blender_calistir():
 
     rumi_nor = bezeme_normal_png(os.path.join(DOKU_KOK, 'bezeme_rumi_nor.png'), tip='rumi')
     pano_nor = bezeme_normal_png(os.path.join(DOKU_KOK, 'bezeme_pano_nor.png'), tip='pano')
-    malzemeler['bezeme_rumi'] = doku_malzeme('bezeme_rumi', 'sandstone_blocks_08', '#c6b09f', 0.88, ekstra_nor=rumi_nor)
-    malzemeler['bezeme_pano'] = doku_malzeme('bezeme_pano', 'sandstone_blocks_08', '#c6b09f', 0.88, ekstra_nor=pano_nor)
-    malzemeler['tas_golge'] = duz_malzeme('tas_golge', '#6c5a4e', 0.95)
+    malzemeler['bezeme_rumi'] = doku_malzeme('bezeme_rumi', 'sandstone_blocks_08', '#c69876', 0.88, ekstra_nor=rumi_nor)
+    malzemeler['bezeme_pano'] = doku_malzeme('bezeme_pano', 'sandstone_blocks_08', '#c69876', 0.88, ekstra_nor=pano_nor)
+    malzemeler['tas_golge'] = duz_malzeme('tas_golge', '#8a6852', 0.95)
     malzemeler['metal_koyu'] = duz_malzeme('metal_koyu', '#2b2f36', 0.45, metalik=0.7)
     malzemeler['beyaz_panjur'] = duz_malzeme('beyaz_panjur', '#e8e8e6', 0.55)
     malzemeler['olcek_insan'] = duz_malzeme('olcek_insan', '#2c6aa0', 0.70)
@@ -897,7 +905,7 @@ def blender_calistir():
         yaz('Render alındı:', yol)
 
     # 072: Tam cepheden
-    cek('072_cephe.png', (20.5, 0.0, 5.8), (0.0, 0.0, 5.8), 38.0)
+    cek('072_cephe.png', (23.5, 0.0, 6.3), (0.0, 0.0, 6.2), 35.0)
     # 073: Geniş açı, hafif aşağıdan ve güneyden
     cek('073_on_egik.png', (11.2, -3.2, 1.8), (-0.5, 0.0, 5.6), 22.0)
     # 3/4 bakış: cepheden taşma, yan duvar ve derinlik
