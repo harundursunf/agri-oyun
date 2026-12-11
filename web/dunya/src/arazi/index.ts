@@ -28,7 +28,7 @@ import { detayYukle, type DetayTakimi } from './detay.ts';
 import { dokuHavuzuKur, type DokuHavuzu } from './havuz.ts';
 import type { DokuYaniti, DugumYaniti, IsciIstegi, IsciYaniti, KurIletisi, OzetYaniti, VeriKaynagi } from './isciProtokol.ts';
 import { VARSAYILAN_KAR, karKuraliOku } from './kar.ts';
-import { INCE_Z, bosSecim, lodSec, zorunluBolge, zorunluIcinde, type LodAyari, type Sinir, type ZorunluBolge } from './lod.ts';
+import { INCE_Z, ONYUKLEME_CEZASI, bosSecim, lodSec, zorunluBolge, zorunluIcinde, zorunluyuKeser, type LodAyari, type Sinir, type ZorunluBolge } from './lod.ts';
 import { araziMalzemesiKur, type AraziMalzemesi } from './malzeme.ts';
 import { enDerinKaro, sayiAnahtari } from './ornekle.ts';
 import { sentetikKarolar } from './sentetikVeri.ts';
@@ -164,6 +164,9 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
   let katmanGonderimiBekliyor = false;
   const tamamlanacak = new Set<number>();
   const sabitlenen = new Set<number>();
+  /** Oyuncunun son konumu (yer açarken uzaklık için) */
+  let oyuncuE = 0;
+  let oyuncuN = 0;
   let isciOzeti: Omit<OzetYaniti, 'no' | 'tur'> = { karo: 0, bayt: 0, cikarilan: 0, indirilen: 0, indirilenBayt: 0 };
   let sonOzetKare = -1_000;
   let bakis: { konum: UtmNokta; hedef: UtmNokta } | null = null;
@@ -525,13 +528,41 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
   }
 
   /** Düğüm isteği başlatır; yuva (ya da veri) yoksa false */
-  function dugumBaslat(z: number, x: number, y: number): boolean {
+  /**
+   * Yuva yoksa yer açar: bu karede çizilmeyen, oyuncunun zorunlu ince bölgesinde olmayan, kök olmayan hazır
+   * düğümlerden oyuncuya en uzak olanı çıkarır. Zorunlu istek (oyuncunun altı) her durumda yer bulur; diğer
+   * istekler yalnız kendisinden daha uzaktaki bir düğümü çıkarabilir; önyükleme istekleri hiç çıkaramaz.
+   * Ölçüm (tani-gomulme): yuvalar ataları ve önyüklemeyle dolunca oyuncunun altına kaba düğüm çiziliyordu
+   * (8 m’ye varan yükseklik farkı, "araziye gömülme" ve kamera dönünce "gidip gelme").
+   */
+  function yerAc(oncelik: number): boolean {
+    if (oncelik >= ONYUKLEME_CEZASI) return false;
+    let kurban: Dugum | null = null;
+    let enUzak = -1;
+    for (const d of dugumler.values()) {
+      if (d.durum !== 'hazir' || d.z <= 3 || d.yuva < 0 || sabitlenen.has(d.s)) continue;
+      if (cizilenYuvalar.has(d.yuva)) continue;
+      if (zorunlu && zorunluyuKeser(zorunlu, d.z, d.x, d.y)) continue;
+      const u = Math.hypot(d.merkezE - oyuncuE, d.merkezN - oyuncuN);
+      if (oncelik > -1e8 && u <= oncelik) continue;
+      if (u > enUzak) {
+        enUzak = u;
+        kurban = d;
+      }
+    }
+    if (!kurban) return false;
+    dugumSil(kurban);
+    return true;
+  }
+
+  function dugumBaslat(z: number, x: number, y: number, oncelik = Infinity): boolean {
     const s = sayiAnahtari(z, x, y);
     if (dugumler.has(s)) return true;
     const adres = { z, x, y };
     const yk = enDerinKaro(adres, yuks.kume);
     if (!yk) return false;
-    const yuva = yuvaAl();
+    let yuva = yuvaAl();
+    if (yuva < 0 && yerAc(oncelik)) yuva = yuvaAl();
     if (yuva < 0) return false; // yer yok: ebeveyn çizilmeye devam eder
     const d: Dugum = {
       s, z, x, y, durum: 'bekliyor', yuzey: null, hMin: 0, hMax: 0, merkezE: 0, merkezN: 0, tabanH: 0,
@@ -677,7 +708,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     while (istekKuyrugu.length > 0 && yoldaki() < kapasite) {
       const i = istekKuyrugu.shift()!;
       if (dugumler.has(sayiAnahtari(i.z, i.x, i.y))) continue;
-      if (!dugumBaslat(i.z, i.x, i.y)) yuvaYetmedi++;
+      if (!dugumBaslat(i.z, i.x, i.y, i.oncelik)) yuvaYetmedi++;
     }
   }
 
@@ -887,6 +918,8 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     },
 
     oyuncuKonumu(p) {
+      oyuncuE = p.e;
+      oyuncuN = p.n;
       const z = zorunluBolge(p.e, p.n);
       if (zorunlu && z.x0 === zorunlu.x0 && z.y0 === zorunlu.y0) return;
       zorunlu = z;
