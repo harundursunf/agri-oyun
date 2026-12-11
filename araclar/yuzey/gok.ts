@@ -7,11 +7,11 @@
 // güneşi 60°'nin üstünde olan açık gökler arasında hedefe en yakını kloppenheim_05_puresky (74,5°).
 //
 // Güneşsiz sürüm: güneş diski, çevresindeki parlama ve lens ışınları (güneşten açısal uzaklığı θ_maske'den küçük
-// pikseller) silinir ve çevredeki gökten itme-çekmeyle (suzgec.ts itCek) doldurulur. θ_maske halka istatistiğiyle
+// pikseller) silinir ve güneş çevresindeki kenar halkasından kutupsal dolguyla (gunesiSil) doldurulur. θ_maske halka istatistiğiyle
 // seçilir: taban = güneşten 15–20° halkasının medyan parlaklığı; 0,5°'lik halkalardan en büyük parlaklığı tabanın
 // 2 katını aşan son halka + 1° (en az 2°, en çok 15°). Böylece disk, parlama halesi ve lens ışınları birlikte silinir;
-// 15°'den uzaktaki parlak pikseller güneşten değil buluttandır. Maske kenarında 3°'lik yumuşak geçiş (dolgu ile özgün
-// arasında). Doğrudan güneş ışığını sahnedeki SunLight verir; güneşsiz sürüm hem arka plan hem ortam ışığı (IBL) için
+// 15°'den uzaktaki parlak pikseller güneşten değil buluttandır. Maskenin dışında 3°'lik yumuşak geçiş (dolgu ile
+// özgün arasında). Kutupsal dolgu, itme-çekmenin aksine uzaktaki koyu gökü içeri çekmez (koyu disk + parlak halka olmaz). Doğrudan güneş ışığını sahnedeki SunLight verir; güneşsiz sürüm hem arka plan hem ortam ışığı (IBL) için
 // kullanılırsa güneş iki kez sayılmaz ve gökte ikinci bir güneş görünmez.
 //
 // Çerçeve: eşdikdörtgen görüntü, x sağa, y aşağı; u = (x + 0,5) / W, v = (y + 0,5) / H.
@@ -28,7 +28,6 @@ import { ONBELLEK } from '../yollar.ts';
 import { baytSha256, dosyaYaz, gunluk, KATMAN_KLASORU, YUZEY_CIKTI, type Kaynaklar } from './arac.ts';
 import { dosyaIndir, jsonGetir } from './indir.ts';
 import { panoYaz } from './onizleme.ts';
-import { itCek } from './suzgec.ts';
 
 export const HDRI = 'kloppenheim_05_puresky';
 
@@ -231,30 +230,82 @@ export function gunesMaskesiAcisi(g: Readonly<HdrGoruntusu>, gunes: readonly num
 }
 
 /**
- * Güneşi siler: θ < aciDerece − gecis pikselleri çevreden itme-çekmeyle doldurur; [aciDerece − gecis, aciDerece)
- * aralığında dolgu ile özgün smoothstep ile karışır. Silinen ışık payını da döner.
+ * Güneşi siler (kutupsal dolgu). Güneş yönü çevresinde konum açısı ψ; kenar halkası θ ∈ [aci + gecis, aci + gecis + 1°)
+ * pikselleri ψ'nin 1°'lik dilimlerinde ortalanır (boş dilim komşulardan, sonra ±5° dairesel yumuşatma): K(ψ).
+ * θ < aci + gecis pikselleri dolgu = ort(K) + (K(ψ) − ort(K)) · θ / (aci + gecis) ile değişir (merkezde tek değer,
+ * kenarda halkanın değeri; ışınsal yönde düz, hale ve ışın yok); [aci, aci + gecis) aralığında özgünle smoothstep ile
+ * karışır. Silinen ışık payını da döner.
  */
 export function gunesiSil(g: Readonly<HdrGoruntusu>, gunes: readonly number[], aciDerece: number): { goruntu: HdrGoruntusu; silinenPay: number } {
   const W = g.genislik, H = g.yukseklik;
-  const a = gunesUzakligi(g, gunes);
-  const ag = new Float32Array(W * H);
-  const t = [new Float32Array(W * H), new Float32Array(W * H), new Float32Array(W * H)];
-  const gecis = Math.min(GUNES_MASKESI.gecisDerece, aciDerece / 2);
-  for (let i = 0; i < W * H; i++) {
-    ag[i] = smoothstepG(aciDerece - gecis, aciDerece, a[i]);
-    for (let k = 0; k < 3; k++) t[k][i] = g.veri[i * 3 + k] * ag[i];
+  const gecis = GUNES_MASKESI.gecisDerece;
+  const dis = aciDerece + gecis;
+  const n = Math.hypot(gunes[0], gunes[1], gunes[2]);
+  const s = [gunes[0] / n, gunes[1] / n, gunes[2] / n];
+  const yuk = Math.abs(s[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  let e1 = [yuk[1] * s[2] - yuk[2] * s[1], yuk[2] * s[0] - yuk[0] * s[2], yuk[0] * s[1] - yuk[1] * s[0]];
+  const n1 = Math.hypot(e1[0], e1[1], e1[2]);
+  e1 = e1.map((v) => v / n1);
+  const e2 = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+  const DILIM = 360;
+  const toplam = new Float64Array(DILIM * 3), sayi = new Uint32Array(DILIM);
+  const teta = new Float32Array(W * H).fill(999), psi = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const d = uvYonu((x + 0.5) / W, (y + 0.5) / H).yonThree;
+      const c = Math.max(-1, Math.min(1, d[0] * s[0] + d[1] * s[1] + d[2] * s[2]));
+      const t = (Math.acos(c) * 180) / Math.PI;
+      if (t >= dis + 1) continue;
+      const i = x + y * W;
+      teta[i] = t;
+      let p = (Math.atan2(d[0] * e2[0] + d[1] * e2[1] + d[2] * e2[2], d[0] * e1[0] + d[1] * e1[1] + d[2] * e1[2]) * 180) / Math.PI;
+      if (p < 0) p += 360;
+      psi[i] = p;
+      if (t >= dis) {
+        const k = Math.min(DILIM - 1, Math.floor(p));
+        for (let j = 0; j < 3; j++) toplam[k * 3 + j] += g.veri[i * 3 + j];
+        sayi[k]++;
+      }
+    }
   }
-  const dolu = itCek(t, ag, W, H, 0.5);
+  // kenar değeri K(ψ): boş dilimler en yakın dolu dilimden, sonra ±5° dairesel ortalama
+  let K = new Float64Array(DILIM * 3);
+  const dolu: number[] = [];
+  for (let k = 0; k < DILIM; k++) if (sayi[k]) { dolu.push(k); for (let j = 0; j < 3; j++) K[k * 3 + j] = toplam[k * 3 + j] / sayi[k]; }
+  if (!dolu.length) throw new Error('güneş silme: kenar halkasında piksel yok');
+  for (let k = 0; k < DILIM; k++) {
+    if (sayi[k]) continue;
+    let en = dolu[0], enU = 999;
+    for (const q of dolu) { const u = Math.min(Math.abs(q - k), DILIM - Math.abs(q - k)); if (u < enU) { enU = u; en = q; } }
+    for (let j = 0; j < 3; j++) K[k * 3 + j] = K[en * 3 + j];
+  }
+  const Ky = new Float64Array(DILIM * 3);
+  for (let k = 0; k < DILIM; k++) {
+    for (let m = -5; m <= 5; m++) for (let j = 0; j < 3; j++) Ky[k * 3 + j] += K[(((k + m) % DILIM + DILIM) % DILIM) * 3 + j] / 11;
+  }
+  K = Ky;
+  const ort = [0, 0, 0];
+  for (let k = 0; k < DILIM; k++) for (let j = 0; j < 3; j++) ort[j] += K[k * 3 + j] / DILIM;
   const veri = new Float32Array(g.veri);
-  // ışık payı: üst yarıküredeki parlaklığın katı açıyla (cos enlem) ağırlıklı toplamı
   let once = 0, sonra = 0;
   for (let y = 0; y < H; y++) {
-    const yuk = (Math.PI / 2) - ((y + 0.5) / H) * Math.PI;
-    const ka = Math.cos(yuk);
+    const yk = (Math.PI / 2) - ((y + 0.5) / H) * Math.PI;
+    const ka = Math.cos(yk);
     for (let x = 0; x < W; x++) {
       const i = x + y * W;
-      if (ag[i] < 1) for (let k = 0; k < 3; k++) veri[i * 3 + k] = g.veri[i * 3 + k] * ag[i] + Math.max(0, dolu[k][i]) * (1 - ag[i]);
-      if (yuk > 0) {
+      const t = teta[i];
+      if (t < dis) {
+        const w = smoothstepG(aciDerece, dis, t);
+        const p = psi[i] - 0.5;
+        const k0 = ((Math.floor(p) % DILIM) + DILIM) % DILIM, k1 = (k0 + 1) % DILIM, u = p - Math.floor(p);
+        const r = Math.min(1, t / dis);
+        for (let j = 0; j < 3; j++) {
+          const kv = K[k0 * 3 + j] * (1 - u) + K[k1 * 3 + j] * u;
+          const doldur = ort[j] + (kv - ort[j]) * r;
+          veri[i * 3 + j] = g.veri[i * 3 + j] * w + doldur * (1 - w);
+        }
+      }
+      if (yk > 0) {
         once += ka * parlaklik(g.veri[i * 3], g.veri[i * 3 + 1], g.veri[i * 3 + 2]);
         sonra += ka * parlaklik(veri[i * 3], veri[i * 3 + 1], veri[i * 3 + 2]);
       }
@@ -378,7 +429,7 @@ export async function gokUret(k: Kaynaklar) {
       maskeAciDerece: maske.aciDerece,
       halkaOranlari: maske.halkalar,
       taban: maske.taban,
-      tanim: 'güneşten açısal uzaklığı maskeAciDerece\'den küçük pikseller silinip çevredeki gökten itme-çekmeyle doldurulur (araclar/yuzey/gok.ts); maske açısı: taban = güneşten 15–20° halkasının medyan parlaklığı; 0,5°\'lik halkalarda en büyük parlaklığın tabanın 2 katını son kez aştığı halka + 1° (2–15°); kenarda 3°\'lik yumuşak geçiş',
+      tanim: 'güneşten açısal uzaklığı maskeAciDerece + 3°\'den küçük pikseller güneş çevresindeki kenar halkasından kutupsal dolguyla değiştirilir, son 3° özgünle karışır (araclar/yuzey/gok.ts gunesiSil); maske açısı: taban = güneşten 15–20° halkasının medyan parlaklığı; 0,5°\'lik halkalarda en büyük parlaklığın tabanın 2 katını son kez aştığı halka + 1° (2–15°)',
       kullanim: 'Öneri (karar P1\'de): arka plan ve ortam ışığı (PMREM) için güneşsiz sürüm, doğrudan ışık için SunLight (hedef yönde). Böylece güneş iki kez sayılmaz, HDRI\'deki lens ışınları görünmez; gökte güneş diski isteniyorsa SunLight yönünde ayrıca çizilir. Özgün (güneşli) dosya arka planda kullanılırsa güneşi 74,5°\'de, SunLight\'ın Temmuz öğlesi yönüne 2,4° yakın (azimut backgroundRotation ile).',
     },
     gunes: {
