@@ -112,16 +112,16 @@ def kaya_yuksekligi(yh, x, y, d_ic):
 
 
 def kaya_blok_ekle(g, m, cx, cy, cz, rx, ry, rz, seed):
-    """Kırık kaya bloğu (düşük üçgenli yamuk prizma/polihedron)."""
+    """Kırık kaya bloğu (eğimli/konik üstlü, yamaca gömülü doğal kaya çıkıntısı)."""
     rng = random.Random(seed)
     ust, alt = [], []
     for k in range(6):
-        ang = k * math.pi / 3.0 + rng.uniform(-0.18, 0.18)
-        r1 = rng.uniform(0.65, 1.05)
-        r2 = rng.uniform(0.45, 0.85)
-        alt.append((cx + math.cos(ang) * rx * r1, cy + math.sin(ang) * ry * r1, cz - 0.18))
-        ust.append((cx + math.cos(ang) * rx * r2, cy + math.sin(ang) * ry * r2, cz + rz * rng.uniform(0.75, 1.15)))
-    col = (rng.uniform(0.82, 1.04), rng.uniform(0.80, 1.00), rng.uniform(0.76, 0.96), 1.0)
+        ang = k * math.pi / 3.0 + rng.uniform(-0.20, 0.20)
+        r1 = rng.uniform(0.75, 1.10)
+        r2 = rng.uniform(0.35, 0.72)
+        alt.append((cx + math.cos(ang) * rx * r1, cy + math.sin(ang) * ry * r1, cz - 0.65))
+        ust.append((cx + math.cos(ang) * rx * r2, cy + math.sin(ang) * ry * r2, cz + rz * rng.uniform(0.35, 0.95)))
+    col = (rng.uniform(0.80, 1.02), rng.uniform(0.78, 0.98), rng.uniform(0.74, 0.94), 1.0)
     for k in range(6):
         k2 = (k + 1) % 6
         g.dortgen(m, alt[k], alt[k2], ust[k2], ust[k], 1.5, col=col)
@@ -209,12 +209,13 @@ def cevre_kaya_kur(kok):
         (39.0, -2.0, 2.2, 1.6), (43.5, -8.5, 2.0, 1.5),
     ]
     for ox, oy, ow, oh in ot_konumlar:
-        d_ic = poligon_mesafe(ox, oy, KAYA_POLIGON)
-        oz = kaya_yuksekligi(yh, ox, oy, d_ic) + 0.04
-        g.dortgen('zemin_ot', (ox - ow * 0.5, oy - oh * 0.5, oz),
-                  (ox + ow * 0.5, oy - oh * 0.5, oz),
-                  (ox + ow * 0.5, oy + oh * 0.5, oz + 0.05),
-                  (ox - ow * 0.5, oy + oh * 0.5, oz + 0.05), 1.8, col=(0.86, 0.88, 0.78, 1.0))
+        c00 = (ox - ow * 0.5, oy - oh * 0.5)
+        c10 = (ox + ow * 0.5, oy - oh * 0.5)
+        c11 = (ox + ow * 0.5, oy + oh * 0.5)
+        c01 = (ox - ow * 0.5, oy + oh * 0.5)
+        pts = [(px, py, kaya_yuksekligi(yh, px, py, poligon_mesafe(px, py, KAYA_POLIGON)) + 0.05)
+               for px, py in (c00, c10, c11, c01)]
+        g.dortgen('zemin_ot', pts[0], pts[1], pts[2], pts[3], 1.8, col=(0.86, 0.88, 0.78, 1.0))
 
     # ─── 3. Çarpışma Kutuları (carp_*, 6 adet ≤ 8) ───
     carp = [
@@ -270,7 +271,7 @@ def blender_calistir():
 
     malzemeler = kapi_malzemeleri_kur(bpy, DOKU_KOK)
     malzemeler['tas_cephe'] = cephe_tas_malzeme(bpy, DOKU_KOK)
-    malzemeler['kaya_ana'] = doku_malzeme(bpy, 'kaya_ana', 'rock_06', '#c2b6a4', 0.95, DOKU_KOK)
+    malzemeler['kaya_ana'] = doku_malzeme(bpy, 'kaya_ana', 'rock_06', '#9b9389', 0.95, DOKU_KOK)
     malzemeler['zemin_ot'] = duz_malzeme(bpy, 'zemin_ot', '#6f754d', 0.96)
     malzemeler['parke_tasi'] = doku_malzeme(bpy, 'parke_tasi', 'cobblestone_floor_09', '#9c9892', 0.90, DOKU_KOK)
     malzemeler['asfalt_yol'] = doku_malzeme(bpy, 'asfalt_yol', 'asphalt_02', '#525458', 0.92, DOKU_KOK)
