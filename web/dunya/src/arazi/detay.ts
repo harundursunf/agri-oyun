@@ -112,9 +112,9 @@ function diziKur(veri: Uint8Array, boy: number, sayi: number, renk: boolean, ani
 
 export async function detayYukle(o: {
   renderer: WebGLRenderer; varlik: VarlikYukleyici; veriKoku: string; analitik: boolean;
-  istenenBoy: number; normalli: boolean; isteyici: DokuIsteyici;
+  istenenBoy: number; normalli: boolean; isteyici: DokuIsteyici; anizotropi: number;
 }): Promise<DetayTakimi> {
-  const anizotropi = Math.min(8, o.renderer.capabilities.getMaxAnisotropy());
+  const anizotropi = o.anizotropi;
   let katmanlar: OkunanKatman[] | null = null;
   let kok = '';
   if (!o.analitik) {

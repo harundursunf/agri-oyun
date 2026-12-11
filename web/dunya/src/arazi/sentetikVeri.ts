@@ -383,7 +383,7 @@ function dokuYuksekligi(k: DetayKatmani, u: number, v: number): number {
       const taban = fbm(u * 8, v * 8, 3, 101, 8);
       const ince = fbm(u * 64, v * 64, 2, 105, 64);
       const obek = 1 - yumusakBasamak(0.15, 0.6, worley(u * 18, v * 18, 107, 18));
-      return 0.4 * taban + 0.3 * ince + 0.3 * obek;
+      return 0.45 * taban + 0.4 * ince + 0.15 * obek;
     }
     case 'ciplak': {
       const taban = fbm(u * 8, v * 8, 4, 111, 8);

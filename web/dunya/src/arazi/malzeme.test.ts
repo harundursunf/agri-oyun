@@ -46,12 +46,15 @@ test('havuz: başvurusu olan katman çıkarılmaz; dolunca −1; boşalan en esk
   assert.equal(d, a, 'başvurusu biten katman yeniden kullanıldı');
   assert.equal(h.bul(1), -1);
   assert.equal(h.bul(4), a);
-  const veri = new Uint8Array(4 * 4 * 4).fill(7);
-  h.yaz(d, veri);
+  // Renk havuzu: 4² → 3 mip seviyesi
+  assert.equal(h.seviye, 3);
+  assert.throws(() => h.yaz(d, [new Uint8Array(64)]), /seviye/);
+  h.yaz(d, [new Uint8Array(64).fill(7), new Uint8Array(16), new Uint8Array(4)]);
   assert.equal(h.bekleyen, 1);
+  // Vekil: three'nin ilk ayırmada okuduğu boş katman
   const img = h.doku.image as unknown as { data: { subarray(x: number, y: number): Uint8Array } };
-  assert.equal(img.data.subarray(d * 64, (d + 1) * 64)[0], 7);
-  assert.equal(img.data.subarray(((d + 1) % 3) * 64, ((d + 1) % 3 + 1) * 64)[0], 0);
+  assert.equal(img.data.subarray(0, 64).length, 64);
   assert.equal(h.hazirMi(d), false);
+  assert.equal(dokuHavuzuKur(2, 259, false).seviye, 1);
   h.dispose();
 });

@@ -305,7 +305,8 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   }
 
   // 8. Görünüm (çatlak kipi olmadan)
-  await ac(`dunya/?test&veri=${veri}&kalite=${kademe}`);
+  // detay=1: yazılım çizicide de detay dokuları açık (göz denetimi için; birkaç kare yavaş olsa da)
+  await ac(`dunya/?test&veri=${veri}&kalite=${kademe}&detay=1`);
   await bostaBekle();
   await b.goruntu('gorunum-0-baslangic');
   // Yere yakın bakışlarda yükseklik çizilen yüzeyden (z=5 bikübiği analitik parçalarda birkaç metre sapar)

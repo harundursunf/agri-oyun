@@ -72,6 +72,18 @@ function kumeKur(karolar: Record<string, [number, number][]>): Set<number> {
   return s;
 }
 
+/** WebGL çizicisi yazılımla mı çalışıyor (SwiftShader, llvmpipe, Microsoft Basic Render) */
+function yazilimCiziciMi(renderer: { getContext(): WebGLRenderingContext | WebGL2RenderingContext }): boolean {
+  try {
+    const gl = renderer.getContext();
+    const uzanti = gl.getExtension('WEBGL_debug_renderer_info');
+    const ad = String(gl.getParameter(uzanti ? uzanti.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(ad);
+  } catch {
+    return false;
+  }
+}
+
 function anahtardan(s: number): { z: number; x: number; y: number } {
   const y = s % 1024;
   const r = (s - y) / 1024;
@@ -82,6 +94,12 @@ function anahtardan(s: number): { z: number; x: number; y: number } {
 export function araziKur(b: DunyaBaglami): AraziSistemi {
   const parametre = new URLSearchParams(location.search);
   const catlak = parametre.has('test') && parametre.has('catlak');
+  // Yazılım çizicide (GPU yok ya da kara listede: SwiftShader, llvmpipe) detay dokuları ve anizotropik süzme
+  // kapalı; makro renk, örtü, ışık ve sis aynı. ?detay=1 zorla açar, ?detay=0 kapatır.
+  const yazilimCizici = yazilimCiziciMi(b.renderer);
+  const detayParam = parametre.get('detay');
+  const detayAcik = detayParam === '1' ? true : detayParam === '0' ? false : !yazilimCizici;
+  const anizotropi = yazilimCizici ? 1 : Math.min(8, b.renderer.capabilities.getMaxAnisotropy());
   const kademe = b.kademe;
   const hucre = kademe.dugumHucre;
   const analitik = b.veriKoku === '';
@@ -261,7 +279,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
 
     renkHavuzu = dokuHavuzuKur(kademe.renkHavuzu, kademe.renkBoyu, true);
     ortuHavuzu = dokuHavuzuKur(kademe.ortuHavuzu, IZGARA.hucre + 1 + 2 * IZGARA.onluk, false);
-    renkHavuzu.doku.anisotropy = Math.min(8, b.renderer.capabilities.getMaxAnisotropy());
+    renkHavuzu.doku.anisotropy = anizotropi;
     b.renderer.initTexture(renkHavuzu.doku);
     b.renderer.initTexture(ortuHavuzu.doku);
 
@@ -270,9 +288,9 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     malzeme.karAyarla(karKurali);
     const o = b.orijin.orijin;
     malzeme.orijinAyarla(o.e, o.n, o.h);
-    try {
+    if (detayAcik) try {
       detay = await detayYukle({
-        renderer: b.renderer, varlik: b.varlik, veriKoku: b.veriKoku, analitik, istenenBoy: kademe.detayBoyu, normalli,
+        renderer: b.renderer, varlik: b.varlik, veriKoku: b.veriKoku, analitik, istenenBoy: kademe.detayBoyu, normalli, anizotropi,
         isteyici: async (i) => (await isciIste<DokuYaniti>({ tur: 'doku', no: yeniNo(), url: i.url, uret: i.uret, boy: i.boy })).rgba,
       });
       malzeme.detayAyarla(detay.diff, detay.nor, detay.olcekM, detay.ortalama, detay.karRengi);
@@ -407,7 +425,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
             const t0 = performance.now();
             // Katman bu arada başka karoya verildiyse yazma
             if (havuz.bul(s) === k) {
-              havuz.yaz(k, y.rgba);
+              havuz.yaz(k, y.seviyeler);
               katmanGonderimiPlanla();
             }
             katmanYolda.delete(anahtar);
@@ -916,7 +934,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
         ...sistem.ozet(),
         altCizim: cizilenYuvalar.size, multiDraw, seviyeler: z, kurulu: dugumler.size, yuva: yuvalar.length - bosYuvalar.length,
         yuvaSiniri, renkKatmani: renkHavuzu?.dolu ?? 0, ortuKatmani: ortuHavuzu?.dolu ?? 0,
-        detay: detay?.kaynak ?? null, renkUretim: renk.uret, ortuUretim: ortu.uret, kar: karKurali,
+        detay: detay?.kaynak ?? null, detayAcik, yazilimCizici, renkUretim: renk.uret, ortuUretim: ortu.uret, kar: karKurali,
         zorunlu, fizikteki: [...fizikte.keys()], isci: isciOzeti, bosta: sistem.bosta(), yuvaYetmedi,
       };
     });

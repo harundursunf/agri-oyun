@@ -15,6 +15,7 @@ import { akisGzip, karoCoz } from '../../../../ortak/karo-bicimi.ts';
 import type { Karo, KaroAdresi } from '../../../../ortak/sozlesme.ts';
 import { dugumAgiKur } from './agKur.ts';
 import type { DokuYaniti, DugumYaniti, HataYaniti, IsciIstegi, IsciYaniti, KurIletisi, OzetYaniti, VeriKaynagi } from './isciProtokol.ts';
+import { mipZinciri } from './mip.ts';
 import { baytLruKur, type BaytLru } from './onbellek.ts';
 import { karoOrnekle, type YukseklikOrnegi } from './ornekle.ts';
 import {
@@ -134,8 +135,10 @@ async function isle(i: IsciIstegi): Promise<void> {
         if (!i.yuks) throw new Error('renk üretimi için yükseklik karosu verilmedi');
         rgba = renkUret(i.adres, i.boy, kenetliYukseklik(await yuksAl(i.yuks)), false);
       }
-      const y: DokuYaniti = { no: i.no, tur: 'rgba', rgba, boy: i.boy, sureMs: performance.now() - t0 };
-      gonder(y, [rgba.buffer]);
+      // Havuz katman katman yüklenir; mip zinciri burada (sRGB'ye duyarlı)
+      const seviyeler = mipZinciri(rgba, i.boy, true);
+      const y: DokuYaniti = { no: i.no, tur: 'rgba', rgba, seviyeler, boy: i.boy, sureMs: performance.now() - t0 };
+      gonder(y, seviyeler.map((s) => s.buffer));
       return;
     }
     case 'ortu': {
@@ -149,7 +152,7 @@ async function isle(i: IsciIstegi): Promise<void> {
         if (!i.yuks) throw new Error('örtü üretimi için yükseklik karosu verilmedi');
         veri = ortuKaroUret(i.adres, kenetliYukseklik(await yuksAl(i.yuks)), false).veri as Uint8Array;
       }
-      const y: DokuYaniti = { no: i.no, tur: 'rgba', rgba: veri, boy: 259, sureMs: performance.now() - t0 };
+      const y: DokuYaniti = { no: i.no, tur: 'rgba', rgba: veri, seviyeler: [veri], boy: 259, sureMs: performance.now() - t0 };
       gonder(y, [veri.buffer]);
       return;
     }
@@ -168,7 +171,7 @@ async function isle(i: IsciIstegi): Promise<void> {
       } else {
         throw new Error('doku isteği: url ya da bilinen katman gerekli');
       }
-      const y: DokuYaniti = { no: i.no, tur: 'rgba', rgba, boy: i.boy, sureMs: performance.now() - t0 };
+      const y: DokuYaniti = { no: i.no, tur: 'rgba', rgba, seviyeler: [rgba], boy: i.boy, sureMs: performance.now() - t0 };
       gonder(y, [rgba.buffer]);
       return;
     }

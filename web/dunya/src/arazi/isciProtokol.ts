@@ -27,7 +27,8 @@ export interface DugumYaniti {
   /** İşçideki süre (ms): karo bekleme hariç ağ kurma */
   sureMs: number;
 }
-export interface DokuYaniti { no: number; tur: 'rgba'; rgba: Uint8Array; boy: number; sureMs: number }
+/** rgba: seviye 0; renk karolarında seviyeler mip zinciri (seviye 0 dahil), öbürlerinde [rgba] */
+export interface DokuYaniti { no: number; tur: 'rgba'; rgba: Uint8Array; seviyeler: Uint8Array[]; boy: number; sureMs: number }
 export interface OzetYaniti { no: number; tur: 'ozet'; karo: number; bayt: number; cikarilan: number; indirilen: number; indirilenBayt: number }
 export interface HataYaniti { no: number; tur: 'hata'; hata: string }
 
