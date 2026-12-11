@@ -373,6 +373,98 @@ def duz_malzeme(bpy, ad, hex_renk, puruzluluk, metalik=0.0):
     return m
 
 
+def cephe_tas_malzeme(bpy, doku_kok):
+    """079, 027 ve 032'deki doygun toprak-oker ve alt yarı koyu lekeli cephe malzemesi (kapıdan ayrı)."""
+    diff_yol, nor_yol = polyhaven_hazirla('red_sandstone_wall', doku_kok)
+    m = bpy.data.materials.new('tas_cephe')
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    p = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED')
+
+    tex_d = nt.nodes.new('ShaderNodeTexImage')
+    tex_d.image = bpy.data.images.load(diff_yol)
+
+    bc = nt.nodes.new('ShaderNodeBrightContrast')
+    bc.inputs['Bright'].default_value = 0.04
+    bc.inputs['Contrast'].default_value = 0.25
+    nt.links.new(tex_d.outputs['Color'], bc.inputs['Color'])
+
+    mix_oker = nt.nodes.new('ShaderNodeMix')
+    mix_oker.data_type = 'RGBA'
+    mix_oker.blend_type = 'MULTIPLY'
+    mix_oker.inputs['Factor'].default_value = 0.72
+    mix_oker.inputs[7].default_value = hex_linear('#c99a6c')
+    nt.links.new(bc.outputs['Color'], mix_oker.inputs[6])
+
+    vcol = nt.nodes.new('ShaderNodeAttribute')
+    vcol.attribute_name = 'Col'
+    mix_v = nt.nodes.new('ShaderNodeMix')
+    mix_v.data_type = 'RGBA'
+    mix_v.blend_type = 'MULTIPLY'
+    mix_v.inputs['Factor'].default_value = 1.0
+    nt.links.new(mix_oker.outputs[2], mix_v.inputs[6])
+    nt.links.new(vcol.outputs['Color'], mix_v.inputs[7])
+
+    tcoord = nt.nodes.new('ShaderNodeTexCoord')
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(tcoord.outputs['Object'], sep.inputs['Vector'])
+
+    noise = nt.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = 0.22
+    noise.inputs['Detail'].default_value = 6.0
+    noise.inputs['Roughness'].default_value = 0.65
+    nt.links.new(tcoord.outputs['Object'], noise.inputs['Vector'])
+
+    z_div = nt.nodes.new('ShaderNodeMath')
+    z_div.operation = 'DIVIDE'
+    z_div.inputs[1].default_value = 6.5
+    nt.links.new(sep.outputs['Z'], z_div.inputs[0])
+
+    n_mul = nt.nodes.new('ShaderNodeMath')
+    n_mul.operation = 'MULTIPLY'
+    n_mul.inputs[1].default_value = 0.65
+    nt.links.new(noise.outputs['Fac'], n_mul.inputs[0])
+
+    z_add = nt.nodes.new('ShaderNodeMath')
+    z_add.operation = 'ADD'
+    nt.links.new(z_div.outputs['Value'], z_add.inputs[0])
+    nt.links.new(n_mul.outputs['Value'], z_add.inputs[1])
+
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.30
+    ramp.color_ramp.elements[0].color = hex_linear('#78563c')
+    ramp.color_ramp.elements[1].position = 0.85
+    ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    nt.links.new(z_add.outputs['Value'], ramp.inputs['Fac'])
+
+    mix_leke = nt.nodes.new('ShaderNodeMix')
+    mix_leke.data_type = 'RGBA'
+    mix_leke.blend_type = 'MULTIPLY'
+    mix_leke.inputs['Factor'].default_value = 0.50
+    nt.links.new(mix_v.outputs[2], mix_leke.inputs[6])
+    nt.links.new(ramp.outputs['Color'], mix_leke.inputs[7])
+
+    nt.links.new(mix_leke.outputs[2], p.inputs['Base Color'])
+
+    tex_n = nt.nodes.new('ShaderNodeTexImage')
+    tex_n.image = bpy.data.images.load(nor_yol)
+    tex_n.image.colorspace_settings.name = 'Non-Color'
+    nm = nt.nodes.new('ShaderNodeNormalMap')
+    nm.inputs['Strength'].default_value = 1.1
+    nt.links.new(tex_n.outputs['Color'], nm.inputs['Color'])
+    nt.links.new(nm.outputs['Normal'], p.inputs['Normal'])
+
+    p.inputs['Roughness'].default_value = 0.94
+    p.inputs['Metallic'].default_value = 0.0
+    if 'Specular IOR Level' in p.inputs:
+        p.inputs['Specular IOR Level'].default_value = 0.12
+    m.use_backface_culling = True
+    return m
+
+
 def orgu_nesne(bpy, ad, o_kaynak, malzemeler):
     k, uv, col_v, f_list, mi = [], [], [], [], []
     sira = []
