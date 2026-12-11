@@ -1,0 +1,157 @@
+// Dörtlü ağaç LOD seçimi (MIMARI.md §6.5). Saf kod: three'ye bağlı değil, Node'da test edilir.
+//
+// - bolge.kokler'den (z=3) başlanır.
+// - Bölünme: kameranın düğüm kutusuna (yatayda karo, düşeyde hMin–hMax) uzaklığı < lodKatsayisi × kenar(z).
+// - Derinlik sınırı: düğümün bölgesindeki en ince veri z'si + 2, en çok 10 (enDerinZ).
+// - İstisna, ZORUNLU İNCE BÖLGE: oyuncunun çevresindeki 3×3 z=10 düğümü LOD'dan bağımsız olarak her zaman
+//   kurulur. Onu kesen her düğüm bölünür; böylece ince bölgenin çevresi de z=10'dan z=9'a, z=8'e … adım adım
+//   kabalaşır (komşu düğümler arasında en çok bir seviye fark kalır).
+// - Görüş konisi dışındakiler çizilmez ve alt ağaçlarına inilmez (zorunlu bölge hariç: o görünmese de kurulur,
+//   çünkü fizik ve yukseklik() onu kullanır).
+// - Çocuklar hazır değilse ebeveyn çizilir; delik oluşmaz. Bir düğümün çocuklarına ancak görünen (ya da
+//   zorunlu bölgeyi kesen) bütün çocukları hazırsa inilir.
+
+import { IZGARA, type KaroAdresi } from '../../../../ortak/sozlesme.ts';
+import { sayiAnahtari } from './ornekle.ts';
+
+export const INCE_Z = IZGARA.enDerinCizimZ; // 10
+
+/** Zorunlu ince bölge: z=10 düğümleri x0..x1, y0..y1 (dahil) */
+export interface ZorunluBolge { x0: number; y0: number; x1: number; y1: number }
+
+/** Oyuncunun bulunduğu z=10 karosunun çevresindeki 3×3 */
+export function zorunluBolge(e: number, n: number): ZorunluBolge {
+  const k = IZGARA.kokBoyut / 2 ** INCE_Z;
+  const x = Math.floor((e - IZGARA.kokE) / k);
+  const y = Math.floor((n - IZGARA.kokN) / k);
+  return { x0: x - 1, y0: y - 1, x1: x + 1, y1: y + 1 };
+}
+
+/** z seviyesindeki (x, y) düğümü zorunlu bölgeyi kesiyor mu */
+export function zorunluyuKeser(b: Readonly<ZorunluBolge> | null, z: number, x: number, y: number): boolean {
+  if (!b) return false;
+  const fark = INCE_Z - z;
+  const a = 2 ** fark;
+  // Düğüm z=10'da [x·a, (x + 1)·a − 1] aralığını kaplar
+  return x * a <= b.x1 && (x + 1) * a - 1 >= b.x0 && y * a <= b.y1 && (y + 1) * a - 1 >= b.y0;
+}
+
+/** z=10 düğümü zorunlu bölgenin içinde mi */
+export function zorunluIcinde(b: Readonly<ZorunluBolge> | null, x: number, y: number): boolean {
+  return !!b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
+}
+
+export interface Sinir { hMin: number; hMax: number }
+
+export interface LodAyari {
+  kokler: readonly KaroAdresi[];
+  lodKatsayisi: number;
+  /** Düğümün bölünebileceği en derin z (veri z'si + 2, en çok 10); bu z'deki düğüm bölünmez */
+  enDerinZ(z: number, x: number, y: number): number;
+  /** Düğüm kutusunun yükseklik aralığı; bilinmiyorsa üst düğümünkü (ust) kullanılır */
+  sinir(z: number, x: number, y: number, ust: Readonly<Sinir>, cikti: Sinir): void;
+  /** Düğüm kurulu ve çizilebilir mi */
+  hazir(z: number, x: number, y: number): boolean;
+  /** Kutu (UTM) görüş konisinde mi; null: her yön görünür */
+  gorunur: ((e0: number, n0: number, e1: number, n1: number, hMin: number, hMax: number) => boolean) | null;
+  zorunlu: ZorunluBolge | null;
+}
+
+export interface LodIstegi { z: number; x: number; y: number; oncelik: number }
+
+export interface LodSecimi {
+  /** Çizilecek düğümler (sayısal anahtar) */
+  ciz: number[];
+  /** Kurulu kalması gereken ama görünmeyen düğümler (zorunlu bölge) */
+  tut: number[];
+  /** Kurulması istenen düğümler; oncelik küçük olan önce */
+  iste: LodIstegi[];
+}
+
+export function bosSecim(): LodSecimi {
+  return { ciz: [], tut: [], iste: [] };
+}
+
+/** Kameranın (UTM) kutuya uzaklığı (m); içindeyse 0 */
+export function kutuUzakligi(e: number, n: number, h: number, e0: number, n0: number, e1: number, n1: number, hMin: number, hMax: number): number {
+  const dx = e < e0 ? e0 - e : e > e1 ? e - e1 : 0;
+  const dy = n < n0 ? n0 - n : n > n1 ? n - n1 : 0;
+  const dz = h < hMin ? hMin - h : h > hMax ? h - hMax : 0;
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+const KOK_SINIR: Sinir = { hMin: -500, hMax: 9_000 };
+
+/**
+ * LOD seçimi. cikti boşaltılıp doldurulur. Kamera UTM'de (float64).
+ * istekEnCok: iste listesine en çok bu kadar düğüm yazılır (öncelik sırası çağıranda yapılır).
+ */
+export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number, cikti: LodSecimi): LodSecimi {
+  cikti.ciz.length = 0;
+  cikti.tut.length = 0;
+  cikti.iste.length = 0;
+  const K = a.lodKatsayisi;
+  const sinirlar: Sinir[] = [];
+  for (let z = 0; z <= INCE_Z + 1; z++) sinirlar.push({ hMin: 0, hMax: 0 });
+  const cocukSinir: Sinir[] = [{ hMin: 0, hMax: 0 }, { hMin: 0, hMax: 0 }, { hMin: 0, hMax: 0 }, { hMin: 0, hMax: 0 }];
+  const istendi = new Set<number>();
+
+  const iste = (z: number, x: number, y: number, oncelik: number) => {
+    const s = sayiAnahtari(z, x, y);
+    if (istendi.has(s)) return;
+    istendi.add(s);
+    cikti.iste.push({ z, x, y, oncelik });
+  };
+
+  const dolas = (z: number, x: number, y: number, ust: Readonly<Sinir>): void => {
+    const k = IZGARA.kokBoyut / 2 ** z;
+    const e0 = IZGARA.kokE + x * k;
+    const n0 = IZGARA.kokN + y * k;
+    const s = sinirlar[z];
+    a.sinir(z, x, y, ust, s);
+    const zorunlu = zorunluyuKeser(a.zorunlu, z, x, y);
+    const gorunur = a.gorunur === null || a.gorunur(e0, n0, e0 + k, n0 + k, s.hMin, s.hMax);
+    if (!gorunur && !zorunlu) return;
+    const d = kutuUzakligi(ke, kn, kh, e0, n0, e0 + k, n0 + k, s.hMin, s.hMax);
+    // Zorunlu bölgedeki işler önce; sonra kameraya yakın olan
+    const oncelik = zorunlu ? d - 1e9 : d;
+    const bol = z < INCE_Z && (zorunlu || (d < K * k && z < a.enDerinZ(z, x, y)));
+    if (bol) {
+      const cz = z + 1;
+      const ck = k / 2;
+      let hepsiHazir = true;
+      for (let c = 0; c < 4; c++) {
+        const cx = x * 2 + (c & 1);
+        const cy = y * 2 + (c >> 1);
+        const cs = cocukSinir[c];
+        a.sinir(cz, cx, cy, s, cs);
+        const ce0 = IZGARA.kokE + cx * ck;
+        const cn0 = IZGARA.kokN + cy * ck;
+        const czor = zorunluyuKeser(a.zorunlu, cz, cx, cy);
+        const cgor = a.gorunur === null || a.gorunur(ce0, cn0, ce0 + ck, cn0 + ck, cs.hMin, cs.hMax);
+        if (!cgor && !czor) continue;
+        if (!a.hazir(cz, cx, cy)) {
+          hepsiHazir = false;
+          const cd = kutuUzakligi(ke, kn, kh, ce0, cn0, ce0 + ck, cn0 + ck, cs.hMin, cs.hMax);
+          iste(cz, cx, cy, czor ? cd - 1e9 : cd);
+        }
+      }
+      if (hepsiHazir) {
+        // Sınır nesneleri seviye başına tek; çocuğa inerken bu düğümünkü kopyalanır
+        const kopya: Sinir = { hMin: s.hMin, hMax: s.hMax };
+        for (let c = 0; c < 4; c++) dolas(cz, x * 2 + (c & 1), y * 2 + (c >> 1), kopya);
+        return;
+      }
+    }
+    const anahtar = sayiAnahtari(z, x, y);
+    if (a.hazir(z, x, y)) {
+      if (gorunur) cikti.ciz.push(anahtar);
+      else cikti.tut.push(anahtar);
+    } else {
+      iste(z, x, y, oncelik);
+    }
+  };
+
+  for (const kok of a.kokler) dolas(kok.z, kok.x, kok.y, KOK_SINIR);
+  return cikti;
+}
