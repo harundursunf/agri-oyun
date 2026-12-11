@@ -15,3 +15,6 @@ statik/basis/
 
 # Claude ↔ Gemini yazışma kanalı (yerel)
 iletisim/
+
+# Python önbelleği (blender betikleri)
+__pycache__/
