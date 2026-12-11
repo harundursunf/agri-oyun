@@ -1,33 +1,32 @@
-// S0 saplaması → P6. İçerik: yapı yerleştirme (MIMARI.md §6.8).
+// İçerik: yapı yerleştirme ve yer bilgileri (MIMARI.md §6.8). P6.
 //
-// Saplama: bolge.yapilar için GLB yerine taban ölçüsünde tel kafes kutu çizer (yalnız geliştirmede;
-// sürüme girmez) ve fizik.yapiEkle'ye tek kutu verir. Kutunun yüksekliği 12 m [tahmin; görsel yer tutucu,
-// gerçek ölçü değil]. GLB yükleme, carp_* düğümleri ve yerler.json P6'nın işi.
+// - bolge.yapilar okunur. Modeli statik/ altında varsa (modeller.ts) varlik.gltf ile yüklenir; carp_*
+//   düğümleri gizlenip fizik.yapiEkle'ye kutu olarak verilir (yapilar.ts).
+// - Model yoksa (ya da yüklenemezse) yalnız geliştirmede taban ölçüsünde tel kafes kutu ve kutu çarpıştırıcısı;
+//   sürümde yer tutucu çizilmez.
+// - Yer bilgileri (yerler.json) etkileşim modülünün panelinde gösterilir (YERLER, yerler.ts).
 
-import { BoxGeometry, EdgesGeometry, LineBasicMaterial, LineSegments } from 'three';
-import { yonSahneDonusu } from '../../../../ortak/izgara.ts';
+import { siteAdresi } from '../cekirdek/adres.ts';
 import type { AraziSistemi, DunyaBaglami, FizikDunyasi } from '../cekirdek/arayuzler.ts';
-
-const YER_TUTUCU_YUKSEKLIK = 12; // tahmin: yalnız tel kafes için
+import { YAPI_MODELLERI } from './modeller.ts';
+import { telKafesYerlestir, yapiYerlestir } from './yapilar.ts';
 
 export async function icerikKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSistemi): Promise<void> {
-  const malzeme = new LineBasicMaterial({ color: 0x3a2f28 });
+  const kullanilan = new Set<string>();
   for (const y of b.bolge.yapilar) {
     const zemin = arazi.yukseklik(y.konum.e, y.konum.n) ?? y.konum.h;
-    const kutu = new LineSegments(
-      new EdgesGeometry(new BoxGeometry(y.taban.en, YER_TUTUCU_YUKSEKLIK, y.taban.boy)),
-      malzeme,
-    );
-    kutu.name = `yapi-${y.id}`;
-    b.orijin.yerele({ e: y.konum.e, n: y.konum.n, h: zemin + YER_TUTUCU_YUKSEKLIK / 2 }, kutu.position);
-    kutu.rotation.y = yonSahneDonusu(y.yon);
-    b.sahne.add(kutu);
-    b.orijin.kaydirmaDinle((fark) => kutu.position.add(fark));
-    fizik.yapiEkle(
-      y.id,
-      [{ tur: 'kutu', merkez: [0, YER_TUTUCU_YUKSEKLIK / 2, 0], yarim: [y.taban.en / 2, YER_TUTUCU_YUKSEKLIK / 2, y.taban.boy / 2], donus: [0, 0, 0, 1] }],
-      { e: y.konum.e, n: y.konum.n, h: zemin },
-      y.yon,
-    );
+    if (YAPI_MODELLERI.includes(y.model)) {
+      try {
+        const gltf = await b.varlik.gltf(siteAdresi(y.model));
+        // Aynı model ikinci kez yerleşirse kopyası (varlık yükleyici her adresi bir kez yükler)
+        const kok = kullanilan.has(y.model) ? gltf.scene.clone(true) : gltf.scene;
+        kullanilan.add(y.model);
+        yapiYerlestir(b, fizik, y, zemin, kok);
+        continue;
+      } catch (h) {
+        console.warn(`${y.model} yüklenemedi; yer tutucu kullanılıyor:`, h);
+      }
+    }
+    if (import.meta.env.DEV) telKafesYerlestir(b, fizik, y, zemin);
   }
 }
