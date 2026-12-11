@@ -1,6 +1,6 @@
 // Oyuncu karakter modeli (MIMARI.md §8.3): GLB + <model>.bilgi.json → KarakterModeli.
 //
-// Bugün geçici UAL1 mankeni (statik/model/yer-tutucu.glb, araclar/model/ual-yer-tutucu.ts). MPFB karakteri
+// Oyuncu: MPFB karakteri (statik/model/oyuncu.glb = P7 male_generic). Yedek manken: yer-tutucu.glb. Eski not: MPFB karakteri
 // (P7, oyuncu.glb) gelince yalnız OYUNCU_MODELI değişir; KarakterModeli kaynağı bilmez.
 //
 // GLB meshopt ile sıkıştırılmıştır. Çekirdeğin varlık yükleyicisi (varlik/, P1) bugün Meshopt çözücüsü
@@ -17,7 +17,7 @@ import { yuruyusOlc, type AdimOlcumu } from './adim.ts';
 import type { YuruyusKlibi } from './animasyon.ts';
 
 /** Oyuncu modelinin yeri (site köküne göre) */
-export const OYUNCU_MODELI = { glb: 'model/yer-tutucu.glb', bilgi: 'model/yer-tutucu.bilgi.json' } as const;
+export const OYUNCU_MODELI = { glb: 'model/oyuncu.glb', bilgi: 'model/oyuncu.bilgi.json' } as const;
 
 /**
  * ?oyuncu=<yol>: başka bir karakteri denemek için (örn. P7'nin model/deneme/oyuncu-female1605.glb'si).
@@ -39,6 +39,8 @@ export interface KarakterBilgisi {
   /** Sol ayağın yere değdiği döngü oranı */
   ayak_fazi?: Partial<Record<YuruyusKlibi, number>>;
   boy?: number;
+  /** P7 biçimi */
+  boy_m?: number;
   ucgen?: number;
   lisans?: string[];
 }
@@ -108,7 +110,7 @@ export async function karakterYukle(glb: string = OYUNCU_MODELI.glb, bilgiYolu: 
     ? { yuru: adim.yuru.solAyakFazi, kos: adim.kos.solAyakFazi, hizli_kos: adim.hizli_kos.solAyakFazi }
     : { ...bilgi.ayak_fazi };
   return {
-    model: { kok, mixer: new AnimationMixer(kok), boy: bilgi.boy ?? 1.8, klipler, adimHizi },
+    model: { kok, mixer: new AnimationMixer(kok), boy: bilgi.boy ?? bilgi.boy_m ?? 1.8, klipler, adimHizi },
     bilgi,
     ucgen,
     url,

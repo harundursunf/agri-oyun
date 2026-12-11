@@ -5,13 +5,13 @@
 // Bir model eklendiğinde (P7: model/saray.glb, P5: model/yer-tutucu.glb) yolu buraya yazılır; Node testi
 // (icerik.test.ts) listedeki her dosyanın gerçekten var olduğunu denetler.
 //
-// Bu dalda (paket/p6-etkilesim, main'den) statik/model/ boş: liste boş, yapılar tel kafes kutuyla çizilir.
+// Bütünleştirmede dolduruldu (P7 sarayı, P7 male_generic oyuncusu). Eski not:
 // Bütünleştirmede P7 ve P5 birleşince eklenecekler (sonuç raporunda da yazılı):
 //   YAPI_MODELLERI:        'model/saray.glb'
 //   KUNYE_BILGI_DOSYALARI: 'model/saray.bilgi.json', 'model/yer-tutucu.bilgi.json'
 
 /** bolge.yapilar[].model değerlerinden yüklenebilecek olanlar (site köküne göre) */
-export const YAPI_MODELLERI: readonly string[] = [];
+export const YAPI_MODELLERI: readonly string[] = ['model/saray.glb'];
 
 /** Künyeye lisans satırı veren model bilgi dosyaları (site köküne göre) */
-export const KUNYE_BILGI_DOSYALARI: readonly string[] = [];
+export const KUNYE_BILGI_DOSYALARI: readonly string[] = ['model/saray.bilgi.json', 'model/oyuncu.bilgi.json'];
