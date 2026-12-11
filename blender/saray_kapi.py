@@ -412,6 +412,7 @@ def ciz_rozet(g, m, cx, cy, cz, r=0.16, kalinlik=0.06, n=12):
 
 def cumle_kapisi_kur():
     g = Orgu()
+    baglam = Orgu()
 
     # Ölçüler (SARAY.md §4.2 + 072 fotoğraf oranı)
     Z_ESIK = 0.22
@@ -648,22 +649,27 @@ def cumle_kapisi_kur():
         g.dortgen('beyaz_panjur', (-0.32, ya, za), (-0.32, yb, zb),
                   (-0.22, yb, zb + 0.09), (-0.22, ya, za + 0.09), 1.0)
 
-    # 12. İki yanda bağlam doğu cephe duvarları (taçkapı yan yüzlerine tam oturur)
-    # Güney duvarı: ön yüz x = -1,13 (taşma 1,13 m), arka x = -4,40 (kapı yan yüzüne oturur; koyu derz tabanı)
-    g.kutu('tas_krem', (-4.40, -14.50, 0.0), (-1.13, -W_YARI + 0.02, 7.22), 1.6, col=(0.45, 0.38, 0.34, 1.0))
-    bloklu_duvar_on(g, 'tas_krem', -1.13, -14.40, -W_YARI - 0.02, 0.22, 7.22, sira_h=0.42, seed=303)
-    # Kuzey duvarı: ön yüz x = -2,58 (taşma 2,58 m), arka x = -5,20
-    g.kutu('tas_krem', (-5.20, W_YARI - 0.02, 0.0), (-2.58, 14.50, 7.22), 1.6, col=(0.45, 0.38, 0.34, 1.0))
-    bloklu_duvar_on(g, 'tas_krem', -2.58, W_YARI + 0.02, 14.40, 0.22, 7.22, sira_h=0.42, seed=404)
+    # 12. İki yanda bağlam doğu cephe duvarları (yalnız render bağlamı, GLB'ye girmez)
+    baglam.kutu('tas_krem', (-4.40, -14.50, 0.0), (-1.13, -W_YARI + 0.02, 7.22), 1.6, col=(0.45, 0.38, 0.34, 1.0))
+    bloklu_duvar_on(baglam, 'tas_krem', -1.13, -14.40, -W_YARI - 0.02, 0.22, 7.22, sira_h=0.42, seed=303)
+    baglam.kutu('tas_krem', (-5.20, W_YARI - 0.02, 0.0), (-2.58, 14.50, 7.22), 1.6, col=(0.45, 0.38, 0.34, 1.0))
+    bloklu_duvar_on(baglam, 'tas_krem', -2.58, W_YARI + 0.02, 14.40, 0.22, 7.22, sira_h=0.42, seed=404)
 
-    # 13. Geniş ön meydan zemini (3/4 görüntüde kenar görünmesin)
-    g.dortgen('zemin_dis', (-20.0, -42.0, Z_ESIK), (46.0, -42.0, Z_ESIK),
-              (46.0, 42.0, Z_ESIK), (-20.0, 42.0, Z_ESIK), 3.0)
+    # 13. Geniş ön meydan zemini (yalnız render bağlamı, GLB'ye girmez)
+    baglam.dortgen('zemin_dis', (-20.0, -42.0, Z_ESIK), (46.0, -42.0, Z_ESIK),
+                   (46.0, 42.0, Z_ESIK), (-20.0, 42.0, Z_ESIK), 3.0)
 
-    # 14. Ölçek için 1,75 m insan boyu silindir
-    g.silindir_z('olcek_insan', 2.20, -2.35, 0.22, 0.22, Z_ESIK, Z_ESIK + 1.75, n=16, olcek=1.0)
+    # 14. Ölçek için 1,75 m insan boyu silindir (yalnız render bağlamı, GLB'ye girmez)
+    baglam.silindir_z('olcek_insan', 2.20, -2.35, 0.22, 0.22, Z_ESIK, Z_ESIK + 1.75, n=16, olcek=1.0)
 
-    return g
+    # Çarpışma kutuları (carp_*, en çok 6 kutu; kapı geçidi y: -1,25..+1,25 ve z < 3,65 açık)
+    carp = [
+        ('carp_tackapi_guney', (-D_KUTLE, -W_YARI, 0.0), (0.0, -1.25, Z_UST)),
+        ('carp_tackapi_kuzey', (-D_KUTLE, 1.25, 0.0), (0.0, W_YARI, Z_UST)),
+        ('carp_tackapi_ust', (-D_KUTLE, -1.25, 3.65), (0.0, 1.25, Z_UST)),
+    ]
+
+    return g, baglam, carp
 
 
 # ───────────── CC0 Dokular & Yordamsal Bezeme + AO Haritası ─────────────
@@ -824,9 +830,9 @@ def blender_calistir():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
 
-    orgu = cumle_kapisi_kur()
-    n_ucgen = orgu.ucgen_sayisi()
-    yaz(f'Toplam üçgen: {n_ucgen}')
+    orgu, baglam, carp = cumle_kapisi_kur()
+    n_ucgen = orgu.ucgen_sayisi() + 12 * len(carp)
+    yaz(f'Toplam üçgen (GLB, carp dahil): {n_ucgen}')
     if n_ucgen > 30000:
         raise RuntimeError(f'Üçgen sınırı aşıldı: {n_ucgen} > 30000')
 
@@ -930,40 +936,56 @@ def blender_calistir():
     malzemeler['beyaz_panjur'] = duz_malzeme('beyaz_panjur', '#e8e8e6', 0.55)
     malzemeler['olcek_insan'] = duz_malzeme('olcek_insan', '#2c6aa0', 0.70)
 
-    k, uv, col_v, f_list, mi = [], [], [], [], []
-    sira = []
-    for m_ad, p in orgu.parcalar.items():
-        if not p['f']:
-            continue
-        sira.append(m_ad)
-        b = len(k)
-        k.extend(p['v'])
-        uv.extend(p['uv'])
-        col_v.extend(p['col'])
-        f_list.extend([(a + b, c + b, d + b) for a, c, d in p['f']])
-        mi.extend([len(sira) - 1] * len(p['f']))
+    def orgu_nesne(ad, o_kaynak):
+        k, uv, col_v, f_list, mi = [], [], [], [], []
+        sira = []
+        for m_ad, p in o_kaynak.parcalar.items():
+            if not p['f']:
+                continue
+            sira.append(m_ad)
+            b = len(k)
+            k.extend(p['v'])
+            uv.extend(p['uv'])
+            col_v.extend(p['col'])
+            f_list.extend([(a + b, c + b, d + b) for a, c, d in p['f']])
+            mi.extend([len(sira) - 1] * len(p['f']))
+        me = bpy.data.meshes.new(ad)
+        me.from_pydata(k, [], f_list)
+        uv_kat = me.uv_layers.new(name='UVMap')
+        col_kat = me.color_attributes.new(name='Col', type='FLOAT_COLOR', domain='CORNER')
+        for poli in me.polygons:
+            for li in poli.loop_indices:
+                vi = me.loops[li].vertex_index
+                uv_kat.data[li].uv = uv[vi]
+                col_kat.data[li].color = col_v[vi]
+        for m_ad in sira:
+            me.materials.append(malzemeler[m_ad])
+        me.polygons.foreach_set('material_index', mi)
+        me.validate()
+        me.update()
+        nes = bpy.data.objects.new(ad, me)
+        bpy.context.scene.collection.objects.link(nes)
+        return nes, sira
 
-    me = bpy.data.meshes.new('cumle_kapisi')
-    me.from_pydata(k, [], f_list)
-    uv_kat = me.uv_layers.new(name='UVMap')
-    col_kat = me.color_attributes.new(name='Col', type='FLOAT_COLOR', domain='CORNER')
-    for poli in me.polygons:
-        for li in poli.loop_indices:
-            vi = me.loops[li].vertex_index
-            uv_kat.data[li].uv = uv[vi]
-            col_kat.data[li].color = col_v[vi]
-    for m_ad in sira:
-        me.materials.append(malzemeler[m_ad])
-    me.polygons.foreach_set('material_index', mi)
-    me.validate()
-    me.update()
+    obj, sira = orgu_nesne('cumle_kapisi', orgu)
+    baglam_obj, _ = orgu_nesne('render_baglam', baglam)
 
-    obj = bpy.data.objects.new('cumle_kapisi', me)
-    bpy.context.scene.collection.objects.link(obj)
+    export_nesneler = [obj]
+    for cad, mn, mx in carp:
+        x0, y0, z0 = mn
+        x1, y1, z1 = mx
+        kose = [(x, y_, z_) for x in (x0, x1) for y_ in (y0, y1) for z_ in (z0, z1)]
+        cme = bpy.data.meshes.new(cad)
+        cme.from_pydata(kose, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        cme.update()
+        cobj = bpy.data.objects.new(cad, cme)
+        bpy.context.scene.collection.objects.link(cobj)
+        export_nesneler.append(cobj)
+
     bpy.context.view_layer.update()
 
     for o in bpy.data.objects:
-        o.select_set(o == obj)
+        o.select_set(o in export_nesneler)
     bpy.context.view_layer.objects.active = obj
     glb_yol = os.path.join(CIKTI, 'saray-kapi.glb')
     kw = dict(
@@ -988,7 +1010,9 @@ def blender_calistir():
     glb_boyut = os.path.getsize(glb_yol)
     yaz(f'GLB yazıldı: {glb_yol} ({glb_boyut / 1e6:.2f} MB, {n_ucgen} üçgen)')
 
-    # ───────────── Cycles CPU Render ─────────────
+    for o in export_nesneler:
+        if o.name.startswith('carp_'):
+            o.hide_render = True
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
@@ -1083,7 +1107,7 @@ def blender_calistir():
 
 if __name__ == '__main__':
     if '--sina' in sys.argv:
-        g = cumle_kapisi_kur()
-        print('Üçgen sayısı:', g.ucgen_sayisi(), 'Parçalar:', {k: len(v['f']) for k, v in g.parcalar.items()})
+        g, baglam, carp = cumle_kapisi_kur()
+        print('Üçgen (kapı):', g.ucgen_sayisi(), 'carp:', len(carp), 'bağlam:', baglam.ucgen_sayisi(), 'Parçalar:', {k: len(v['f']) for k, v in g.parcalar.items()})
     else:
         blender_calistir()
