@@ -11,7 +11,7 @@
 //    3 km'de ≥ 3 kayma.
 // 7. Ölçüm: sabitAdim + fizik.adim ortalaması ≤ 0,5 ms.
 // 8. Uzaklık: 20 km ötedeki karakter görüntüsü orijindekinden piksellerin < %0,5'i kadar farklı
-//    (kayan orijinle). Karakter yakın planda (kol 2,4 m, 30°) karenin ≈ %3'ünü kaplar; ayrıca fark, karakterin
+//    (kayan orijinle). Karakter yakın planda (kol 2,4 m, 30°) karenin ≈ %2,5'ini kaplar; ayrıca fark, karakterin
 //    piksellerinin < %5'i olmalı. Denetim: aynı çizim kayan orijinsiz alınır; o ölçütleri GEÇMEMELİ
 //    (test sorunu görebiliyor mu).
 // Konsol hatası 0 (senaryo aracı denetler; dokunmatik sayfanın hataları da aynı listeye yazılır).
@@ -34,7 +34,7 @@ const H0 = ANALITIK.duzH;
 interface KameraDurumu { konum: UtmNokta; hedef: UtmNokta; yatayYon: number; dikeyDerece: number; kol: number; zeminFarki: number }
 interface FizikDurumu { kip: 'rapier' | 'yedek'; yuklemeMs: number | null }
 
-/** Uzaklık testinde kamera kolu (m) ve dikey açısı (derece): karakter baştan ayağa kadrajda, karenin ≈ %3'ünü kaplar
+/** Uzaklık testinde kamera kolu (m) ve dikey açısı (derece): karakter baştan ayağa kadrajda, karenin ≈ %2,5'ini kaplar
  *  (4 m kolda %1,25). 2,2 m ve 10°'de ayaklar kadrajdan taşıyordu. */
 const UZAKLIK_KOLU = 2.4;
 const UZAKLIK_DIKEY = 30;
