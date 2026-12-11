@@ -184,7 +184,7 @@ qwantani_moon_noon (60,6°) `gok.json` `secim.alternatif`'te.
 istatistiğiyle: taban = güneşten 15–20° halkasının medyan parlaklığı (0,667); 0,5°'lik halkalarda en büyük parlaklığın
 tabanın 2 katını son kez aştığı halka + 1° = **9°**. θ < 12° pikselleri güneş çevresindeki 12–13° halkasından kutupsal
 dolguyla değiştirilir (her konum açısında halkanın değeri, merkeze doğru halkanın ortalamasına iner), 9–12° özgünle
-yumuşak karışır. Silinen ışık, üst yarıkürenin katı açı ağırlıklı ışığının %GUNES_PAYI'i. RGBE kodlayıcı yeni tür RLE
+yumuşak karışır. Silinen ışık, üst yarıkürenin katı açı ağırlıklı ışığının %73,1'i. RGBE kodlayıcı yeni tür RLE
 yazar. Önizleme: `gok-onizleme.png`. İlk deneme itme-çekmeyle dolduruyordu: uzaktaki koyu gökü içeri çektiği için koyu
 bir disk ve çevresinde parlak bir halka bırakıyordu.
 
@@ -198,13 +198,13 @@ yönüne 2,4° yakın (azimut backgroundRotation ile 180,55°'ye çevrilir).
 
 ## Ölçülen değerler
 
-Uzak koşu KOSU_ID (GitHub, Ubuntu, 2 çekirdek), commit KOSU_SHA; iki ardışık üretim (ikincisi `--temiz`) ve denetim
+Uzak koşu 48744051238 (GitHub, Ubuntu, 2 çekirdek), commit `a872431` (kod bu commit'le aynı; sonraki commit yalnız README); iki ardışık üretim (ikincisi `--temiz`) ve denetim
 aynı işte. S2 önbelleği önceki koşulardan sıcaktı; "kullanılan aralıklar" soğuk önbellekle ağdan inecek miktardır.
 
 | Ne | Değer |
 |---|---|
-| `npm run yuzey` süresi | 174 s (renk 88 s, doku 44 s, örtü 24 s, kar 14 s, gök 2 s) |
-| Tepe bellek (maxRSS) | 800 / 871 MB (iki üretim; `/usr/bin/time` 819 / 891 MB); sınır 1.536 MB |
+| `npm run yuzey` süresi | 137 s (renk 66 s, doku 35 s, örtü 21 s, kar 13 s, gök 1 s) |
+| Tepe bellek (maxRSS) | 876 / 998 MB (iki üretim; `/usr/bin/time` 897 / 1.022 MB); sınır 1.536 MB |
 | S2 kullanılan aralıklar | 270,3 MiB (sınır 300 MB); dağ analiz ızgarası z=3'ün aralıklarını okur, ek bütçe yok |
 | Renk | 71 karo, 5,12 MB WebP (z=3 1,30, z=4 2,27, z=5 1,56 MB); dağ düzeltmesi z=3 93.865, z=4 126.863, z=5 128.287 piksel (15 / 21 / 15 karo payla) |
 | Örtü | 166 karo, 12,5 MB (z=5 9,18, z=6 2,35, z=7 0,43, z=8 0,57 MB); bilinmeyen sınıf ve kapsam dışı alt örnek 0; z=8'de 5.467 yol boyalı örnek |
@@ -214,7 +214,7 @@ aynı işte. S2 önbelleği önceki koşulardan sıcaktı; "kullanılan aralıkl
 | Kar kuralı | altSınır 4.778 m, kuzeyFark 575 m, enDikEğim 40°, geçiş 420 m; IoU 0,540; duyarlılıkta en küçük 0,526 |
 | Komşu renk karoları ortak önlük farkı | en büyük 1,44 düzey (z=4; sınır 2) |
 | Doku toplamları | 512: 1,44 MB, 1k: 5,81 MB (sınır 12 MB), 2k: 24,9 MB; kar izi oranı %9,9 (1k) |
-| Gök | güneş 74,53° (2k); güneşsiz maske 9° (+ 3° geçiş), silinen ışık %GUNES_PAYI; 1k .hdr 1,09 MB |
+| Gök | güneş 74,53° (2k); güneşsiz maske 9° (+ 3° geçiş), silinen ışık %73,1; 1k .hdr 1,09 MB |
 | Belirleyicilik | iki ardışık üretimde renk, ortu, doku sha256 listeleri aynı (294 dosya, denetim) |
 
 ## Kabul ölçütleri (`denetle:yuzey`, 20 ölçüt)
@@ -266,6 +266,8 @@ kalır, kenarda basamak yok, dışarısı değişmez).
   orta bölge); düzeltilmedi.
 - Kar kuralının IoU'su 0,54: kural ailesinin bu verideki tavanı (yukarıda); duyarlılık denetimde.
 - Kar dokusunda nor haritasındaki iz kabartısının bir kısmı kalır (diff'teki koyu izler silindi).
+- Güneşsiz gökte dolgunun dış sınırında (güneşten ≈ 12°) hafif bir halka izi seçilebiliyor (dolgu ışınsal yönde düz, dışarıda
+  hale azalarak sürüyor); disk, ışınlar ve koyu disk yok.
 - Örtü toplamı 12,5 MB (MIMARI.md §5.6 tahmini 2–4 MB). Oynanabilir alan + 8 km'ye değen z=5 karoları 2,11 MB, z=6
   2,35 MB; §9'daki oturum başına ≤ 25 MB hedefiyle bütünleştirmede gözden geçirilmeli (z=5'in yakın kutunun tamamında
   ilk girişte inmemesi yeter).
