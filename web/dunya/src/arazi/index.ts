@@ -1018,13 +1018,18 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     // Tanı: (e, n) noktasında ÇİZİLEN düğümün düzeyi ve yüksekliği (yumuşak geçişsiz) — fizik/yukseklik() ile farkı
     b.test.islevEkle('arazi.cizilen', (e, n) => {
       const ee = Number(e), nn = Number(n);
+      // Maskeli çeyrekler sayılmaz; birden çok aday varsa en ince
+      let enIyi: Dugum | null = null;
       for (const d of dugumler.values()) {
         if (d.yuva < 0 || !cizilenYuvalar.has(d.yuva) || !d.yuzey) continue;
         const k = kenar(d.z);
-        if (Math.abs(ee - d.merkezE) > k / 2 || Math.abs(nn - d.merkezN) > k / 2) continue;
-        return { z: d.z, h: parcaYuksekligi(d.yuzey, ee, nn), fizik: sistem.yukseklik(ee, nn) };
+        const dx = ee - d.merkezE, dn = nn - d.merkezN;
+        if (Math.abs(dx) > k / 2 || Math.abs(dn) > k / 2) continue;
+        const c = (dx >= 0 ? 1 : 0) + (dn >= 0 ? 2 : 0);
+        if ((d.maske >> c) & 1) continue;
+        if (!enIyi || d.z > enIyi.z) enIyi = d;
       }
-      return null;
+      return enIyi && enIyi.yuzey ? { z: enIyi.z, h: parcaYuksekligi(enIyi.yuzey, ee, nn), fizik: sistem.yukseklik(ee, nn) } : null;
     });
     b.test.islevEkle('arazi.anaIs', () => {
       const ozetle = (x: number[]) => ({ sayi: x.length, ort: x.length ? x.reduce((a, c) => a + c, 0) / x.length : 0, p95: yuzde(x, 95), enCok: x.length ? Math.max(...x) : 0 });
