@@ -74,6 +74,7 @@ export function araziMalzemesiKur(renkHavuzu: DataArrayTexture, ortuHavuzu: Data
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
 attribute float agriEbeveyn;
+varying vec3 vAgriYerel;
 varying vec3 vAgriRenk;
 varying vec3 vAgriOrtu;
 varying vec3 vAgriDunya;
@@ -99,11 +100,14 @@ varying vec3 vAgriNormal;`)
 	vAgriDunya = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
 #endif
 	vAgriNormal = normalize( mat3( modelMatrix ) * objectNormal );
+	// Kısmi çizim: düğüm içi konum (x doğu, z güney) ve çeyrek maskesi (lod.ts)
+	vAgriYerel = vec3( position.x, agriVeri[ 2 ].z, position.z );
 	vAgriRenk = vec3( agriVeri[ 0 ].x + agriVeri[ 0 ].z * position.x, agriVeri[ 0 ].y + agriVeri[ 0 ].z * position.z, agriVeri[ 0 ].w );
 	vAgriOrtu = vec3( agriVeri[ 1 ].x + agriVeri[ 1 ].z * position.x, agriVeri[ 1 ].y - agriVeri[ 1 ].z * position.z, agriVeri[ 1 ].w );`);
 
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
+varying vec3 vAgriYerel;
 #define AGRI_DETAY ${DETAY_SAYISI}
 #define AGRI_KAYA ${KAYA_KATMANI}
 #define AGRI_KAR ${KAR_KATMANI}
@@ -137,6 +141,15 @@ float agriKarAgirligi( float h, float egim, vec3 n ) {
 	float ep = 1.0 - smoothstep( agriKar.z - ${sayi(KAR_EGIM_GECISI)}, agriKar.z + ${sayi(KAR_EGIM_GECISI)}, egim );
 	return yp * ep;
 }`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+	{
+		// Çocukları kendi alt ağaçlarıyla çizilen çeyrekler atlanır (kısmi çizim; örtüşme ve titreşim olmasın)
+		int agriM = int( vAgriYerel.y + 0.5 );
+		if ( agriM > 0 ) {
+			int agriC = ( vAgriYerel.x >= 0.0 ? 1 : 0 ) + ( vAgriYerel.z <= 0.0 ? 2 : 0 );
+			if ( ( ( agriM >> agriC ) & 1 ) == 1 ) discard;
+		}
+	}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
 	vec3 agriN = normalize( vAgriNormal );
 	float agriEgim = degrees( acos( clamp( agriN.y, 0.0, 1.0 ) ) );

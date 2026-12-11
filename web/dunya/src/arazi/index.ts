@@ -67,6 +67,8 @@ interface Dugum {
   renkKatman: number; renkKaro: KaroAdresi | null;
   ortuKatman: number; ortuKaro: KaroAdresi | null;
   geometriTamam: boolean;
+  /** Kısmi çizim maskesi (lod.ts LodSecimi.maske); örnek matrisinde */
+  maske: number;
   son: number;
 }
 
@@ -370,6 +372,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     const bitis = MORF_KAPALI ? 0 : kademe.lodKatsayisi * 2 * kenar(d.z);
     e[8] = bitis * MORF_BASLANGIC;
     e[9] = bitis;
+    e[10] = d.maske; // kısmi çizim: çocukları çizilen çeyrekler (lod.ts maske)
     const o = b.orijin.orijin;
     e[12] = d.merkezE - o.e;
     e[13] = d.tabanH - o.h;
@@ -568,7 +571,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     if (yuva < 0) return false; // yer yok: ebeveyn çizilmeye devam eder
     const d: Dugum = {
       s, z, x, y, durum: 'bekliyor', yuzey: null, hMin: 0, hMax: 0, merkezE: 0, merkezN: 0, tabanH: 0,
-      yuva, renkKatman: -1, renkKaro: null, ortuKatman: -1, ortuKaro: null, geometriTamam: false, son: kare,
+      yuva, renkKatman: -1, renkKaro: null, ortuKatman: -1, ortuKaro: null, geometriTamam: false, son: kare, maske: 0,
     };
     yuvalar[yuva].dugum = s;
     dugumler.set(s, d);
@@ -789,6 +792,11 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
       const d = dugumler.get(s);
       if (!d || d.yuva < 0) continue;
       yeni.add(d.yuva);
+      const maske = secim.maske.get(s) ?? 0;
+      if (maske !== d.maske) {
+        d.maske = maske;
+        if (d.geometriTamam) orgu.setMatrixAt(yuvalar[d.yuva].ornek, dugumMatrisi(d, gecici.m));
+      }
       ornekMesafe[yuvalar[d.yuva].ornek] = Math.hypot(d.merkezE - o.e - kamera.x, d.tabanH - o.h - kamera.y, -(d.merkezN - o.n) - kamera.z);
     }
     for (const y of cizilenYuvalar) if (!yeni.has(y)) orgu.setVisibleAt(yuvalar[y].ornek, false);
