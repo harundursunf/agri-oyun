@@ -15,7 +15,7 @@ import { vektordenYon, yonuIndirge, yonVektoru } from '../../../../ortak/izgara.
 import type { GirdiDurumu } from '../../../../ortak/sozlesme.ts';
 import type { AraziSistemi, DunyaBaglami, FizikDunyasi, TakipKamerasi } from '../cekirdek/arayuzler.ts';
 import { aciFarki } from '../oyuncu/hareket.ts';
-import { engelliKol, KAMERA, kolGuncelle, kritikSonumlu, sinirla } from './takip.ts';
+import { engelliKol, KAMERA, kolGuncelle, kritikSonumlu, sinirla, zeminKolGuncelle } from './takip.ts';
 
 export { KAMERA } from './takip.ts';
 
@@ -56,16 +56,21 @@ export function kameraKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSist
     kamera.position.add(fark);
   });
 
-  function engel(): number | null {
-    // Merkez ışını ve iki yan ışın; en yakını
-    let enAz: number | null = null;
+  /** Merkez ışını ve iki yan ışın; en yakını ve zemin mi (yukarı bakan yüzey) duvar mı */
+  const engelSonucu = { mesafe: 0, zemin: false };
+  function engel(): typeof engelSonucu | null {
+    let bulundu = false;
     const ust = kolUst + KAMERA.engelPayi;
     for (const k of [0, -1, 1]) {
       bas.copy(pivot).addScaledVector(yan, k * YAN_ISIN);
       const v = fizik.isin(bas, geri, ust);
-      if (v && (enAz === null || v.mesafe < enAz)) enAz = v.mesafe;
+      if (v && (!bulundu || v.mesafe < engelSonucu.mesafe)) {
+        engelSonucu.mesafe = v.mesafe;
+        engelSonucu.zemin = v.normal.y > KAMERA.zeminNormalY;
+        bulundu = true;
+      }
     }
-    return enAz;
+    return bulundu ? engelSonucu : null;
   }
 
   const sistem: TakipKamerasi = {
@@ -112,8 +117,11 @@ export function kameraKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSist
       const c = Math.cos(dikey);
       geri.set(-ileri.x * c, Math.sin(dikey), -ileri.z * c);
       yan.set(-ileri.z, 0, ileri.x); // yatay, sağa
-      kolHedef = engelliKol(engel(), kolUst);
-      kol = dt > 0 ? kolGuncelle(kol, kolHedef, dt) : Math.min(kol, kolHedef);
+      // Duvara çarpınca kol anında kısalır (kamera duvarın içine girmez); zemine çarpınca yumuşak (zıplamasın)
+      const e = engel();
+      kolHedef = engelliKol(e ? e.mesafe : null, kolUst);
+      if (dt <= 0) kol = Math.min(kol, kolHedef);
+      else kol = e?.zemin ? zeminKolGuncelle(kol, kolHedef, dt) : kolGuncelle(kol, kolHedef, dt);
       kamera.position.copy(pivot).addScaledVector(geri, kol);
 
       // 5) Zemin payı: yukseklik() + 0,3 m

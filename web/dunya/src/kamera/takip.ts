@@ -21,6 +21,13 @@ export const KAMERA = {
   enKisaKol: 0.35,
   /** Engel kalkınca kolun açılma hızı (1/s, üstel) */
   kolAcilma: 2.5,
+  /** Işının çarptığı yüzeyin normali bundan dikse (y bileşeni) zemin sayılır; duvar değil */
+  zeminNormalY: 0.6,
+  /** Zemine çarpınca kol anında değil bu hızla kısalır (1/s, üstel): dönerken tümseklere değen yan ışınlar
+   *  kamerayı zıplatmasın. Kamera zaten zeminin altına inmez (zeminPayi). [oyun ayarı] */
+  zeminKisalma: 8,
+  /** Zemin çarpmasında bundan küçük kısalma yok sayılır (m): ışın tümsekte gelip gidince titremesin */
+  kolHisterezis: 0.25,
   /** Hedef takibi: kritik sönümlü yay açısal frekansı (rad/s); yatayda çevik, düşeyde basamakları yutar */
   yatayOmega: 11,
   duseyOmega: 6,
@@ -48,6 +55,16 @@ export function kritikSonumlu(x: number, v: number, hedef: number, omega: number
 export function kolGuncelle(mevcut: number, hedef: number, dt: number, acilma: number = KAMERA.kolAcilma): number {
   if (hedef <= mevcut) return hedef;
   return mevcut + (hedef - mevcut) * (1 - Math.exp(-acilma * dt));
+}
+
+/**
+ * Zemin çarpmasında kol: istenen, mevcuttan kolHisterezis’ten fazla kısaysa yumuşak kısalır (zeminKisalma);
+ * uzunsa kolGuncelle gibi yavaşça açılır; aradaysa olduğu yerde kalır.
+ */
+export function zeminKolGuncelle(mevcut: number, hedef: number, dt: number): number {
+  if (hedef >= mevcut) return kolGuncelle(mevcut, hedef, dt);
+  if (mevcut - hedef < KAMERA.kolHisterezis) return mevcut;
+  return mevcut + (hedef - mevcut) * (1 - Math.exp(-KAMERA.zeminKisalma * dt));
 }
 
 /** Işın sonucundan istenen kol uzunluğu */

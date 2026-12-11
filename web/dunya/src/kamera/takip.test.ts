@@ -33,3 +33,18 @@ test('kol: engel yaklaşınca hemen kısalır, kalkınca yavaşça açılır', (
   assert.equal(engelliKol(0.1), KAMERA.enKisaKol);
   assert.equal(engelliKol(10), KAMERA.kol);
 });
+
+test('zeminKolGuncelle: küçük kısalmayı yok sayar, büyüğünü yumuşak yapar, açılmada kolGuncelle gibi', async () => {
+  const { zeminKolGuncelle, kolGuncelle, KAMERA } = await import('./takip.ts');
+  // Histerezis içinde: değişmez
+  assert.equal(zeminKolGuncelle(4, 4 - KAMERA.kolHisterezis / 2, 1 / 60), 4);
+  // Büyük kısalma: tek karede hedefe atlamaz ama hedefe doğru gider
+  const k1 = zeminKolGuncelle(4, 2, 1 / 60);
+  assert.ok(k1 < 4 && k1 > 2, `tek kare: ${k1}`);
+  // 0,5 s sonra hedefe histerezis payı kadar yakın (payın içinde durur; engelPayi 0,3 m bunu karşılar)
+  let k = 4;
+  for (let i = 0; i < 30; i++) k = zeminKolGuncelle(k, 2, 1 / 60);
+  assert.ok(k - 2 <= KAMERA.kolHisterezis && k >= 2, `0,5 s: ${k}`);
+  // Açılma kolGuncelle ile aynı
+  assert.equal(zeminKolGuncelle(2, 4, 1 / 60), kolGuncelle(2, 4, 1 / 60));
+});
