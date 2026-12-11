@@ -12,3 +12,6 @@ statik/basis/
 .env
 .env.*
 .gemini-key*
+
+# Claude ↔ Gemini yazışma kanalı (yerel)
+iletisim/
