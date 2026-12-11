@@ -132,11 +132,11 @@ def guney_cephe_kur():
     ]
     egik_duvar_ekle(
         g, (-32.05, -20.86), (-67.68, -39.21), derinlik=8.0,
-        z0=-8.50, z1=Z_DEPOLAR_UST, m_ust='tas_cephe', m_alt='tas_koyu_set',
+        z0=-8.50, z1=Z_DEPOLAR_UST - 0.01, m_ust='tas_cephe', m_alt='tas_koyu_set',
         z_koyu_ust=2.85, pencereler=pencereler_capraz, seed=612,
     )
-    # Güney depolar alçak cam şerit koruma çatısı (içeride)
-    koruma_catisi_ekle(g, -67.0, -37.0, -28.0, -20.0, 5.20, 6.00, dogu_alnlk=False)
+    # Güney depolar alçak cam şerit koruma çatısı (içeride, eğik duvarın arkasında kalır)
+    koruma_catisi_ekle(g, -65.0, -40.0, -21.0, -14.0, 5.20, 6.00, dogu_alnlk=False)
 
     # ─── 3. Segment 3: GB uç duvarı ((-67,68, -39,21) → (-81,85, -39,21)) ve batı dönüşü (→ -16,62) ───
     # Güney uç (14,17 m)
