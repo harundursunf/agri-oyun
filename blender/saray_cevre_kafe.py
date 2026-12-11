@@ -112,7 +112,7 @@ def cevre_kafe_kur(kok):
     g = Orgu()
     baglam = Orgu()
 
-    Z_TERAS = 13.80  # Müze Cafe teras kotu (cevre-yukseklik: 12,6..15,7 m)
+    Z_TERAS = 15.85  # Müze Cafe teras kotu (cevre-yukseklik: 14,1..16,0 m; arazi üstünde net)
 
     # ─── 1. Teras Platformu & İstinat Duvarı (way 1552246177) ───
     # Batı-doğu eğimli terasa oturan iki kademeli taş/parke teras + 2,6 m etek
@@ -127,12 +127,12 @@ def cevre_kafe_kur(kok):
         p0 = (teras_poly[i][0], teras_poly[i][1], Z_TERAS)
         p1 = (teras_poly[(i + 1) % n_p][0], teras_poly[(i + 1) % n_p][1], Z_TERAS)
         g.dortgen('parke_tasi', p0, p1, mc, mc, 2.5)
-        # İstinat eteği (-2,8 m araziye iner)
-        g.dortgen('tas_bazalt', (p0[0], p0[1], Z_TERAS - 2.8), (p1[0], p1[1], Z_TERAS - 2.8),
+        # İstinat eteği (-3,5 m araziye iner)
+        g.dortgen('tas_bazalt', (p0[0], p0[1], Z_TERAS - 3.5), (p1[0], p1[1], Z_TERAS - 3.5),
                   p1, p0, 2.0, col=(0.78, 0.76, 0.74, 1.0))
 
-    # ─── 2. Servis Yolundan Terasa Çıkan Merdiven & Yaya Yolu ───
-    # YOL_SERVIS_DOGU (140.2, -26.7) -> teras kenarı (141.5, -18.2)
+    # ─── 2. Servis Yolundan Terasa İnen Merdiven & Yaya Yolu ───
+    # YOL_SERVIS_DOGU (140.2, -26.7, z≈17.55) -> teras kenarı (141.0, -18.0, z=15.85)
     serit_yol_ekle(g, yh, [(140.24, -26.71), (141.0, -21.8)], 2.4, 'parke_tasi', etek_der=1.4, bordur=True)
     n_bas = 8
     z_yol = yh.z(141.0, -21.8) + 0.10
@@ -141,7 +141,7 @@ def cevre_kafe_kur(kok):
         by0 = -21.8 + t0 * (-18.0 + 21.8)
         by1 = -21.8 + t1 * (-18.0 + 21.8)
         bz = z_yol + t1 * (Z_TERAS - z_yol)
-        g.kutu('beton_bordur', (139.8, by0, z_yol - 0.5), (142.2, by1, bz), 1.0)
+        g.kutu('beton_bordur', (139.8, by0, min(z_yol, Z_TERAS) - 1.2), (142.2, by1, bz), 1.0)
 
     # ─── 3. Müze Cafe Binası (OSM way 1376092811 iki kanatlı iz) ───
     # Batı kanadı: merkez (137.8, -9.4), boy 14,5 m, derinlik 6,8 m, açı ~19°
@@ -273,10 +273,10 @@ def blender_calistir():
         bpy.ops.render.render(write_still=True)
         yaz('Render alındı:', yol)
 
-    # Kafe yakından (teras + merdiven + iki kanat)
-    cek('kafe_yakin.png', (160.0, -34.0, 19.0), (142.0, -7.0, 15.2), lens=32.0)
+    # Kafe yakından (arazi üstünden, teras + merdiven + iki kanat)
+    cek('kafe_yakin.png', (118.0, -29.0, 23.5), (145.0, -7.0, 17.5), lens=32.0)
     # 037 yönünden saray + kayalık + sağda Müze Cafe
-    cek('037_kafe.png', (78.0, -108.0, 32.0), (35.0, -12.0, 6.0), lens=26.0)
+    cek('037_kafe.png', (78.0, -125.0, 36.0), (62.0, -10.0, 8.0), lens=24.0)
 
     bilgi = {
         'ucgen': n_ucgen,
