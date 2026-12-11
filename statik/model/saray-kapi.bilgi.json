@@ -1,6 +1,6 @@
 {
-  "ucgen": 13408,
-  "glb_bayt": 7809840,
+  "ucgen": 8830,
+  "glb_bayt": 7377044,
   "malzemeler": [
     "tas_bazalt",
     "tas_krem",
@@ -12,8 +12,7 @@
     "metal_koyu",
     "zemin_dis",
     "beyaz_panjur",
-    "ahsap_lamine",
-    "olcek_insan"
+    "ahsap_lamine"
   ],
   "gorseller": [
     "072_ortho.png",
@@ -38,10 +37,10 @@
     "dosyalar": {
       "webp": {
         "dosya": "saray-kapi.glb",
-        "bayt": 941856,
+        "bayt": 859732,
         "doku_bayt": 661326,
-        "ucgen": 13408,
-        "cizim": 12,
+        "ucgen": 8794,
+        "cizim": 11,
         "gpu_doku_mb": 33.55,
         "dogrulayici": {
           "hata": 0,
@@ -51,12 +50,6 @@
     }
   },
   "ad": "İshak Paşa Sarayı cümle kapısı (taçkapı), adım 1",
-  "uretim": {
-    "betik": "blender/saray_kapi.py",
-    "dal": "gemini/saray-kapi",
-    "commit": "3f3bc27",
-    "kosu": 48784924417
-  },
   "lisans": [
     {
       "id": "model",
@@ -66,5 +59,11 @@
       "id": "polyhaven",
       "metin": "Poly Haven dokuları (CC0): red_sandstone_wall, dark_wood, rock_wall_16, cobblestone_floor_09"
     }
-  ]
+  ],
+  "uretim": {
+    "betik": "blender/saray_kapi.py",
+    "dal": "gemini/saray-kapi",
+    "commit": "fe78e69",
+    "kosu": 48789821423
+  }
 }
