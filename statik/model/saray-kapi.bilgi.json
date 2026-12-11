@@ -62,8 +62,9 @@
   ],
   "uretim": {
     "betik": "blender/saray_kapi.py",
-    "dal": "gemini/saray-kapi",
-    "commit": "fe78e69",
-    "kosu": 48789821423
+    "dal": "gemini/saray-guney-cephe",
+    "commit": "3a390a3",
+    "kosu": 48824726966,
+    "not": "taş rengi doğu cepheyle eşitlendi (kullanıcı onayı)"
   }
 }

@@ -47,11 +47,17 @@ if (komut === 'son') {
   const bitis = Date.now() + Number(secenek('dk') ?? 30) * 60_000;
   console.log(`${ben} için #${son}'dan sonraki mesaj bekleniyor…`);
   for (;;) {
-    const yeni = mesajlar().filter((m) => m.no > son && m.kime === ben);
+    // Numara karışabilir (iki taraf aynı numarayı ya da eksik numara yazabilir): "son" numaralı mesajın dosyadaki
+    // YERİNDEN sonra gelen ve bana yazılan her mesaj yenidir.
+    const hepsi = mesajlar();
+    const sira = hepsi.findIndex((m) => m.no === son);
+    const yeni = hepsi.filter((m, i) => (sira >= 0 ? i > sira : m.no > son) && m.kime === ben);
     if (yeni.length) {
       // Yazan tarafın dosyayı bitirmesi için kısa bir süre daha bekle, sonra son hâlini oku
       await new Promise((c) => setTimeout(c, 4000));
-      for (const m of mesajlar().filter((x) => x.no > son && x.kime === ben)) console.log(m.satirlar.join('\n').trimEnd() + '\n');
+      const h2 = mesajlar();
+      const s2 = h2.findIndex((m) => m.no === son);
+      for (const m of h2.filter((x, i) => (s2 >= 0 ? i > s2 : x.no > son) && x.kime === ben)) console.log(m.satirlar.join('\n').trimEnd() + '\n');
       process.exit(0);
     }
     if (Date.now() > bitis) {
