@@ -146,6 +146,7 @@
       },
       "olcuKaynagi": "araclar/veri/saray-olculer.json#taban",
       "durum": "taslak",
+      "gizli": true,
       "kes": [
         {
           "e": 425188.645,
@@ -160,8 +161,8 @@
       ]
     },
     {
-      "id": "saray-cumle-kapisi",
-      "model": "model/saray-kapi.glb",
+      "id": "saray-tarama",
+      "model": "model/saray-tarama.glb",
       "konum": {
         "e": 425196.744,
         "n": 4374861.281,
@@ -169,42 +170,10 @@
       },
       "yon": 3.59283,
       "taban": {
-        "en": 10.6,
-        "boy": 5.2
+        "en": 69.28,
+        "boy": 123.25
       },
-      "olcuKaynagi": "belgeler/saray/SARAY.md §4.2 (genişlik 10,6 dogrulandi; derinlik 5,2 celiskili)",
-      "durum": "taslak"
-    },
-    {
-      "id": "saray-dogu-cephe",
-      "model": "model/saray-dogu-cephe.glb",
-      "konum": {
-        "e": 425196.744,
-        "n": 4374861.281,
-        "h": 1936.4
-      },
-      "yon": 3.59283,
-      "taban": {
-        "en": 50.13,
-        "boy": 8
-      },
-      "olcuKaynagi": "belgeler/saray/SARAY.md §4.1 (doğu cephe 50,13 m plan; derinlik: görünür ilk ≈8 m)",
-      "durum": "taslak"
-    },
-    {
-      "id": "saray-guney-cephe",
-      "model": "model/saray-guney-cephe.glb",
-      "konum": {
-        "e": 425196.744,
-        "n": 4374861.281,
-        "h": 1936.4
-      },
-      "yon": 3.59283,
-      "taban": {
-        "en": 114.12,
-        "boy": 8
-      },
-      "olcuKaynagi": "belgeler/saray/SARAY.md §4.1, §4.10, §4.11 (doğu cephe güney ucundan harem GB köşesine 114,12 m)",
+      "olcuKaynagi": "Funes fotogrametri taraması, OSM relation 1382693 dış halkasına 2B ICP ile hizalı (RMS 0,79 m)",
       "durum": "taslak"
     }
   ],
@@ -402,7 +371,7 @@
   "uretim": {
     "tarih": "2026-12-11",
     "arac": "araclar/arazi/uret.ts",
-    "gitSha": "1ac8b8c636ababf5aaf29d1d9c407c871728fa9d",
+    "gitSha": "846b78b41d6813d730c5d342dbe5fdf065acb160",
     "girdiler": [
       {
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
@@ -441,7 +410,7 @@
       },
       {
         "url": "git:araclar/veri/bolgeler.json",
-        "sha256": "2f91ed2ceb263e180a676577ec4c24fdb76a1b24b674323ba51d91067a4f70db",
+        "sha256": "2f5e97f475b88d12f70fec8952cf62a0483fb22673fb4c685715c3412117fc13",
         "lisans": "proje verisi"
       },
       {
