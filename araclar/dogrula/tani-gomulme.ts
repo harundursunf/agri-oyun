@@ -26,10 +26,10 @@ try {
   for (const [de, dn] of noktalar) {
     const e = bas.e + de, n = bas.n + dn;
     await t('isinla', e, n);
-    await kareBekle(6);
+    await kareBekle(12);
     for (let y = 0; y < 4; y++) {
       await t('kamera.ayarla', (y * Math.PI) / 2, 14);
-      await kareBekle(5);
+      await kareBekle(6);
       const k = await t<{ e: number; n: number; h: number }>('konum');
       const c = await t<{ z: number; h: number; fizik: number | null } | null>('arazi.cizilen', k.e, k.n);
       const satir = { nokta: [de, dn], yon: y * 90, oyuncuH: +k.h.toFixed(3), cizilenZ: c?.z ?? null, cizilenH: c ? +c.h.toFixed(3) : null, fizikH: c?.fizik != null ? +c.fizik.toFixed(3) : null };
