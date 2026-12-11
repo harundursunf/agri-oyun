@@ -104,28 +104,33 @@ function sahneyeKoy(ctx: YapiBaglami, kok: Object3D, y: YapiYerlesimi, zemin: nu
   kok.rotation.set(0, yonSahneDonusu(y.yon), 0);
   ctx.sahne.add(kok);
   ctx.orijin.kaydirmaDinle((fark) => kok.position.add(fark));
-  if (y.kes) kesmeUygula(ctx, kok, y.kes, zemin);
+  if (y.kes?.length) kesmeUygula(ctx, kok, y.kes, zemin);
 }
 
 /**
  * Yapının y.kes noktasından kes.yon doğrultusundaki kısmını çizmez (dünya uzayında kırpma düzlemi, gölge dahil).
  * Düzlem kayan orijinle birlikte kaydırılır. Yalnız görüntü: çarpışma kutuları değişmez.
  */
-function kesmeUygula(ctx: YapiBaglami, kok: Object3D, kes: NonNullable<YapiYerlesimi['kes']>, zemin: number): void {
-  // Ufki yön: doğu +x, kuzey −z (ortak/izgara.ts yonVektoru ile aynı)
-  const yon = new Vector3(Math.sin(kes.yon), 0, -Math.cos(kes.yon));
-  const nokta = ctx.orijin.yerele({ e: kes.e, n: kes.n, h: zemin }, new Vector3());
-  // three: işaretli uzaklığı negatif olan noktalar kırpılır → normal içeri (−yon) bakar
-  const duzlem = new Plane().setFromNormalAndCoplanarPoint(yon.clone().negate(), nokta);
+function kesmeUygula(ctx: YapiBaglami, kok: Object3D, kesler: NonNullable<YapiYerlesimi['kes']>, zemin: number): void {
+  // three: herhangi bir düzlemde işaretli uzaklığı negatif olan nokta kırpılır (clipIntersection = false: birleşim)
+  const duzlemler = kesler.map((kes) => {
+    // Ufki yön: doğu +x, kuzey −z (ortak/izgara.ts yonVektoru ile aynı); normal içeri (−yon) bakar
+    const yon = new Vector3(Math.sin(kes.yon), 0, -Math.cos(kes.yon));
+    const nokta = ctx.orijin.yerele({ e: kes.e, n: kes.n, h: zemin }, new Vector3());
+    return new Plane().setFromNormalAndCoplanarPoint(yon.negate(), nokta);
+  });
   kok.traverse((d) => {
     if (!agMi(d)) return;
     const liste = Array.isArray(d.material) ? d.material : [d.material];
     for (const m of liste) {
-      m.clippingPlanes = [duzlem];
+      m.clippingPlanes = duzlemler;
+      m.clipIntersection = false;
       m.clipShadows = true;
     }
   });
-  ctx.orijin.kaydirmaDinle((fark) => duzlem.translate(fark));
+  ctx.orijin.kaydirmaDinle((fark) => {
+    for (const p of duzlemler) p.translate(fark);
+  });
 }
 
 /**

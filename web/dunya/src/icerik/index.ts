@@ -14,7 +14,7 @@ import { telKafesYerlestir, yapiYerlestir } from './yapilar.ts';
 export async function icerikKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSistemi): Promise<void> {
   const kullanilan = new Set<string>();
   // Yapı kesme düzlemleri (yapilar.ts) yerel kırpma ister
-  if (b.bolge.yapilar.some((y) => y.kes)) b.renderer.localClippingEnabled = true;
+  if (b.bolge.yapilar.some((y) => y.kes?.length)) b.renderer.localClippingEnabled = true;
   for (const y of b.bolge.yapilar) {
     const zemin = arazi.yukseklik(y.konum.e, y.konum.n) ?? y.konum.h;
     if (YAPI_MODELLERI.includes(y.model)) {

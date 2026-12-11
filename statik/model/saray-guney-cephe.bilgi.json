@@ -1,0 +1,66 @@
+{
+  "ucgen": 24046,
+  "glb_bayt": 6219224,
+  "carp": [
+    "carp_guney_dogu",
+    "carp_guney_capraz_1",
+    "carp_guney_capraz_2",
+    "carp_guney_capraz_3",
+    "carp_guney_capraz_4",
+    "carp_guney_uc",
+    "carp_guney_bati",
+    "carp_harem_guney"
+  ],
+  "gorseller": [
+    "guney_ortho.png",
+    "027_gd_tepe.png",
+    "037_gd_yuksek.png",
+    "060_guney_pan.png",
+    "032_guney_yakin.png"
+  ],
+  "sikistirma": {
+    "arac": "gltf-transform 4.5.1 optimize",
+    "ayar": {
+      "meshopt": true,
+      "doku_en_cok": 1024,
+      "normal_en_cok": 512,
+      "sadelestirme": false
+    },
+    "on_islem": {
+      "doku_temizle": {},
+      "deriye_isle": {},
+      "doku_rengi": []
+    },
+    "dosyalar": {
+      "webp": {
+        "dosya": "saray-guney-cephe.glb",
+        "bayt": 948208,
+        "doku_bayt": 483512,
+        "ucgen": 23950,
+        "cizim": 6,
+        "gpu_doku_mb": 13.98,
+        "dogrulayici": {
+          "hata": 0,
+          "uyari": 2
+        }
+      }
+    }
+  },
+  "ad": "İshak Paşa Sarayı güney cephesi (ilk ≈8 m), adım 3",
+  "uretim": {
+    "betik": "blender/saray_guney_cephe.py",
+    "dal": "gemini/saray-guney-cephe",
+    "commit": "3a390a3",
+    "kosu": 48824726966
+  },
+  "lisans": [
+    {
+      "id": "model",
+      "metin": "Güney cephe modeli: proje içi üretim (blender/saray_guney_cephe.py); ölçüler belgeler/saray/SARAY.md §4.1, §4.10, §4.11"
+    },
+    {
+      "id": "polyhaven",
+      "metin": "Poly Haven dokuları (CC0)"
+    }
+  ]
+}

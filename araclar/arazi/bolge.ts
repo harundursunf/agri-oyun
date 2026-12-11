@@ -26,7 +26,7 @@ export interface BolgeKaydi {
     /** "giris": konum tetiğin OSM giriş düğümü, yön yonDerece (ızgara azimutu, derece). Yoksa saray platformu. */
     yerlesim?: 'giris'; yonDerece?: number;
     /** Ana giriş düğümünden yonDerece (ızgara azimutu) doğrultusunda geriM içeriden ötesi çizilmez (YapiYerlesimi.kes) */
-    kes?: { geriM: number; yonDerece: number };
+    kes?: { geriM: number; yonDerece: number }[];
   }[];
   testKameralari: Record<string, KameraKaydi>;
   /** yolBoyuM: ölçüm yolunun ana girişten geriye uzunluğu; verilmezse başlangıçtan başlar */
@@ -142,14 +142,16 @@ export function bolgeKur(g: BolgeGirdisi): { bolge: BolgeTanimi; rapor: BolgeRap
     },
   ];
   // Kesme: eski kaba modelin birebir parçaların altında kalan ucu çizilmez
-  if (y0.kes) {
-    const a = (y0.kes.yonDerece * Math.PI) / 180;
-    const v = yonVektoru(a);
-    yapilar[0].kes = {
-      e: yuvarla3(giris.konum.e - v.x * y0.kes.geriM),
-      n: yuvarla3(giris.konum.n + v.z * y0.kes.geriM),
-      yon: Math.round(a * 1e6) / 1e6,
-    };
+  if (y0.kes?.length) {
+    yapilar[0].kes = y0.kes.map((k) => {
+      const a = (k.yonDerece * Math.PI) / 180;
+      const v = yonVektoru(a);
+      return {
+        e: yuvarla3(giris.konum.e - v.x * k.geriM),
+        n: yuvarla3(giris.konum.n + v.z * k.geriM),
+        yon: Math.round(a * 1e6) / 1e6,
+      };
+    });
   }
   // Ek yapılar (örn. birebir saray modelinin parçaları): "giris" yerleşimi ana giriş düğümüne oturur
   for (const ek of k.yapilar.slice(1)) {
