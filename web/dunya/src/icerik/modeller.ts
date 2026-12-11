@@ -11,7 +11,7 @@
 //   KUNYE_BILGI_DOSYALARI: 'model/saray.bilgi.json', 'model/yer-tutucu.bilgi.json'
 
 /** bolge.yapilar[].model değerlerinden yüklenebilecek olanlar (site köküne göre) */
-export const YAPI_MODELLERI: readonly string[] = ['model/saray.glb', 'model/saray-kapi.glb'];
+export const YAPI_MODELLERI: readonly string[] = ['model/saray.glb', 'model/saray-kapi.glb', 'model/saray-dogu-cephe.glb'];
 
 /** Künyeye lisans satırı veren model bilgi dosyaları (site köküne göre) */
-export const KUNYE_BILGI_DOSYALARI: readonly string[] = ['model/saray.bilgi.json', 'model/saray-kapi.bilgi.json', 'model/oyuncu.bilgi.json'];
+export const KUNYE_BILGI_DOSYALARI: readonly string[] = ['model/saray.bilgi.json', 'model/saray-kapi.bilgi.json', 'model/saray-dogu-cephe.bilgi.json', 'model/oyuncu.bilgi.json'];

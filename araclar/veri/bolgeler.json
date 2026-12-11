@@ -115,7 +115,12 @@
             "not": "Giriş doğu (kısa) cephede (TDV İA). YapiYerlesimi.yon girişe bakar (uzun eksen boyunca, OSM dikdörtgeninden); bu yüzden en = 50 (cephe, yöne dik), boy = 115 (yön boyunca)."
           },
           "model": "model/saray.glb",
-          "durum": "taslak"
+          "durum": "taslak",
+          "kes": {
+            "geriM": 9,
+            "yonDerece": 115.854,
+            "not": "v0 kütlesinin doğu ucu (birebir kapı ve doğu cephenin ilk ≈8 m’si) çizilmez: kapı dış yüzünden bina-doğusu (ızgara 115,854°, SARAY.md §2.1) yönünde 9 m geriden ötesi. Bütün saray birebir olunca v0 kalkar."
+          }
         },
         {
           "id": "saray-cumle-kapisi",
@@ -128,6 +133,19 @@
             "kaynak": "belgeler/saray/SARAY.md §4.2 (genişlik 10,6 dogrulandi; derinlik 5,2 celiskili)"
           },
           "not": "Saray birebir modelinin 1. adımı: yalnız cümle kapısı (kullanıcı kararı 2026-12-11, adım adım). Konum tetiğin OSM düğümü (kapı dış yüz ortası, SARAY.md §2.1), yön SARAY.md §2.3 (glTF +Z’nin baktığı ızgara yönü 205,854°). v0 kütle modelinin üstüne oturur; bütün saray yeniden modellenince bu kayıt kalkar.",
+          "durum": "taslak"
+        },
+        {
+          "id": "saray-dogu-cephe",
+          "yerlesim": "giris",
+          "model": "model/saray-dogu-cephe.glb",
+          "yonDerece": 205.854,
+          "taban": {
+            "en": 50.13,
+            "boy": 8,
+            "kaynak": "belgeler/saray/SARAY.md §4.1 (doğu cephe 50,13 m plan; derinlik: görünür ilk ≈8 m)"
+          },
+          "not": "Saray birebir modelinin 2. adımı: kapının iki yanındaki doğu cephe (Gemini, blender/saray_dogu_cephe.py). Çerçeve kapıyla aynı (orijin kapı dış yüz ortası).",
           "durum": "taslak"
         }
       ],

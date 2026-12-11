@@ -1,0 +1,60 @@
+{
+  "ucgen": 19620,
+  "glb_bayt": 5802536,
+  "carp": [
+    "carp_dogu_guney",
+    "carp_dogu_kuzey"
+  ],
+  "gorseller": [
+    "dogu_ortho.png",
+    "073_genis.png",
+    "079_panorama.png",
+    "027_gd_ust.png",
+    "016_kd_bakis.png"
+  ],
+  "sikistirma": {
+    "arac": "gltf-transform 4.5.1 optimize",
+    "ayar": {
+      "meshopt": true,
+      "doku_en_cok": 1024,
+      "normal_en_cok": 512,
+      "sadelestirme": false
+    },
+    "on_islem": {
+      "doku_temizle": {},
+      "deriye_isle": {},
+      "doku_rengi": []
+    },
+    "dosyalar": {
+      "webp": {
+        "dosya": "saray-dogu-cephe.glb",
+        "bayt": 888132,
+        "doku_bayt": 483512,
+        "ucgen": 19596,
+        "cizim": 5,
+        "gpu_doku_mb": 13.98,
+        "dogrulayici": {
+          "hata": 0,
+          "uyari": 2
+        }
+      }
+    }
+  },
+  "ad": "İshak Paşa Sarayı doğu cephesi (kapının iki yanı, ilk ≈8 m), adım 2",
+  "uretim": {
+    "betik": "blender/saray_dogu_cephe.py",
+    "dal": "gemini/saray-dogu-cephe",
+    "commit": "596d303",
+    "kosu": 48799942167
+  },
+  "lisans": [
+    {
+      "id": "model",
+      "metin": "Doğu cephe modeli: proje içi üretim (blender/saray_dogu_cephe.py); ölçüler belgeler/saray/SARAY.md §4.1–4.3"
+    },
+    {
+      "id": "polyhaven",
+      "metin": "Poly Haven dokuları (CC0)"
+    }
+  ]
+}
