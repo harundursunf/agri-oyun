@@ -6,7 +6,8 @@
 //   2. Saray tetiğine ışınlanılır → etkin tetik ve istem ("İshak Paşa Sarayı · incele [E]").
 //   3. E → yer bilgisi paneli: başlık ve satırlar yerler.json ile birebir, her satırın kaynağı (ad + adres)
 //      görünür; girdi kapalı (oyuncu yürümez); ziyaret 'agri-dunya-1'e hemen yazılmış.
-//   4. E ile kapanır; istem tüketilir, E paneli yeniden açmaz. Tetikten çıkıp girince istem geri gelir;
+//   4. E ile kapanır; istem tüketilir, E paneli yeniden açmaz. Tetikten çıkıp girince istem geri gelir; istem
+//      düğmesine ve "Kapat" düğmesine dokunuşla da açılır/kapanır;
 //      Esc paneli kapatır ve menüyü AÇMAZ. Ziyaretin ilk tarihi korunur.
 //   5. Yürü, sayfayı YENİLE → konum ≤ 1 m farkla ve ziyaret geri gelir.
 //   6. Oynanabilir sınır: kameranın baktığı kenara 6 m'den 60 s (en az 300 kare) koşarak 'ileri' →
@@ -199,6 +200,16 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   await b.testIslevi('isinla', merkez.e, merkez.n);
   await kareBekle(5);
   b.kanit((await istem()).gorunur, 'yeniden girince istem görünmeli');
+  // Dokunuş yolu: istem düğmesine dokun → açılır; "Kapat" düğmesine dokun → kapanır
+  await sayfa.locator('.etkilesim-dugmesi').click();
+  await kosulBekle('istem düğmesiyle panel açılmalı', panelAcik);
+  await sayfa.locator('.yer-bilgisi-kapat').click();
+  await kosulBekle('Kapat düğmesiyle panel kapanmalı', async () => !(await panelAcik()));
+  await b.testIslevi('isinla', merkez.e, merkez.n - tetikYaricapi * 1.2 - 6);
+  await kareBekle(5);
+  await b.testIslevi('isinla', merkez.e, merkez.n);
+  await kareBekle(5);
+  b.kanit((await istem()).gorunur, 'üçüncü girişte istem görünmeli');
   await sayfa.keyboard.press('KeyE');
   await kosulBekle('ikinci açılış', panelAcik);
   await sayfa.keyboard.press('Escape');

@@ -42,11 +42,12 @@
 
 #arayuz > .yer-bilgisi {
   position: absolute;
+  z-index: 5;
   left: clamp(16px, 4vw, 56px);
   top: 50%;
   transform: translateY(-50%);
   box-sizing: border-box;
-  width: min(440px, calc(100vw - 32px));
+  width: min(490px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   overflow-y: auto;
   margin: 0;
@@ -79,7 +80,7 @@
   list-style: none;
 }
 
-.yer-bilgisi-satir + .yer-bilgisi-satir { margin-top: 13px; }
+.yer-bilgisi-satir + .yer-bilgisi-satir { margin-top: 12px; }
 
 .yer-bilgisi-metin {
   margin: 0;
@@ -173,6 +174,7 @@
 #arayuz > .oyun-menusu {
   position: absolute;
   inset: 0;
+  z-index: 10; /* sınır yazısı, istem ve dokunmatik denetimlerin üstünde */
   background: rgba(14, 13, 12, 0.72);
   color: var(--p6-yazi);
 }
