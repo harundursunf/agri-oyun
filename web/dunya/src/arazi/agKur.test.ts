@@ -156,3 +156,22 @@ test('agKur: komşu düğümlerin ortak kenar köşeleri aynı yükseklikte (ayn
     assert.ok(Math.abs(ha - hb) < 1e-3, `kenar köşesi ${j}: ${ha} ≠ ${hb}`);
   }
 });
+
+test('ebeveynYuksekligi: düzlemde kendisi; tek indisli köşede komşu çift köşelerin ortalaması; etek aşağıda', async () => {
+  const { ebeveynYuksekligi, etekKaynagi, izgaraKoseSayisi } = await import('./agKur.ts');
+  const hucre = 4, k = hucre + 1, etek = 2;
+  // Eğik düzlem: üst düğümün yüzeyi de aynı düzlem
+  const duz = new Float32Array(k * k);
+  for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) duz[i + j * k] = 3 * i + 5 * j;
+  const e1 = ebeveynYuksekligi(duz, hucre, etek);
+  for (let s = 0; s < k * k; s++) assert.ok(Math.abs(e1[s] - duz[s]) < 1e-5, `düzlem ${s}`);
+  // Tek indisli köşede tepe: üst düğüm onu görmez
+  const tepe = new Float32Array(k * k);
+  tepe[1 + 2 * k] = 10; // (1, 2): i tek, j çift
+  const e2 = ebeveynYuksekligi(tepe, hucre, etek);
+  assert.equal(e2[1 + 2 * k], 0);
+  assert.equal(e2[0 + 2 * k], 0);
+  // Etek köşeleri: kaynak köşeninkinin etek kadar altı
+  const iz = izgaraKoseSayisi(hucre);
+  for (let t = 0; t < 4 * k; t++) assert.ok(Math.abs(e1[iz + t] - (e1[etekKaynagi(hucre, t)] - etek)) < 1e-5);
+});

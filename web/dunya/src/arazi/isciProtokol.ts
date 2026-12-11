@@ -20,7 +20,7 @@ export type IsciIstegi =
 export interface DugumYaniti {
   no: number; tur: 'dugum';
   merkezE: number; merkezN: number; tabanH: number; hMin: number; hMax: number;
-  konum: Float32Array; normal: Int8Array;
+  konum: Float32Array; normal: Int8Array; ebeveyn: Float32Array;
   yuzey: CarpismaParcasi;
   /** Kullanılan yükseklik karosunun başlığındaki aralık */
   karoSinir: { hMin: number; hMax: number };

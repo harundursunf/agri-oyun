@@ -73,6 +73,7 @@ export function araziMalzemesiKur(renkHavuzu: DataArrayTexture, ortuHavuzu: Data
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
+attribute float agriEbeveyn;
 varying vec3 vAgriRenk;
 varying vec3 vAgriOrtu;
 varying vec3 vAgriDunya;
@@ -87,6 +88,12 @@ varying vec3 vAgriNormal;`)
 #endif`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_BATCHING
+	// Geomorph: uzaklık sütun 2’deki aralıkta büyüdükçe köşe üst düğümün yüzeyine kayar (LOD değişiminde sıçrama yok)
+	if ( agriVeri[ 2 ].y > 0.0 ) {
+		vec3 agriKose = ( modelMatrix * batchingMatrix * vec4( transformed, 1.0 ) ).xyz;
+		float agriMorf = clamp( ( distance( agriKose, cameraPosition ) - agriVeri[ 2 ].x ) / ( agriVeri[ 2 ].y - agriVeri[ 2 ].x ), 0.0, 1.0 );
+		transformed.y = mix( transformed.y, agriEbeveyn, agriMorf );
+	}
 	vAgriDunya = ( modelMatrix * batchingMatrix * vec4( transformed, 1.0 ) ).xyz;
 #else
 	vAgriDunya = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;

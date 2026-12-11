@@ -28,6 +28,12 @@ export interface DugumAgi {
   konum: Float32Array;
   /** Normaller, Int8 (−127..127 → −1..1), (köşe sayısı) × 3 */
   normal: Int8Array;
+  /**
+   * Yumuşak LOD geçişi (geomorph): her köşenin, bir üst (2 kat kaba) düğümün yüzeyindeki yüksekliği (konum.y ile aynı
+   * taban). Çift indisli köşeler üst düğümle ortak: kendisi; tek indisliler komşu çift köşelerin ortalaması. Etek
+   * köşeleri kaynak köşeninkinin etek kadar altı. Gölgelendirici uzaklığa göre konum.y’den buna kayar.
+   */
+  ebeveyn: Float32Array;
   /** Izgara köşelerinin yüzeyi (etek hariç); yukseklik[i + j·n] = konum[(i + j·n)·3 + 1] */
   yuzey: DugumYuzeyi;
   /** Izgara köşelerinin en küçük ve en büyük yüksekliği (UTM h) */
@@ -174,12 +180,38 @@ export function dugumAgiKur(adres: Readonly<KaroAdresi>, hucre: number, ornekle:
     normal[hedef * 3 + 2] = normal[kaynak * 3 + 2];
   }
 
+  const ebeveyn = ebeveynYuksekligi(yukseklik, hucre, etek);
+
   return {
     adres: { z: adres.z, x: adres.x, y: adres.y },
     hucre,
     merkezE, merkezN, tabanH,
-    konum, normal,
+    konum, normal, ebeveyn,
     yuzey: { anahtar: karoAnahtari(adres), koseE: kose.e, koseN: kose.n, aralik, n: k, tabanH, yukseklik },
     hMin, hMax,
   };
+}
+
+/**
+ * Üst düğümün yüzeyinde köşe yükseklikleri (geomorph hedefi). yukseklik: ızgara köşeleri, (hucre+1)²; hucre çift.
+ * Tek–tek köşede dört çapraz komşunun ortalaması (üst düğümün üçgenlemesinden bağımsız, küçük fark yok sayılır).
+ */
+export function ebeveynYuksekligi(yukseklik: Float32Array, hucre: number, etek: number): Float32Array {
+  const k = hucre + 1;
+  const izgara = k * k;
+  const cikti = new Float32Array(koseSayisi(hucre));
+  const h = (i: number, j: number) => yukseklik[i + j * k];
+  for (let j = 0; j < k; j++) {
+    for (let i = 0; i < k; i++) {
+      const ti = i & 1, tj = j & 1;
+      let v: number;
+      if (!ti && !tj) v = h(i, j);
+      else if (ti && !tj) v = (h(i - 1, j) + h(i + 1, j)) / 2;
+      else if (!ti && tj) v = (h(i, j - 1) + h(i, j + 1)) / 2;
+      else v = (h(i - 1, j - 1) + h(i + 1, j - 1) + h(i - 1, j + 1) + h(i + 1, j + 1)) / 4;
+      cikti[i + j * k] = v;
+    }
+  }
+  for (let t = 0; t < 4 * k; t++) cikti[izgara + t] = cikti[etekKaynagi(hucre, t)] - etek;
+  return cikti;
 }

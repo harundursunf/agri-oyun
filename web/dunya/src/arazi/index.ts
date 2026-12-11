@@ -45,6 +45,8 @@ const YUVA = { dusuk: 224, orta: 288, yuksek: 384 } as const;
 /** Görüş konisi dışında da önyüklenen yarıçap (m) [tahmin: zorunlu 3×3 ince alanın ötesinde, kamera dönünce
  *  orta mesafedeki arazinin kaba başlayıp incelmesini önlemek için; yuva bütçesi aşılırsa önce bunlar çıkar] */
 const ONYUKLEME_M = 1000;
+/** Geomorph başlangıcı, bitiş uzaklığının oranı [oyun ayarı] */
+const MORF_BASLANGIC = 0.7;
 /** Yuvaların bu oranı doluysa önyükleme yapılmaz: görünen arazinin yeri hiç daralmasın */
 const ONYUKLEME_YUVA_ORANI = 0.7;
 /** İşçide aynı anda bekleyen istek üst sınırı (işçi başına) */
@@ -356,6 +358,11 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     } else {
       e[7] = -1;
     }
+    // Sütun 2: geomorph aralığı (m, kameradan köşeye). Düğüm, üst düğümün bölünme sınırında (lod.ts: üst düğüm
+    // d < K · 2k iken bölünür) üst düğümün şekline varmış olmalı: bitiş K · 2k, başlangıç bunun %70’i.
+    const bitis = kademe.lodKatsayisi * 2 * kenar(d.z);
+    e[8] = bitis * MORF_BASLANGIC;
+    e[9] = bitis;
     const o = b.orijin.orijin;
     e[12] = d.merkezE - o.e;
     e[13] = d.tabanH - o.h;
@@ -374,6 +381,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array(kose * 3), 3));
     g.setAttribute('normal', new BufferAttribute(new Int8Array(kose * 3), 3, true));
+    g.setAttribute('agriEbeveyn', new BufferAttribute(new Float32Array(kose), 1));
     g.setIndex(indisOzniteligi);
     g.boundingSphere = kureSablonu;
     const geometri = orgu.addGeometry(g, kose, indisOzniteligi.count);
@@ -563,10 +571,10 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     const yv = yuvalar[d.yuva];
     const aralik = orgu.getGeometryRangeAt(yv.geometri, gecici.aralik);
     const geo = orgu.geometry;
-    for (const [ad, veri] of [['position', y.konum], ['normal', y.normal]] as const) {
+    for (const [ad, veri, boyut] of [['position', y.konum, 3], ['normal', y.normal, 3], ['agriEbeveyn', y.ebeveyn, 1]] as const) {
       const oz = geo.getAttribute(ad) as BufferAttribute;
-      (oz.array as Float32Array | Int8Array).set(veri, aralik.vertexStart * 3);
-      oz.addUpdateRange(aralik.vertexStart * 3, veri.length);
+      (oz.array as Float32Array | Int8Array).set(veri, aralik.vertexStart * boyut);
+      oz.addUpdateRange(aralik.vertexStart * boyut, veri.length);
       oz.needsUpdate = true;
     }
     orgu.setMatrixAt(yv.ornek, dugumMatrisi(d, gecici.m));

@@ -114,10 +114,10 @@ async function isle(i: IsciIstegi): Promise<void> {
       const ag = dugumAgiKur(i.adres, i.hucre, (e, n, c) => karoOrnekle(k, e, n, c) !== null);
       const y: DugumYaniti = {
         no: i.no, tur: 'dugum', merkezE: ag.merkezE, merkezN: ag.merkezN, tabanH: ag.tabanH, hMin: ag.hMin, hMax: ag.hMax,
-        konum: ag.konum, normal: ag.normal, yuzey: ag.yuzey, karoSinir: { hMin: k.hMin, hMax: k.hMax },
+        konum: ag.konum, normal: ag.normal, ebeveyn: ag.ebeveyn, yuzey: ag.yuzey, karoSinir: { hMin: k.hMin, hMax: k.hMax },
         sureMs: performance.now() - t0,
       };
-      gonder(y, [ag.konum.buffer, ag.normal.buffer, ag.yuzey.yukseklik.buffer]);
+      gonder(y, [ag.konum.buffer, ag.normal.buffer, ag.ebeveyn.buffer, ag.yuzey.yukseklik.buffer]);
       return;
     }
     case 'renk': {
