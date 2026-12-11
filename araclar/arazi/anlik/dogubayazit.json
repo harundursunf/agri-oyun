@@ -145,7 +145,12 @@
         "boy": 115
       },
       "olcuKaynagi": "araclar/veri/saray-olculer.json#taban",
-      "durum": "taslak"
+      "durum": "taslak",
+      "kes": {
+        "e": 425188.645,
+        "n": 4374865.206,
+        "yon": 2.022034
+      }
     },
     {
       "id": "saray-cumle-kapisi",
@@ -161,6 +166,22 @@
         "boy": 5.2
       },
       "olcuKaynagi": "belgeler/saray/SARAY.md §4.2 (genişlik 10,6 dogrulandi; derinlik 5,2 celiskili)",
+      "durum": "taslak"
+    },
+    {
+      "id": "saray-dogu-cephe",
+      "model": "model/saray-dogu-cephe.glb",
+      "konum": {
+        "e": 425196.744,
+        "n": 4374861.281,
+        "h": 1936.4
+      },
+      "yon": 3.59283,
+      "taban": {
+        "en": 50.13,
+        "boy": 8
+      },
+      "olcuKaynagi": "belgeler/saray/SARAY.md §4.1 (doğu cephe 50,13 m plan; derinlik: görünür ilk ≈8 m)",
       "durum": "taslak"
     }
   ],
@@ -358,7 +379,7 @@
   "uretim": {
     "tarih": "2026-12-11",
     "arac": "araclar/arazi/uret.ts",
-    "gitSha": "2805b7effe3626850407f39cc6f69d21c8c3869e",
+    "gitSha": "686b89ffd13178b89dcc3248d07118ab2a9a6fcb",
     "girdiler": [
       {
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
@@ -397,7 +418,7 @@
       },
       {
         "url": "git:araclar/veri/bolgeler.json",
-        "sha256": "0a67a9c58c84ef3e68bc3988d64295b16025b8443ba6a4016db94b501303ce9d",
+        "sha256": "751c99bcbddd66f09e762cc8d44fcb64129486a0558459f7eac2c2527bfdc302",
         "lisans": "proje verisi"
       },
       {
