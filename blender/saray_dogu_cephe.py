@@ -50,16 +50,16 @@ def cephe_tas_malzeme(bpy, doku_kok):
     tex_d.image = bpy.data.images.load(diff_yol)
 
     bc = nt.nodes.new('ShaderNodeBrightContrast')
-    bc.inputs['Bright'].default_value = -0.04
-    bc.inputs['Contrast'].default_value = 0.28
+    bc.inputs['Bright'].default_value = 0.04
+    bc.inputs['Contrast'].default_value = 0.25
     nt.links.new(tex_d.outputs['Color'], bc.inputs['Color'])
 
-    # Doygun toprak-oker / turuncu-kahve çarpan
+    # Sıcak toprak-oker / altın-kumtaşı çarpan (kapıyla uyumlu, pembe değil)
     mix_oker = nt.nodes.new('ShaderNodeMix')
     mix_oker.data_type = 'RGBA'
     mix_oker.blend_type = 'MULTIPLY'
-    mix_oker.inputs['Factor'].default_value = 0.88
-    mix_oker.inputs[7].default_value = hex_linear('#8c5b34')
+    mix_oker.inputs['Factor'].default_value = 0.72
+    mix_oker.inputs[7].default_value = hex_linear('#c99a6c')
     nt.links.new(bc.outputs['Color'], mix_oker.inputs[6])
 
     # Köşe rengi (bloklar arası doğal ton farkı)
@@ -100,16 +100,16 @@ def cephe_tas_malzeme(bpy, doku_kok):
     nt.links.new(n_mul.outputs['Value'], z_add.inputs[1])
 
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position = 0.35
-    ramp.color_ramp.elements[0].color = hex_linear('#543824')  # alt / koyu leke kahvesi
-    ramp.color_ramp.elements[1].position = 0.88
+    ramp.color_ramp.elements[0].position = 0.30
+    ramp.color_ramp.elements[0].color = hex_linear('#78563c')  # alt / koyu leke kahvesi
+    ramp.color_ramp.elements[1].position = 0.85
     ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     nt.links.new(z_add.outputs['Value'], ramp.inputs['Fac'])
 
     mix_leke = nt.nodes.new('ShaderNodeMix')
     mix_leke.data_type = 'RGBA'
     mix_leke.blend_type = 'MULTIPLY'
-    mix_leke.inputs['Factor'].default_value = 0.72
+    mix_leke.inputs['Factor'].default_value = 0.50
     nt.links.new(mix_v.outputs[2], mix_leke.inputs[6])
     nt.links.new(ramp.outputs['Color'], mix_leke.inputs[7])
 
@@ -298,10 +298,10 @@ def blender_calistir():
     # Güneşli ışık (079 ve 027 gibi güneşli çekimler: güney-batı/güney-doğu yönlü güneş)
     sun_o = bpy.data.objects.get('Gunes')
     if sun_o and sun_o.data:
-        sun_o.data.energy = 2.8
-        sun_o.data.angle = math.radians(1.5)
-        # 079: güneş sol-üstten (güney-batıdan, cephe yarı-gölgede)
-        sun_o.rotation_euler = (math.radians(42.0), math.radians(-20.0), math.radians(-135.0))
+        sun_o.data.energy = 2.6
+        sun_o.data.angle = math.radians(2.0)
+        # 079: güneş yüksek güney-batıdan
+        sun_o.rotation_euler = (math.radians(48.0), math.radians(-12.0), math.radians(-105.0))
     cek('079_panorama.png', (38.0, -3.5, 6.2), (-2.0, 4.0, 4.5), lens=24.0)
     if sun_o and sun_o.data:
         # 027: akşamüstü doğu-güneydoğu güneşi
