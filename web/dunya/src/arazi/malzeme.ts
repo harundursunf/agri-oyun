@@ -66,8 +66,10 @@ export function araziMalzemesiKur(renkHavuzu: DataArrayTexture, ortuHavuzu: Data
 
   const malzeme = new MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
   malzeme.name = 'arazi';
-  malzeme.defines = detayNormali ? { AGRI_NOR: '' } : {};
-  malzeme.customProgramCacheKey = () => `arazi-${detayNormali ? 'nor' : 'diff'}`;
+  // ?tarz=sade: düz renkli, köşeli (low-poly) deneme görünümü
+  const sade = typeof location !== 'undefined' && new URLSearchParams(location.search).get('tarz') === 'sade';
+  malzeme.defines = { ...(detayNormali && !sade ? { AGRI_NOR: '' } : {}), ...(sade ? { AGRI_SADE: '' } : {}) };
+  malzeme.customProgramCacheKey = () => `arazi-${detayNormali ? 'nor' : 'diff'}${sade ? '-sade' : ''}`;
 
   malzeme.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
@@ -219,11 +221,30 @@ float agriKarAgirligi( float h, float egim, vec3 n ) {
 		}
 		agriNd *= 1.0 - smoothstep( ${sayi(DETAY_SONUM.normalBas)}, ${sayi(DETAY_SONUM.normalBit)}, agriMesafe );
 	}
-	diffuseColor.rgb = mix( agriMakro * agriOran, agriKarRenk, agriKarW );`)
+	diffuseColor.rgb = mix( agriMakro * agriOran, agriKarRenk, agriKarW );
+#ifdef AGRI_SADE
+	{
+		// Örtü ve eğime göre düz paletten renk (sRGB → doğrusal); uydu renginin parlaklığı kademelenip hafifçe korunur
+		vec3 pOt = pow( vec3( 0.47, 0.60, 0.30 ), vec3( 2.2 ) );
+		vec3 pCiplak = pow( vec3( 0.80, 0.68, 0.50 ), vec3( 2.2 ) );
+		vec3 pTarla = pow( vec3( 0.78, 0.72, 0.42 ), vec3( 2.2 ) );
+		vec3 pYol = pow( vec3( 0.62, 0.60, 0.57 ), vec3( 2.2 ) );
+		vec3 pKaya = pow( vec3( 0.60, 0.55, 0.52 ), vec3( 2.2 ) );
+		vec3 pKar = pow( vec3( 0.96, 0.97, 1.0 ), vec3( 2.2 ) );
+		vec3 sc = pOt * agriW[ 0 ] + pCiplak * agriW[ 1 ] + pTarla * agriW[ 2 ] + pYol * agriW[ 3 ] + pKaya * agriW[ 4 ];
+		float parlak = clamp( dot( agriMakro, vec3( 0.2126, 0.7152, 0.0722 ) ) / 0.18, 0.75, 1.25 );
+		parlak = floor( parlak * 4.0 + 0.5 ) / 4.0;
+		diffuseColor.rgb = mix( sc * parlak, pKar, step( 0.5, agriKarW ) );
+	}
+#endif`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 	roughnessFactor = mix( roughnessFactor, 0.6, agriKarW );`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-	normal = normalize( ( viewMatrix * vec4( normalize( agriN + agriNd ), 0.0 ) ).xyz );`);
+#ifdef AGRI_SADE
+	normal = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) );
+#else
+	normal = normalize( ( viewMatrix * vec4( normalize( agriN + agriNd ), 0.0 ) ).xyz );
+#endif`);
   };
 
   const kaymalariHesapla = () => {

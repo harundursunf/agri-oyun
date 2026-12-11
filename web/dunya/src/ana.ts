@@ -35,6 +35,7 @@ import { etkilesimKur } from './etkilesim/index.ts';
 import { fizikKur } from './fizik/index.ts';
 import { girdiKur } from './girdi/index.ts';
 import { gorselKur } from './gorsel/index.ts';
+import { sadeTarzMi, sadeyeCevir } from './gorsel/sade.ts';
 import { icerikKur } from './icerik/index.ts';
 import { kameraKur } from './kamera/index.ts';
 import { kayitKur } from './kayit/index.ts';
@@ -150,6 +151,8 @@ async function baslat(): Promise<void> {
   kayitBosalt = () => kayit.bosalt();
   const etkilesim = etkilesimKur(b, girdi, kayit);
   await icerikKur(b, fizik, arazi);
+  // ?tarz=sade: yapılar ve karakter çizgi film ışığına (deneme)
+  if (sadeTarzMi()) sadeyeCevir(sahne);
 
   // ?kamera=<ad>: testKameralari'ndan sabit bakış
   const sabitBakis = KAMERA_ADI ? bolge.testKameralari[KAMERA_ADI] : undefined;
