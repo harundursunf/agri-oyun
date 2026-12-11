@@ -380,9 +380,9 @@ def blender_calistir():
 
     import numpy as np
     arr = np.array(img_d.pixels[:], dtype=np.float32).reshape(4096, 4096, 4)
-    # 512x512 üzerinde hızlı sRGB kar maskesi ve komşu difüzyonu (inpainting)
+    # 512x512 üzerinde hızlı sRGB kar maskesi ve komşu difüzyonu (img_d.pixels zaten sRGB)
     small = arr[::8, ::8, :3].copy()
-    srgb_s = np.power(np.clip(small, 0.0, 1.0), 1.0 / 2.2)
+    srgb_s = np.clip(small, 0.0, 1.0)
     L = 0.2126 * srgb_s[:, :, 0] + 0.7152 * srgb_s[:, :, 1] + 0.0722 * srgb_s[:, :, 2]
     mx = np.maximum(np.maximum(srgb_s[:, :, 0], srgb_s[:, :, 1]), srgb_s[:, :, 2])
     mn = np.minimum(np.minimum(srgb_s[:, :, 0], srgb_s[:, :, 1]), srgb_s[:, :, 2])
@@ -414,8 +414,8 @@ def blender_calistir():
         guncelle = (~bilinen) & (w > 0)
         dolgu[guncelle] = acc[guncelle] / w[guncelle, None]
         bilinen[guncelle] = True
-    # Kalan çok geniş kar adaları varsa ortam taş ortalamasıyla doldur
-    dolgu[~bilinen] = np.array([0.34, 0.24, 0.16], dtype=np.float32)
+    # Kalan çok geniş kar adaları varsa ortam taş ortalamasıyla (sRGB ~0.58, 0.50, 0.43) doldur
+    dolgu[~bilinen] = np.array([0.58, 0.50, 0.43], dtype=np.float32)
     for _ in range(10):
         avg = (np.roll(dolgu, 1, 0) + np.roll(dolgu, -1, 0) + np.roll(dolgu, 1, 1) + np.roll(dolgu, -1, 1)) * 0.25
         dolgu[kar_mask_s] = avg[kar_mask_s]
@@ -429,7 +429,7 @@ def blender_calistir():
     sonrasi.save()
 
     # 4096x4096 tam dokuya uygula
-    srgb4 = np.power(np.clip(arr[:, :, :3], 0.0, 1.0), 1.0 / 2.2)
+    srgb4 = np.clip(arr[:, :, :3], 0.0, 1.0)
     L4 = 0.2126 * srgb4[:, :, 0] + 0.7152 * srgb4[:, :, 1] + 0.0722 * srgb4[:, :, 2]
     mx4 = np.maximum(np.maximum(srgb4[:, :, 0], srgb4[:, :, 1]), srgb4[:, :, 2])
     mn4 = np.minimum(np.minimum(srgb4[:, :, 0], srgb4[:, :, 1]), srgb4[:, :, 2])
