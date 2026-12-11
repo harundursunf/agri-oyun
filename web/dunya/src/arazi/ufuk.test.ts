@@ -22,21 +22,25 @@ test('ufuk: düz zeminde açı negatif, tek dağda azimut ve açı doğru', () =
   assert.ok(ufukAcisi(0, 0, 1_000, 90, yarim, m).sonMesafe <= 10_000);
 });
 
-test('görünürlük: arada yüksek sırt varsa hedef görünmez; eğrilik uzak hedefi alçaltır', () => {
-  const sirt = (e: number) => (Math.abs(e - 5_000) < 200 ? 1_600 : 1_000);
-  const hedef = { e: 25_000, n: 0, h: 3_000 };
-  // 600 m'lik sırt 4,8 km'de ≈ 7,1°; 25 km'deki 3.000 m'lik hedef ≈ 4,6°: görünmez
-  const g = gorunurluk({ e: 0, n: 0, h: 1_002 }, hedef, sirt)!;
-  const sirtAcisi = (Math.atan(598 / 4_800) * 180) / Math.PI;
-  const hedefAcisi = (Math.atan(1_998 / 25_000) * 180) / Math.PI;
-  assert.ok(Math.abs(g.engelAcisi - sirtAcisi) < 0.05, `engel ${g.engelAcisi}`);
-  assert.ok(Math.abs(g.hedefAcisi - hedefAcisi) < 1e-9);
+test('görünürlük: aradaki sırt dağı örterse görünmez; dağın kendi eteği zirveyi örtse de dağ görünür', () => {
+  const hedef = { e: 25_000, n: 0 };
+  // 25 km'de 3.000 m'lik geniş Gauss dağı (σ = 4 km): zirveden 1 km öncesi zirveden daha büyük açıda
+  const dagH = (e: number, n: number) => 1_000 + 2_000 * Math.exp(-((e - 25_000) ** 2 + n ** 2) / (2 * 4_000 ** 2));
+  const g0 = gorunurluk({ e: 0, n: 0, h: 1_002 }, hedef, dagH)!;
+  assert.equal(g0.gorunur, true);
+  assert.equal(g0.zirveAradanYuksek, true);
+  assert.ok(g0.dag.aci >= g0.hedefAcisi, 'etek zirveden büyük açıda');
+  // 5 km'de 1.600 m'lik sırt (≈ 7,1°): dağın silüeti (≈ 4,6°) altta kalır
+  const sirtli = (e: number, n: number) => (Math.abs(e - 5_000) < 200 ? 1_600 : dagH(e, n));
+  const g = gorunurluk({ e: 0, n: 0, h: 1_002 }, hedef, sirtli)!;
+  assert.ok(Math.abs(g.arada.aci - (Math.atan(598 / 4_800) * 180) / Math.PI) < 0.05, `arada ${g.arada.aci}`);
   assert.equal(g.gorunur, false);
   assert.ok(g.gorunenDikeyM < 0);
-  const alcak = (e: number) => (Math.abs(e - 5_000) < 200 ? 1_100 : 1_000);
+  // Alçak sırt: dağ görünür, görünen kısım yüzlerce metre
+  const alcak = (e: number, n: number) => (Math.abs(e - 5_000) < 200 ? 1_100 : dagH(e, n));
   const g2 = gorunurluk({ e: 0, n: 0, h: 1_002 }, hedef, alcak)!;
   assert.equal(g2.gorunur, true);
-  assert.ok(g2.gorunenDikeyM > 1_000);
+  assert.ok(g2.gorunenDikeyM > 1_000, `görünen ${g2.gorunenDikeyM}`);
   assert.ok(Math.abs(egrilikDususu(25_000) - (25_000 ** 2 * 0.87) / (2 * 6_371_000)) < 1e-9);
   const g3 = gorunurluk({ e: 0, n: 0, h: 1_002 }, hedef, alcak, true)!;
   assert.ok(g3.gorunenDikeyM < g2.gorunenDikeyM);

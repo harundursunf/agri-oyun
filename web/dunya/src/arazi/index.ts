@@ -424,12 +424,12 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
           isEkle(() => {
             const t0 = performance.now();
             // Katman bu arada başka karoya verildiyse yazma
-            if (havuz.bul(s) === k) {
-              havuz.yaz(k, y.seviyeler);
-              katmanGonderimiPlanla();
-            }
+            const yazildi = havuz.bul(s) === k;
+            if (yazildi) havuz.yaz(k, y.seviyeler);
             katmanYolda.delete(anahtar);
             olcumEkle(anaIs.katman, performance.now() - t0);
+            // Gönderim ayrı iş (bir karede gelen katmanlar birlikte); süresi anaIs.gonderim'de
+            if (yazildi) katmanGonderimiPlanla();
           }, 1);
         },
         (h: unknown) => {

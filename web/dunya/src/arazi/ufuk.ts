@@ -67,25 +67,31 @@ export function ufukAcisi(
   return { aci: (Math.atan(enIyi) * 180) / Math.PI, mesafe: enIyiD, h: enIyiH, sonMesafe: son };
 }
 
+export interface UfukNoktasi { aci: number; mesafe: number; h: number }
+
 export interface GorunurlukSonucu {
   /** Gözlemciden hedefe ızgara azimutu (derece) ve yatay uzaklık (m) */
   azimut: number;
   uzaklik: number;
   /** Hedefin (zirve) yükselti açısı (derece) */
   hedefAcisi: number;
-  /** Aradaki arazinin en büyük yükselti açısı (hedefe kalan son 1 km hariç) ve nerede */
-  engelAcisi: number;
-  engelMesafe: number;
-  engelH: number;
-  /** Hedef görünüyor mu (hedef açısı engelden büyük) */
+  /** Aradaki arazi: yolun ilk yarısında en büyük yükselti açısı (sırtlar, tepeler) */
+  arada: UfukNoktasi;
+  /** Dağ kütlesi: yolun ikinci yarısından hedefin 3 km ötesine dek en büyük yükselti açısı (dağın silüeti) */
+  dag: UfukNoktasi;
+  /** Dağın silüeti aradaki arazinin üstünde mi */
   gorunur: boolean;
-  /** Hedefin mesafesinde, engelin görüş çizgisinin üstünde kalan dikey kısım (m); ≤ 0 ise görünmez */
+  /** Silüetin aradaki arazinin görüş çizgisinden yüksekliği (m, silüet noktasında); ≤ 0 ise görünmez */
   gorunenDikeyM: number;
+  /** Zirve noktası aradaki arazinin üstünde mi (dağın kendi eteklerinin örtmesi sayılmaz) */
+  zirveAradanYuksek: boolean;
 }
 
 /**
- * Gözlemciden hedefe (örn. Ağrı Dağı zirvesi) görüş: arada hedefi örten arazi var mı. hedefH verilmezse
- * hedefteki yüzey yüksekliği kullanılır.
+ * Gözlemciden hedefe (örn. Ağrı Dağı zirvesi) görüş. Geniş bir dağda zirveyi, zirveye yakın eteğin kendisi
+ * örtebilir (yakın olduğu için açısı büyüktür); bu "görünmez" sayılmaz. Bu yüzden yol ikiye bölünür: ilk
+ * yarıdaki sırtlar engel, ikinci yarı (ve zirvenin 3 km ötesi) dağın kütlesidir. Dağ, silüeti engelin
+ * üstündeyse görünür. hedef.h verilmezse hedefteki yüzey yüksekliği kullanılır.
  */
 export function gorunurluk(
   gozlemci: { e: number; n: number; h: number }, hedef: { e: number; n: number; h?: number }, yukseklik: UfukYukseklik,
@@ -97,22 +103,31 @@ export function gorunurluk(
   if (hh === null || uzaklik < 1) return null;
   const dus = (d: number) => (egrilik ? egrilikDususu(d) : 0);
   const hedefT = (hh - dus(uzaklik) - gozlemci.h) / uzaklik;
-  let engelT = -Infinity, engelD = 0, engelH = 0;
-  for (let d = adimM; d < uzaklik - 1_000; d += d < 2_000 ? adimM : Math.max(adimM, d * 0.002)) {
+  const arada = { t: -Infinity, d: 0, h: 0 };
+  const dag = { t: -Infinity, d: 0, h: 0 };
+  const son = uzaklik + 3_000;
+  for (let d = adimM; d <= son; d += d < 2_000 ? adimM : Math.max(adimM, d * 0.002)) {
     const h = yukseklik(gozlemci.e + (de / uzaklik) * d, gozlemci.n + (dn / uzaklik) * d);
-    if (h === null) return null;
+    if (h === null) {
+      if (d < uzaklik) return null;
+      break;
+    }
     const t = (h - dus(d) - gozlemci.h) / d;
-    if (t > engelT) {
-      engelT = t;
-      engelD = d;
-      engelH = h;
+    const k = d <= uzaklik / 2 ? arada : dag;
+    if (t > k.t) {
+      k.t = t;
+      k.d = d;
+      k.h = h;
     }
   }
   const derece = (t: number) => (Math.atan(t) * 180) / Math.PI;
   const azimut = ((Math.atan2(de, dn) * 180) / Math.PI + 360) % 360;
-  const gorunenDikeyM = hh - dus(uzaklik) - (gozlemci.h + engelT * uzaklik);
   return {
-    azimut, uzaklik, hedefAcisi: derece(hedefT), engelAcisi: derece(engelT), engelMesafe: engelD, engelH,
-    gorunur: hedefT > engelT, gorunenDikeyM,
+    azimut, uzaklik, hedefAcisi: derece(hedefT),
+    arada: { aci: derece(arada.t), mesafe: arada.d, h: arada.h },
+    dag: { aci: derece(dag.t), mesafe: dag.d, h: dag.h },
+    gorunur: dag.t > arada.t,
+    gorunenDikeyM: (dag.t - arada.t) * dag.d,
+    zirveAradanYuksek: hedefT > arada.t,
   };
 }

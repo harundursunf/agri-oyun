@@ -96,6 +96,56 @@ async function magentaSay(png: string, k: Kamera, esikDerece: number): Promise<{
   return { magenta, alt };
 }
 
+/**
+ * Ağrı Dağı'nın gözlemcilerden (saray, sarayın önü, başlangıç, Doğubayazıt) görünürlüğü, z=5 karolarında
+ * ışın yürüterek; ciktilar/dogrula/arazi-ufuk.json. Tarayıcı gerekmez (aşağıdaki doğrudan çalıştırma).
+ */
+export function ufukRaporuYaz(veri: string, bolge: BolgeTanimi | null, hNode = z5Yukseklik(veri)) {
+  let zirveH = -Infinity, zirve = { ...ZIRVE };
+  for (let i = -15; i <= 15; i++) for (let j = -15; j <= 15; j++) {
+    const e = ZIRVE.e + i * 20, n = ZIRVE.n + j * 20;
+    const h = hNode(e, n);
+    if (h !== null && h > zirveH) { zirveH = h; zirve = { e, n }; }
+  }
+  const M = bolge?.orijin ?? { e: 425_142, n: 4_374_888, h: 1_937 };
+  const gozlemciler: Record<string, { e: number; n: number }> = {
+    saray: bolge?.yapilar[0]?.konum ?? M,
+    ...(bolge?.testKameralari['saray-onu'] ? { 'saray-onu': bolge.testKameralari['saray-onu'].konum } : {}),
+    baslangic: bolge?.baslangic ?? M,
+    dogubayazit: { e: 420_898, n: 4_378_034 },
+  };
+  const gorus: Record<string, unknown> = {};
+  const ozet: { hesaplandi: boolean; yol: string } & Record<string, unknown> = { hesaplandi: true, yol: '' };
+  for (const [ad, g] of Object.entries(gozlemciler)) {
+    const zemin = hNode(g.e, g.n);
+    if (zemin === null || !Number.isFinite(zirveH)) {
+      gorus[ad] = null;
+      ozet.hesaplandi = false;
+      continue;
+    }
+    const o = { e: g.e, n: g.n, h: zemin + GOZ };
+    const duz = gorunurluk(o, { ...zirve, h: zirveH }, hNode, false);
+    const egri = gorunurluk(o, { ...zirve, h: zirveH }, hNode, true);
+    gorus[ad] = { gozlemci: o, duzDunya: duz, egrilikVeKirilma: egri };
+    ozet[ad] = egri ? { gorunur: egri.gorunur, gorunenDikeyM: Math.round(egri.gorunenDikeyM), aradaAci: Number(egri.arada.aci.toFixed(2)), dagAci: Number(egri.dag.aci.toFixed(2)) } : null;
+  }
+  const rapor = {
+    tarih: new Date().toISOString(),
+    veri, gercekVeri: veri === 'v1',
+    not: veri === 'v1'
+      ? 'GLO-30 2023_1 (z=5 karoları, 30 m, bikübik). DSM: bina ve ağaçlar yükseklikte görünür. Göz yüksekliği 1,7 m [tahmin]. Kırılma katsayısı 0,13 [tahmin]. Yol ikiye bölünür: ilk yarıdaki en yüksek açı (arada) engel, ikinci yarı ve zirvenin 3 km ötesi dağın kütlesi (dag); dağ, silüeti engelin üstündeyse görünür.'
+      : 'SENTETİK veri (analitik yüzey): Ağrı Dağı görünürlüğü için gerçek değildir; gerçek yanıt --veri v1 ile alınır.',
+    zirve: { ...zirve, h: zirveH, kaynak: 'Wikidata Q72303 konumu çevresinde (±300 m) z=5 yüzeyinin en yüksek noktası' },
+    kirilmaKatsayisi: 0.13,
+    gozlemciler: gorus,
+  };
+  const ufukYolu = path.join(CIKTILAR, 'dogrula', 'arazi-ufuk.json');
+  fs.mkdirSync(path.dirname(ufukYolu), { recursive: true });
+  fs.writeFileSync(ufukYolu, JSON.stringify(rapor, null, 1));
+  ozet.yol = ufukYolu;
+  return { rapor, ozet };
+}
+
 export async function calistir(b: SenaryoBaglami): Promise<void> {
   const sorunlar: string[] = [];
   const notlar: string[] = [];
@@ -111,23 +161,25 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   const hNode = z5Yukseklik(veri);
 
   const ozet = () => b.testIslevi<Ozet>('arazi.ozet');
+  /** n kare çizilene dek bekler (en çok sinirMs) */
+  const kareBekle = async (n: number, sinirMs = 60_000) => {
+    const t0 = Date.now();
+    const k0 = await b.testIslevi<number>('kare');
+    while (Date.now() - t0 < sinirMs && (await b.testIslevi<number>('kare')) < k0 + n) await b.bekle(30);
+  };
   /**
    * Arazi boşta olana dek bekler: aralarında en az 2 kare çizilmiş iki ardışık yoklamada boşta. (Yazılım
    * GPU'sunda bir kare yüzlerce ms sürebilir; kare sayacına bakılmazsa eski karenin durumu okunurdu.)
    */
-  const bostaBekle = async (sinirMs = 60_000) => {
+  const bostaBekle = async (sinirMs = 90_000) => {
     const t0 = Date.now();
-    const kareBekle = async (n: number) => {
-      const k0 = await b.testIslevi<number>('kare');
-      while (Date.now() - t0 < sinirMs && (await b.testIslevi<number>('kare')) < k0 + n) await b.bekle(30);
-    };
-    await kareBekle(2);
+    await kareBekle(2, sinirMs);
     let ard = 0;
     while (Date.now() - t0 < sinirMs) {
       const o = await ozet();
       ard = o.bosta ? ard + 1 : 0;
       if (ard >= 2) return Date.now() - t0;
-      await kareBekle(2);
+      await kareBekle(2, Math.max(1, sinirMs - (Date.now() - t0)));
     }
     return -1;
   };
@@ -195,10 +247,10 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   for (let i = 0; i + 1 < yol.length; i++) {
     const a = yol[i], c = yol[i + 1];
     const u = Math.hypot(c.e - a.e, c.n - a.n);
-    const s = Math.max(1, Math.ceil(u / 300));
+    const s = Math.max(1, Math.ceil(u / 400));
     for (let t = 0; t < s; t++) adimlar.push({ e: a.e + ((c.e - a.e) * t) / s, n: a.n + ((c.n - a.n) * t) / s, h: 0 });
   }
-  b.rapor('sizintiAdimM', 300);
+  b.rapor('sizintiAdimM', 400);
   const turlar: Record<string, number>[] = [];
   for (let tur = 0; tur < 3 && adimlar.length > 0; tur++) {
     for (const p of adimlar) {
@@ -207,8 +259,10 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
       // birlikte akar; ekranın çoğu uzak olduğu için yazılım GPU'sunda kareler de kısa kalır
       const h = (await b.testIslevi<number | null>('arazi.yukseklik', p.e, p.n)) ?? hNode(p.e, p.n) ?? M.h;
       await b.testIslevi('arazi.bakis', { e: p.e, n: p.n - 200, h: h + 150 }, { e: p.e, n: p.n + 300, h });
-      await bostaBekle(30_000);
+      // Akış sürer; her adımda tam yükleme beklenmez (birkaç kare), tur sonunda beklenir
+      await kareBekle(3);
     }
+    await bostaBekle();
     await b.bekle(300);
     const m = await b.olc();
     const o = await ozet();
@@ -254,39 +308,10 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
     sorunlar.push('dogubayazit-300m kamerası yok');
   }
 
-  // 7. Ağrı Dağı görünürlüğü (z=5 karoları): saraydan ve başlangıçtan
-  let zirveH = -Infinity, zirve = { ...ZIRVE };
-  for (let i = -15; i <= 15; i++) for (let j = -15; j <= 15; j++) {
-    const e = ZIRVE.e + i * 20, n = ZIRVE.n + j * 20;
-    const h = hNode(e, n);
-    if (h !== null && h > zirveH) { zirveH = h; zirve = { e, n }; }
-  }
-  const saray = bolge?.yapilar[0]?.konum ?? M;
-  const gozlemciler: Record<string, { e: number; n: number }> = { saray, baslangic: bolge?.baslangic ?? M };
-  const gorus: Record<string, unknown> = {};
-  for (const [ad, g] of Object.entries(gozlemciler)) {
-    const zemin = hNode(g.e, g.n);
-    if (zemin === null || !Number.isFinite(zirveH)) { gorus[ad] = null; continue; }
-    const o = { e: g.e, n: g.n, h: zemin + GOZ };
-    const duz = gorunurluk(o, { ...zirve, h: zirveH }, hNode, false);
-    const egri = gorunurluk(o, { ...zirve, h: zirveH }, hNode, true);
-    gorus[ad] = { gozlemci: o, duzDunya: duz, egrilikVeKirilma: egri };
-  }
-  const ufukRaporu = {
-    tarih: new Date().toISOString(),
-    veri, gercekVeri: veri === 'v1',
-    not: veri === 'v1'
-      ? 'GLO-30 2023_1 (z=5 karoları, 30 m, bikübik). DSM: bina ve ağaçlar yükseklikte görünür. Göz yüksekliği 1,7 m [tahmin].'
-      : 'SENTETİK veri (analitik yüzey): Ağrı Dağı görünürlüğü için gerçek değildir; gerçek yanıt --veri v1 ile alınır.',
-    zirve: { ...zirve, h: zirveH, kaynak: 'Wikidata Q72303 konumu çevresinde (±300 m) z=5 yüzeyinin en yüksek noktası' },
-    kirilmaKatsayisi: 0.13,
-    gozlemciler: gorus,
-  };
-  const ufukYolu = path.join(CIKTILAR, 'dogrula', 'arazi-ufuk.json');
-  fs.mkdirSync(path.dirname(ufukYolu), { recursive: true });
-  fs.writeFileSync(ufukYolu, JSON.stringify(ufukRaporu, null, 1));
-  b.rapor('ufukRaporu', { yol: ufukYolu, saray: (gorus.saray as { duzDunya?: { gorunur: boolean } } | null)?.duzDunya?.gorunur, baslangic: (gorus.baslangic as { duzDunya?: { gorunur: boolean } } | null)?.duzDunya?.gorunur });
-  bilgi(gorus.saray !== null && gorus.baslangic !== null, 'görünürlük hesaplanamadı (z=5 verisi yok)');
+  // 7. Ağrı Dağı görünürlüğü (z=5 karoları)
+  const ufuk = ufukRaporuYaz(veri, bolge, hNode);
+  b.rapor('ufukRaporu', ufuk.ozet);
+  bilgi(ufuk.ozet.hesaplandi, 'görünürlük hesaplanamadı (z=5 verisi yok)');
 
   // 3b. Düşük kademede çağrı payı (ayrı sayfa)
   if (kademe !== 'dusuk') {
@@ -333,4 +358,15 @@ export async function calistir(b: SenaryoBaglami): Promise<void> {
   b.rapor('notlar', notlar);
   b.rapor('sorunlar', sorunlar);
   b.kanit(sorunlar.length === 0, sorunlar.join('; '));
+}
+
+// Doğrudan çalıştırma (tarayıcısız, yalnız görünürlük raporu): node araclar/dogrula/senaryolar/arazi.ts --ufuk v1
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
+  const i = process.argv.indexOf('--ufuk');
+  const veri = i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : 'v1';
+  const yol = path.join(DUNYA_VERI, veri, 'bolge', 'dogubayazit.json');
+  const bolge = veri === 'ornek' ? ORNEK_BOLGE : fs.existsSync(yol) ? (JSON.parse(fs.readFileSync(yol, 'utf8')) as BolgeTanimi) : null;
+  const { rapor, ozet } = ufukRaporuYaz(veri, bolge);
+  console.log(JSON.stringify({ ozet, zirve: rapor.zirve }, null, 1));
+  process.exitCode = ozet.hesaplandi ? 0 : 1;
 }
