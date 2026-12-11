@@ -25,16 +25,16 @@ export interface KarVerisi {
   kutu: { eMin: number; nMin: number; eMax: number; nMax: number };
 }
 
-export async function karVerisiTopla(wc: KaroKaynagi, dem: readonly KaroKaynagi[]): Promise<KarVerisi> {
+/** ar: örnek aralığı (m; üretimde 30), altOrnek: WorldCover oranı için kenar başına alt örnek (üretimde 6) */
+export async function karVerisiTopla(wc: KaroKaynagi, dem: readonly KaroKaynagi[], ar = 30, altOrnek = KAR_ALT_ORNEK): Promise<KarVerisi> {
   const z = utmye(ZIRVE.enlem, ZIRVE.boylam);
-  const ar = 30;
   const kutu = { eMin: z.e - KAR_KUTU_YARI_M, nMin: z.n - KAR_KUTU_YARI_M, eMax: z.e + KAR_KUTU_YARI_M, nMax: z.n + KAR_KUTU_YARI_M };
   const I0 = Math.ceil((kutu.eMin - IZGARA.kokE) / ar);
   const J0 = Math.ceil((kutu.nMin - IZGARA.kokN) / ar);
   const NI = Math.floor((kutu.eMax - IZGARA.kokE) / ar) - I0 + 1;
   const NJ = Math.floor((kutu.nMax - IZGARA.kokN) / ar) - J0 + 1;
   const iz: SeviyeIzgarasi = { z: 5, aralik: ar, I0, J0, NI, NJ };
-  const oran = (await siniflariOrnekle(iz, wc, KAR_ALT_ORNEK, 70)).oranlar[0];
+  const oran = (await siniflariOrnekle(iz, wc, altOrnek, 70)).oranlar[0];
   const cog = new CografiIzgara(IZGARA.kokE + I0 * ar, IZGARA.kokN + J0 * ar, ar, NI, NJ, 16);
   const geo = utmKutusuCografi(kutu.eMin - 2 * ar, kutu.nMin - 2 * ar, kutu.eMax + 2 * ar, kutu.nMax + 2 * ar);
   const demp = await demPencereleri(dem, geo);

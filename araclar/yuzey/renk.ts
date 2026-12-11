@@ -11,12 +11,16 @@
 // Örnekleme: her çıktı pikseli k × k alt noktada S2'den bilineer örneklenip ortalanır (aşağı örnekleme süzgeci).
 // Uzak seviyeler S2'nin COG overview'larından okunur. Nodata (0) değen alt örnek atlanır; hiç geçerli alt örneği
 // olmayan piksel en yakın geçerli pikselin değerini alır (S2 karosu açılamazsa da aynı yol).
+//
+// Dağ düzeltmesi (dag.ts): izinli bölgeye değen karo her yanda dagPayi piksel payla hesaplanır; düzeltme komşu
+// pikselleri (genişletme, kenar yumuşatma, yerel ayrıntı ortalaması) payda görür, sonra iç 512² kesilir. Böylece komşu
+// karoların ortak pikselleri aynı sonucu alır.
 
 import { IZGARA, type KaroAdresi } from '../../ortak/sozlesme.ts';
 import { kenar } from '../../ortak/izgara.ts';
 import { CografiIzgara, utmKutusuCografi } from './donusum.ts';
-import { dagRengi, bakiVeEgim, demPencereleri, demYuksekligi, doymusMu, duzeltilenSinif, inisYoluRengi, s2Bilineer, type DagIzgarasi, type DagTablosu } from './dag.ts';
-import { enYakinIndis, kutuPikselAraligi, pencereOku, pikselX, pikselY, type KaroKaynagi, type Pencere } from './raster.ts';
+import { dagDuzeltmesiUygula, dagIzniVar, dagPayi, s2Bilineer, type DagIzgarasi, type DagTablosu } from './dag.ts';
+import { kutuPikselAraligi, pencereOku, pikselX, pikselY, type KaroKaynagi } from './raster.ts';
 import { tonla, type TonParametreleri } from './ton.ts';
 
 export const RENK_BOYU = 512;
@@ -54,8 +58,6 @@ export function s2Katsayisi(z: number): number {
 
 export interface RenkKaynaklari {
   s2: readonly KaroKaynagi[];
-  wc: KaroKaynagi | null;
-  dem: readonly KaroKaynagi[];
   dag: DagTablosu | null;
   dagIzgara: DagIzgarasi | null;
   ton: TonParametreleri;
@@ -63,12 +65,13 @@ export interface RenkKaynaklari {
 
 export interface RenkKarosuSonucu {
   rgb: Uint8Array;
-  /** düzeltme öncesi ham ortalama (yalnız tanı için; tonlanmış değil) */
   gecersiz: number;
+  /** dağ düzeltmesi ağırlığı > 0,5 olan piksel (iç 512², pay hariç) */
   dagDuzeltilen: number;
-  /** dağ düzeltmesinde rengi iniş yolundan alan piksel (geri kalanı dilim tablosundan) */
-  dagYolla: number;
-  doymus: number;
+  /** kar maskesi > 0,5 olan piksel (pay dahil hesap bölgesi) */
+  dagKarli: number;
+  /** hesap payı (piksel; 0 = karo dağ düzeltmesi bölgesinin dışında) */
+  dagPayi: number;
 }
 
 /** Bir renk karosu: 512 × 512 × 3 u8 (satır 0 kuzey) */
@@ -78,22 +81,29 @@ export async function renkKarosuUret(a: Readonly<KaroAdresi>, sev: Readonly<Renk
   const kenarM = kenar(a.z);
   const koseE = IZGARA.kokE + a.x * kenarM;
   const koseN = IZGARA.kokN + a.y * kenarM;
-  // (fi, fj) = (p, 511 − r): fi doğuya, fj kuzeye
-  const cog = new CografiIzgara(koseE - 1.5 * px, koseN - 1.5 * px, px, B, B, 16);
-  const geo = utmKutusuCografi(koseE - 3 * px, koseN - 3 * px, koseE + kenarM + 3 * px, koseN + kenarM + 3 * px);
+  // dağ düzeltmesi komşu pikselleri de kullandığı için karo her yanda M piksel payla hesaplanır (dag.ts B)
+  let M = 0;
+  if (k.dag && k.dagIzgara) {
+    const m = dagPayi(k.dag, px);
+    if (dagIzniVar(k.dagIzgara, koseE - (RENK_ONLUK + m) * px, koseN - (RENK_ONLUK + m) * px, koseE + kenarM + (RENK_ONLUK + m) * px, koseN + kenarM + (RENK_ONLUK + m) * px)) M = m;
+  }
+  const BW = B + 2 * M;
+  // (fi, fj) = (p, BW − 1 − r) genişletilmiş ızgarada: fi doğuya, fj kuzeye
+  const cog = new CografiIzgara(koseE - (M + 1.5) * px, koseN - (M + 1.5) * px, px, BW, BW, 16);
+  const geo = utmKutusuCografi(koseE - (3 + M) * px, koseN - (3 + M) * px, koseE + kenarM + (3 + M) * px, koseN + kenarM + (3 + M) * px);
   const dbp = k.s2[0].dereceBasinaPiksel / sev.katsayi;
   const s2 = k.s2.length
     ? await pencereOku(k.s2, sev.katsayi, kutuPikselAraligi(geo.bMin, geo.enMin, geo.bMax, geo.enMax, dbp, false, 3), [0, 1, 2], Uint16Array)
     : null;
 
-  const ham = new Float32Array(B * B * 3);
-  const gecerli = new Uint8Array(B * B);
+  const hamG = new Float32Array(BW * BW * 3);
+  const gecerliG = new Uint8Array(BW * BW);
   const t = new Float64Array(2);
   const rgb = new Float64Array(3);
   const n = sev.altOrnek;
-  for (let r = 0; r < B; r++) {
-    const fjMerkez = B - 1 - r;
-    for (let p = 0; p < B; p++) {
+  for (let r = 0; r < BW; r++) {
+    const fjMerkez = BW - 1 - r;
+    for (let p = 0; p < BW; p++) {
       let sr = 0, sg = 0, sb = 0, say = 0;
       if (s2) {
         for (let bb = 0; bb < n; bb++) {
@@ -107,65 +117,37 @@ export async function renkKarosuUret(a: Readonly<KaroAdresi>, sev: Readonly<Renk
           }
         }
       }
-      const o = p + r * B;
+      const o = p + r * BW;
       if (say > 0) {
-        ham[o * 3] = sr / say;
-        ham[o * 3 + 1] = sg / say;
-        ham[o * 3 + 2] = sb / say;
-        gecerli[o] = 1;
+        hamG[o * 3] = sr / say;
+        hamG[o * 3 + 1] = sg / say;
+        hamG[o * 3 + 2] = sb / say;
+        gecerliG[o] = 1;
       }
     }
   }
 
-  // dağ düzeltmesi
-  let dagDuzeltilen = 0;
-  let yolla = 0;
-  let doymus = 0;
-  if (k.dag && k.wc) {
-    const tablo = k.dag;
-    const adaylar: number[] = [];
-    for (let o = 0; o < B * B; o++) {
-      if (gecerli[o] && doymusMu(tablo, ham[o * 3], ham[o * 3 + 1], ham[o * 3 + 2])) adaylar.push(o);
-    }
-    doymus = adaylar.length;
-    if (adaylar.length) {
-      const wcp = await pencereOku([k.wc], 1, kutuPikselAraligi(geo.bMin, geo.enMin, geo.bMax, geo.enMax, k.wc.dereceBasinaPiksel, false, 2), [0], Uint8Array);
-      const demp: Pencere[] = await demPencereleri(k.dem, geo);
-      if (demp.length) {
-        const hAt = (fi: number, fj: number) => {
-          cog.cografi(fi, fj, t);
-          return demYuksekligi(demp, t[0], t[1]);
-        };
-        for (const o of adaylar) {
-          const p = o % B;
-          const fj = B - 1 - Math.floor(o / B);
-          cog.cografi(p, fj, t);
-          const ix = enYakinIndis(wcp, pikselX(t[1], wcp.dbp, false), pikselY(t[0], wcp.dbp, false));
-          if (ix < 0 || !duzeltilenSinif(tablo, (wcp.bantlar[0] as Uint8Array)[ix])) continue;
-          const h = hAt(p, fj);
-          if (!(h >= tablo.hReferansM)) continue;
-          let c = k.dagIzgara ? inisYoluRengi(tablo, k.dagIzgara, koseE + (p - 1.5) * px, koseN + (fj - 1.5) * px) : null;
-          if (c) yolla++;
-          else {
-            const dE = (hAt(p + 1, fj) - hAt(p - 1, fj)) / (2 * px);
-            const dN = (hAt(p, fj + 1) - hAt(p, fj - 1)) / (2 * px);
-            if (!Number.isFinite(dE) || !Number.isFinite(dN)) continue;
-            const be = bakiVeEgim(dE, dN);
-            c = dagRengi(tablo, be.baki, be.egim);
-          }
-          ham[o * 3] = c[0];
-          ham[o * 3 + 1] = c[1];
-          ham[o * 3 + 2] = c[2];
-          dagDuzeltilen++;
-        }
-      }
-    }
+  let dagDuzeltilen = 0, dagKarli = 0;
+  if (M > 0 && k.dag && k.dagIzgara) {
+    // genişletilmiş ızgaranın 0. sütun ve 0. satır merkezi (renk.ts başındaki piksel geometrisi, p − M ve r − M ile)
+    const eSol = koseE + (-M - RENK_ONLUK + 0.5) * px;
+    const nUst = koseN + kenarM - (-M - RENK_ONLUK + 0.5) * px;
+    const s = dagDuzeltmesiUygula({ ham: hamG, gecerli: gecerliG, W: BW, H: BW, eSol, nUst, px, ic: { x0: M, y0: M, x1: M + B, y1: M + B } }, k.dag, k.dagIzgara);
+    dagKarli = s.karli;
+    dagDuzeltilen = s.duzeltilen;
   }
-
+  // iç 512²'yi kes
+  const ham = new Float32Array(B * B * 3);
+  const gecerli = new Uint8Array(B * B);
+  for (let r = 0; r < B; r++) {
+    const kaynak = (r + M) * BW + M;
+    ham.set(hamG.subarray(kaynak * 3, (kaynak + B) * 3), r * B * 3);
+    gecerli.set(gecerliG.subarray(kaynak, kaynak + B), r * B);
+  }
   const gecersiz = enYakinlaDoldur(ham, gecerli, B, B);
   const cikti = new Uint8Array(B * B * 3);
   for (let i = 0; i < cikti.length; i++) cikti[i] = tonla(ham[i], k.ton);
-  return { rgb: cikti, gecersiz, dagDuzeltilen, dagYolla: yolla, doymus };
+  return { rgb: cikti, gecersiz, dagDuzeltilen, dagKarli, dagPayi: M };
 }
 
 /**

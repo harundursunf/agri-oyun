@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { gunesBul, hdrCoz, ogleGunesYuksekligi, uvYonu } from './gok.ts';
+import { gunesBul, gunesiSil, gunesMaskesiAcisi, hdrCoz, hdrKodla, ogleGunesYuksekligi, parlaklik, uvYonu } from './gok.ts';
 
 /** RGBE kodlama (tek piksel) */
 function rgbe(r: number, g: number, b: number): number[] {
@@ -83,4 +83,43 @@ test('öğle güneşi yüksekliği: Doğubayazıt yazın 60–75°', () => {
   assert.ok(t > 70 && t < 74, `${t}`);
   const a = ogleGunesYuksekligi(39.52, 227);
   assert.ok(a > 60 && a < 67, `${a}`);
+});
+
+test('RGBE kodlayıcı: kodla → çöz gidiş-dönüşü (göreli hata < 1/128), tekrar dizileri ve düz parçalar', () => {
+  const W = 300, H = 7;
+  const veri = new Float32Array(W * H * 3);
+  let t = 12345;
+  const rast = () => ((t = (t * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let i = 0; i < W * H; i++) {
+    const x = i % W;
+    const v = x < 100 ? 0.37 : x < 200 ? rast() * 1000 : 2 ** Math.floor(rast() * 20 - 10);
+    for (let k = 0; k < 3; k++) veri[i * 3 + k] = v * (1 - 0.1 * k);
+  }
+  veri.fill(0, 0, 9); // siyah piksel
+  const g = hdrCoz(hdrKodla({ genislik: W, yukseklik: H, veri }));
+  assert.equal(g.genislik, W);
+  assert.equal(g.yukseklik, H);
+  for (let i = 0; i < veri.length; i++) {
+    const m = Math.max(veri[i - (i % 3)], veri[i - (i % 3) + 1], veri[i - (i % 3) + 2]);
+    if (m === 0) { assert.equal(g.veri[i], 0); continue; }
+    assert.ok(Math.abs(g.veri[i] - veri[i]) <= m / 128, `${i}: ${g.veri[i]} ≠ ${veri[i]}`);
+  }
+});
+
+test('güneş silme: disk ve çevresindeki parlama silinir, uzak gök değişmez', () => {
+  const g = hdrCoz(sentetikHdr(512, 256, 300, 40, true));
+  const gb = gunesBul(g);
+  const yon = uvYonu((gb.merkezX + 0.5) / g.genislik, (gb.merkezY + 0.5) / g.yukseklik).yonThree;
+  const m = gunesMaskesiAcisi(g, yon);
+  assert.ok(m.aciDerece >= 2 && m.aciDerece <= 6, `maske ${m.aciDerece}`);
+  const s = gunesiSil(g, yon, m.aciDerece);
+  const kalan = gunesBul(s.goruntu);
+  assert.ok(kalan.parlaklik < 1, `kalan ${kalan.parlaklik}`);
+  assert.ok(s.silinenPay > 0.5, `silinen pay ${s.silinenPay}`);
+  // güneşten uzak bir piksel aynı; silinen bölge gök düzeyinde
+  const i = (20 + 100 * 512) * 3;
+  assert.equal(s.goruntu.veri[i], g.veri[i]);
+  const j = (300 + 40 * 512) * 3;
+  const L = parlaklik(s.goruntu.veri[j], s.goruntu.veri[j + 1], s.goruntu.veri[j + 2]);
+  assert.ok(L > 0.5 && L < 0.9, `dolgu ${L}`);
 });

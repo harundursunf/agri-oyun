@@ -1,150 +1,229 @@
-// Dağ düzeltmesi (MIMARI.md §5.5): S2 yıllık medyan kompoziti dağda mevsimlik karı ve bloklu dikişleri taşır. S2'nin
-// beyaza doyduğu ama WorldCover'ın kar/buz (70) demediği piksellere, AYNI YAMACIN kardan arınmış alt bandındaki 60
-// (çıplak) sınıfı piksellerin medyan rengi verilir. Tablo ve çözümleme ızgarası bir kez, Ağrı Dağı çevresindeki
-// çözümleme kutusundan çıkarılır ve bütün renk karolarına aynı biçimde uygulanır (karodan ve seviyeden bağımsız).
+// Dağ düzeltmesi (MIMARI.md §5.5): yaz albedosundan mevsimlik karın çıkarılması.
 //
-// Tanımlar (renk/liste.json uretim.parametre.dagDuzeltmesi aynı değerleri taşır):
-//   doymuş      : min(R,G,B) ≥ doymaEsigi  YA DA  (B ≥ R ve min(R,G,B) ≥ maviEsigi)   (ham, yansıma × 10.000)
-//                 İkinci koşul gölgedeki ve karışık kar piksellerini yakalar: bölgedeki çıplak zeminde R > B'dir.
-//   doymaEsigi  : çözümleme kutusunda h < hReferansM olan 60 sınıfı piksellerde min(R,G,B)'nin 99,9. yüzdeliği
-//                 (alçaktaki en parlak çıplak zemin; üstü kar karışımı sayılır); maviEsigi aynı dağılımın 99. yüzdeliği
-//   düzeltilen  : doymuş, h ≥ hReferansM ve WorldCover sınıfı 70 (kar/buz), 80 (su), 50 (yapı) dışında olan piksel.
-//                 (Plan yalnız 60 diyordu; 30 ve 100 sınıflı doymuş pikseller düzeltilmeyince dağda beyaz benekler
-//                 kalıyordu: ilk üretimde h ≥ 2.500 m'de 3.393 doymuş otlak pikseli.)
-//   aynı yamaç  : pikselden DEM'in en dik iniş çizgisi boyunca (30 m adımlarla, en çok 6 km) aşağı inilir; yol üstünde
-//                 rastlanan ilk 5 "temiz" 60 pikselinin (min(R,G,B) < temizEsigi = alçaktaki çıplak zeminin 90.
-//                 yüzdeliği) bileşen bileşen medyanı pikselin rengi olur. Böylece renk yamacın kendi kardan arınmış alt
-//                 bandından gelir ve iniş çizgileri boyunca (dere yatakları gibi) değişir. Temiz eşiği olmadan doyma
-//                 sınırının hemen altındaki kar karışımlı açık pikseller alınıyor, güney yüzünde açık renkli dil
-//                 biçimli izler kalıyordu (ilk deneme, ciktilar/yuzey/renk-dag-z4.png).
-//   yedek       : yol bulunamazsa (çözümleme kutusu dışı, çukur, düzlük) bakı dilimi tablosu: 8 dilim (merkezler 0, 45,
-//                 … 315°); hAlt(dilim) = dilimdeki düzeltilecek piksellerin yüksekliklerinin 5. yüzdeliği; alt bant
-//                 [hAlt − bantM, hAlt); iki komşu dilim medyanının bakıya göre doğrusal karışımı (eğim < 3° ise genel).
+// S2 2021 kompoziti yıllık medyandır. Ağrı Dağı'nın üst yamaçları, Küçük Ağrı ve batıdaki yükseltiler kompozitte karlı
+// ya da kar karışımlıdır (beyaz, mavimsi; kompozit bloklarının sınırında basamaklı). Oyun yaz öğlesinde geçer: kar
+// yalnız kar kuralının (kar.ts; zirvedeki kalıcı kar/buza, WorldCover 70 maskesine kalibre) kar dediği yerde kalır.
+// Kural dışındaki kar (KB yamaçtaki 70 pikselleri, Küçük Ağrı, batıdaki dağlar) mevsimlik sayılır ve düzeltilir.
+//
+// Düzeltme yalnız DÜŞÜK FREKANSI değiştirir: karlı pikselin ortalama rengi ve parlaklığı çevredeki kardan arınmış
+// zeminin rengine taşınır, S2'nin yerel ayrıntısı (gölgeli sırtlar, dere yatakları) oran olarak korunur. Böylece düz,
+// dokusuz bölge, ışınsal dilim ve kenarda basamak kalmaz. Tanımlar (renk/liste.json uretim.parametre.dagDuzeltmesi
+// aynı değerleri taşır; s0, eşikler ve sayılar orada):
+//
+// A. Analiz ızgarası (bir kez; bütün seviyeler ve karolar aynı ızgarayı kullanır): ufuk kutusunu kaplayan
+//    aralikM = 60 m UTM ızgarası; S2'nin 8 katlı overview'undan (z=3 karolarının okuduğu aralıklar: S2 bütçesine ek
+//    yok) bilineer, DEM'den bilineer (nokta türü).
+//    1. Eşikler (eski yöntemden): zirve ±18 km kutusunda h < hReferansM olan WorldCover 60 (çıplak) hücrelerinde
+//       min(R,G,B)'nin 99,9 / 99 / 90. yüzdeliği: doymaEsigi, maviEsigi, temizEsigi (ham, yansıma × 10.000).
+//    2. Kar ucu s0: kar kuralının (yumuşak) ≥ 0,9 ve doymuş dediği hücrelerin bileşen medyanı (zirvedeki buz).
+//    3. Temiz renk c(E, N): karlı olmayan hücrelerin σ = temizSigmaM Gauss ağırlıklı ortalaması; karlı bölgelerin içi
+//       itme-çekmeyle (suzgec.ts itCek) çevredeki temiz hücrelerden düzgünce dolar. Karlı hücreler yinelemeyle
+//       bulunur: önce eşiklerle (doymuş ya da B ≥ 0,9·R ve min ≥ temizEsigi), sonra c'ye göre maskeyle (B.2),
+//       her turda 1 hücre genişletilerek.
+//    4. İzin: smoothstep(hRef − hGecis/2, hRef + hGecis/2, h) · (1 − smoothstep(tutA, tutB, kar kuralı)). DEM yoksa 0.
+// B. Karo başına (her seviye kendi pikselinde; karo her yanda pay ile hesaplanır, komşu karoların ortak pikselleri
+//    aynı sonucu alır):
+//    1. Kar oranı f: piksel p, yerel temiz renk c, kar ucu s0; ĉ = c/|c|, v = s0 − c, q = p − c:
+//         f∥ = (q·ĉ)/(v·ĉ)                 parlaklık artışı (c yönünde)
+//         f⊥ = (q⊥·v⊥)/|v⊥|²              renk kayması (c'ye dik bileşen; kar bölgedeki kahve zemini griye/maviye çeker)
+//         f  = min(f∥, f⊥)                yalnız parlak ya da yalnız gri/mavi kaya kar sayılmaz
+//    2. Maske: w0 = max(smoothstep(fA, fB, f), smoothstep(doymaEsigi, parlakKat·doymaEsigi, min(p)));
+//       genişletme genisletPx piksel (eşiğe yakın açık kenar piksellerini içine alır), kenar Gauss σ = yumusatPx;
+//       W = maske · izin.
+//    3. Yerel ayrıntı: L = (R + G + B)/3'ün 3 × 3 medyanı; Lw = karlı piksellerde (ağırlık w0) σ = ayrintiSigmaM Gauss
+//       ortalaması; d = kenetle(L / Lw, ayrintiMin, ayrintiMax); d' = 1 + w0·(d − 1) (genişletme halkasında 1).
+//    4. Sonuç: p' = p·(1 − W) + c·d'·W.
+// Önceki yöntem (iniş yolu medyanı, bakı dilimi tablosu) her pikselin rengini tek bir yoldan alıyordu: komşu pikseller
+// aynı yola düştüğü için zirveden ışınsal, düz renkli dilimler ve maske kenarında açık renkli basamaklar kalıyordu.
 
-import { IZGARA } from '../../ortak/sozlesme.ts';
+import { IZGARA, type KarKurali } from '../../ortak/sozlesme.ts';
 import { medyan, yuzdelikSirali } from './arac.ts';
 import { CografiIzgara, utmKutusuCografi } from './donusum.ts';
+import { egimVeKuzeylik, karYumusak, smoothstep } from './kar.ts';
 import { bilineer, enYakinIndis, kutuPikselAraligi, pencereOku, pikselX, pikselY, type KaroKaynagi, type Pencere } from './raster.ts';
+import { enBuyukSuzgec, gaussBulanik, itCek, medyan3 } from './suzgec.ts';
 
-export interface DagDilimi {
-  merkezDerece: number;
-  hAltM: number | null;
-  bantM: number;
-  ornek: number;
-  medyan: [number, number, number];
-  kaynak: 'dilim' | 'genis-bant' | 'genel';
-}
+export const DAG_AYAR = {
+  aralikM: 60,
+  s2Katsayi: 8,
+  hReferansM: 2500, // [tahmin] Doğubayazıt ovası (≈ 1.600 m) ve sarayın (≈ 1.937 m) üstü
+  hGecisM: 200,
+  medyanSinifi: 60,
+  yuzdelik: 99.9,
+  maviYuzdelik: 99,
+  temizYuzdelik: 90,
+  karUcuKurali: 0.9,
+  temizSigmaM: 120,
+  tamDoluluk: 0.3,
+  yineleme: 2,
+  fA: 0.04,
+  fB: 0.12,
+  parlakKat: 1.5,
+  genisletPx: 2,
+  yumusatPx: 1,
+  ayrintiSigmaM: 150,
+  ayrintiMin: 0.7,
+  ayrintiMax: 1.3,
+  tutA: 0.5,
+  tutB: 1,
+};
+export type DagAyari = typeof DAG_AYAR;
 
 export interface DagTablosu {
   doymaEsigi: number;
   maviEsigi: number;
-  /** iniş yolunda örnek alınacak pikselin min(R,G,B) üst sınırı (kardan arınmış) */
   temizEsigi: number;
-  hReferansM: number;
-  medyanSinifi: number;
-  haricSiniflar: number[];
-  yol: { adimM: number; enCokM: number; ornek: number };
-  dilimler: DagDilimi[];
-  genelMedyan: [number, number, number];
-  cozumlemeKutusu: { eMin: number; nMin: number; eMax: number; nMax: number; aralikM: number; s2Katsayi: number };
+  /** kar ucu (ham RGB) */
+  karUcu: [number, number, number];
+  kural: KarKurali;
+  ayar: DagAyari;
+  analizKutusu: { eMin: number; nMin: number; eMax: number; nMax: number };
+  esikKutusu: { eMin: number; nMin: number; eMax: number; nMax: number };
   istatistik: Record<string, unknown>;
 }
 
-/** Çözümleme ızgarası (bellekte kalır; iniş yolları bunun üstünde yürür). Örnek (I, J): E = E0 + I·ar, N = N0 + J·ar */
+/** Analiz ızgarası. Hücre (I, J): E = E0 + I·ar, N = N0 + J·ar (J kuzeye) */
 export interface DagIzgarasi {
   E0: number; N0: number; ar: number; NI: number; NJ: number;
-  h: Float64Array;
+  /** DEM yüksekliği; DEM yoksa NaN */
+  h: Float32Array;
+  /** ham S2 (önizleme için); geçersizse 0 */
   R: Float32Array; G: Float32Array; B: Float32Array;
-  sinif: Uint8Array;
-  /** 1: geçerli S2 ve DEM */
-  gecerli: Uint8Array;
+  /** temiz renk alanı (ham) */
+  cR: Float32Array; cG: Float32Array; cB: Float32Array;
+  /** düzeltme izni 0–1 */
+  izin: Float32Array;
+  /** yumuşak kar kuralı 0–1 (önizleme ve istatistik) */
+  kar: Float32Array;
 }
 
-export const DAG_VARSAYILAN = {
-  hReferansM: 2500, // [tahmin] Doğubayazıt ovası (≈ 1.600 m) ve sarayın (≈ 1.937 m) üstü, kar karışımlı kuşağın altı
-  bantM: 300,
-  enAzOrnek: 200,
-  medyanSinifi: 60,
-  haricSiniflar: [70, 80, 50],
-  yuzdelik: 99.9,
-  maviYuzdelik: 99,
-  temizYuzdelik: 90,
-  aralikM: 30,
-  s2Katsayi: 2,
-  yolAdimM: 30,
-  yolEnCokM: 6000,
-  yolOrnek: 5,
-};
+type Esikler = Pick<DagTablosu, 'doymaEsigi' | 'maviEsigi' | 'temizEsigi'>;
 
-const DILIM = 8;
-
-/** Yamacın baktığı yön (derece, kuzeyden saat yönünde) ve eğim (derece) — yükseklik türevlerinden */
-export function bakiVeEgim(dhDe: number, dhDn: number): { baki: number; egim: number } {
-  const egim = (Math.atan(Math.hypot(dhDe, dhDn)) * 180) / Math.PI;
-  // normal yatay bileşeni (−dh/de, −dh/dn): yamaç bu yöne bakar
-  let baki = (Math.atan2(-dhDe, -dhDn) * 180) / Math.PI;
-  if (baki < 0) baki += 360;
-  return { baki, egim };
-}
-
-/** Doymuş (kar karışımlı) ham renk mi */
+/** Doymuş (kar karışımlı) ham renk mi (eski tanım; ilk maske ve kar ucu için) */
 export function doymusMu(t: Readonly<Pick<DagTablosu, 'doymaEsigi' | 'maviEsigi'>>, r: number, g: number, b: number): boolean {
   const m = Math.min(r, g, b);
   return m >= t.doymaEsigi || (b >= r && m >= t.maviEsigi);
 }
 
-/** Düzeltilecek sınıf mı (kar/buz, su, yapı değil) */
-export function duzeltilenSinif(t: Readonly<Pick<DagTablosu, 'haricSiniflar'>>, s: number): boolean {
-  return !t.haricSiniflar.includes(s);
+/** Kar oranı f = min(f∥, f⊥) (başlıktaki B.1); c geçersizse 0 */
+export function karOrani(r: number, g: number, b: number, cr: number, cg: number, cb: number, s: readonly number[]): number {
+  const cn = Math.hypot(cr, cg, cb);
+  if (!(cn > 1)) return 0;
+  const ux = cr / cn, uy = cg / cn, uz = cb / cn;
+  const vx = s[0] - cr, vy = s[1] - cg, vz = s[2] - cb;
+  const vPar = vx * ux + vy * uy + vz * uz;
+  if (!(vPar > 100)) return 0;
+  const qx = r - cr, qy = g - cg, qz = b - cb;
+  const qPar = qx * ux + qy * uy + qz * uz;
+  const fPar = qPar / vPar;
+  const vpx = vx - vPar * ux, vpy = vy - vPar * uy, vpz = vz - vPar * uz;
+  const vp2 = vpx * vpx + vpy * vpy + vpz * vpz;
+  if (!(vp2 > 1e4)) return fPar;
+  const fPerp = ((qx - qPar * ux) * vpx + (qy - qPar * uy) * vpy + (qz - qPar * uz) * vpz) / vp2;
+  return Math.min(fPar, fPerp);
 }
 
-/** Bakıya göre iki komşu dilim medyanının karışımı */
-export function dagRengi(t: Readonly<DagTablosu>, baki: number, egim: number): [number, number, number] {
-  if (egim < 3) return t.genelMedyan;
-  const x = baki / (360 / DILIM);
-  const s0 = Math.floor(x) % DILIM;
-  const s1 = (s0 + 1) % DILIM;
-  const u = x - Math.floor(x);
-  const a = t.dilimler[s0].medyan;
-  const b = t.dilimler[s1].medyan;
-  return [a[0] * (1 - u) + b[0] * u, a[1] * (1 - u) + b[1] * u, a[2] * (1 - u) + b[2] * u];
+/** Maske w0 (başlıktaki B.2, genişletmeden önce) */
+export function karMaskesi(t: Readonly<Pick<DagTablosu, 'doymaEsigi' | 'karUcu' | 'ayar'>>, r: number, g: number, b: number, cr: number, cg: number, cb: number): number {
+  const f = karOrani(r, g, b, cr, cg, cb, t.karUcu);
+  return Math.max(smoothstep(t.ayar.fA, t.ayar.fB, f), smoothstep(t.doymaEsigi, t.ayar.parlakKat * t.doymaEsigi, Math.min(r, g, b)));
 }
 
-/** Izgarada bilineer yükseklik (ızgara birimi); dışarıda NaN */
-function izgaraH(z: Readonly<DagIzgarasi>, x: number, y: number): number {
-  if (!(x >= 0 && y >= 0 && x <= z.NI - 1 && y <= z.NJ - 1)) return NaN;
+/** Izgarada bilineer değer; ızgara dışında 'disari' */
+export function izgaraBilineer(z: Readonly<DagIzgarasi>, d: Float32Array, e: number, n: number, disari = 0): number {
+  const x = (e - z.E0) / z.ar;
+  const y = (n - z.N0) / z.ar;
+  if (!(x >= 0 && y >= 0 && x <= z.NI - 1 && y <= z.NJ - 1)) return disari;
   const i = Math.min(Math.floor(x), z.NI - 2);
   const j = Math.min(Math.floor(y), z.NJ - 2);
   const u = x - i, v = y - j;
   const k = i + j * z.NI;
-  return (z.h[k] * (1 - u) + z.h[k + 1] * u) * (1 - v) + (z.h[k + z.NI] * (1 - u) + z.h[k + z.NI + 1] * u) * v;
+  return (d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + z.NI] * (1 - u) + d[k + z.NI + 1] * u) * v;
 }
 
-/**
- * (e, n) noktasından en dik iniş çizgisi boyunca yürür; doymamış medyanSinifi örneklerinden ilk 'yolOrnek' tanesinin
- * bileşen medyanını döner. Kutu dışı, düzlük, çukur ya da yeterli örnek yoksa null.
- */
-export function inisYoluRengi(t: Readonly<DagTablosu>, z: Readonly<DagIzgarasi>, e: number, n: number): [number, number, number] | null {
-  let x = (e - z.E0) / z.ar;
-  let y = (n - z.N0) / z.ar;
-  const adim = t.yol.adimM / z.ar;
-  const enCok = Math.ceil(t.yol.enCokM / t.yol.adimM);
-  const r: number[] = [], g: number[] = [], b: number[] = [];
-  for (let s = 0; s < enCok; s++) {
-    const dx = izgaraH(z, x + 1, y) - izgaraH(z, x - 1, y);
-    const dy = izgaraH(z, x, y + 1) - izgaraH(z, x, y - 1);
-    const u = Math.hypot(dx, dy);
-    if (!(u > 1e-3)) return null; // kutu dışı (NaN) ya da düzlük
-    x -= (adim * dx) / u;
-    y -= (adim * dy) / u;
-    const i = Math.round(x), j = Math.round(y);
-    if (i < 0 || j < 0 || i >= z.NI || j >= z.NJ) return null;
-    const k = i + j * z.NI;
-    if (!z.gecerli[k] || z.sinif[k] !== t.medyanSinifi || Math.min(z.R[k], z.G[k], z.B[k]) >= t.temizEsigi) continue;
-    r.push(z.R[k]); g.push(z.G[k]); b.push(z.B[k]);
-    if (r.length >= t.yol.ornek) return [medyan(r), medyan(g), medyan(b)];
+/** UTM kutusunda (bir hücre payla) izni sıfırdan büyük hücre var mı */
+export function dagIzniVar(z: Readonly<DagIzgarasi>, eMin: number, nMin: number, eMax: number, nMax: number): boolean {
+  const i0 = Math.max(0, Math.floor((eMin - z.E0) / z.ar) - 1), i1 = Math.min(z.NI - 1, Math.ceil((eMax - z.E0) / z.ar) + 1);
+  const j0 = Math.max(0, Math.floor((nMin - z.N0) / z.ar) - 1), j1 = Math.min(z.NJ - 1, Math.ceil((nMax - z.N0) / z.ar) + 1);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (z.izin[i + j * z.NI] > 0) return true;
+  return false;
+}
+
+/** Karo başına gereken pay (piksel): genişletme + kenar yumuşatma ve ayrıntı ortalaması + medyan */
+export function dagPayi(t: Readonly<Pick<DagTablosu, 'ayar'>>, pikselM: number): number {
+  const a = t.ayar;
+  return a.genisletPx + Math.ceil(3 * a.yumusatPx) + Math.ceil((3 * a.ayrintiSigmaM) / pikselM) + 2;
+}
+
+export interface DuzeltmeGirdisi {
+  /** W × H × 3 ham RGB (yerinde düzeltilir) */
+  ham: Float32Array;
+  gecerli: Uint8Array;
+  W: number;
+  H: number;
+  /** 0. sütunun ve 0. satırın (kuzey) merkezi, piksel boyu (m) */
+  eSol: number;
+  nUst: number;
+  px: number;
+  /** sayılacak iç bölge [x0, x1) × [y0, y1) (pay hariç) */
+  ic: { x0: number; y0: number; x1: number; y1: number };
+}
+
+/** B adımları: piksel dizisini yerinde düzeltir. Sayılar: iç bölgede W > 0,5 olan piksel, w0 > 0,5 olan piksel. */
+export function dagDuzeltmesiUygula(g: DuzeltmeGirdisi, t: Readonly<DagTablosu>, z: Readonly<DagIzgarasi>): { duzeltilen: number; karli: number } {
+  const { ham, gecerli, W, H, eSol, nUst, px, ic } = g;
+  const N = W * H;
+  const iz = new Float32Array(N);
+  const cr = new Float32Array(N), cg = new Float32Array(N), cb = new Float32Array(N);
+  const w0 = new Float32Array(N);
+  const L = new Float32Array(N);
+  let izinVar = false;
+  for (let r = 0; r < H; r++) {
+    const n = nUst - r * px;
+    for (let p = 0; p < W; p++) {
+      const o = p + r * W;
+      const e = eSol + p * px;
+      iz[o] = izgaraBilineer(z, z.izin, e, n, 0);
+      if (iz[o] > 0) izinVar = true;
+      if (!gecerli[o]) continue;
+      cr[o] = izgaraBilineer(z, z.cR, e, n, 0);
+      cg[o] = izgaraBilineer(z, z.cG, e, n, 0);
+      cb[o] = izgaraBilineer(z, z.cB, e, n, 0);
+      const R = ham[o * 3], G = ham[o * 3 + 1], B = ham[o * 3 + 2];
+      L[o] = (R + G + B) / 3;
+      w0[o] = karMaskesi(t, R, G, B, cr[o], cg[o], cb[o]);
+    }
   }
-  return null;
+  if (!izinVar) return { duzeltilen: 0, karli: 0 };
+  const a = t.ayar;
+  const ws = gaussBulanik(enBuyukSuzgec(w0, W, H, a.genisletPx), W, H, a.yumusatPx);
+  const Lm = medyan3(L, W, H);
+  const sig = a.ayrintiSigmaM / px;
+  const wL = new Float32Array(N);
+  for (let o = 0; o < N; o++) wL[o] = w0[o] * Lm[o];
+  const pay = gaussBulanik(wL, W, H, sig);
+  const payda = gaussBulanik(w0, W, H, sig);
+  let duzeltilen = 0, karli = 0;
+  for (let o = 0; o < N; o++) {
+    if (w0[o] > 0.5) karli++;
+    const ww = Math.min(1, ws[o]) * iz[o];
+    if (!gecerli[o] || !(ww > 1e-4) || !(cr[o] > 0)) continue;
+    let d = 1;
+    if (payda[o] > 1e-3 && pay[o] > 0) {
+      d = Lm[o] / (pay[o] / payda[o]);
+      if (!(d >= a.ayrintiMin)) d = a.ayrintiMin;
+      else if (d > a.ayrintiMax) d = a.ayrintiMax;
+    }
+    const de = 1 + w0[o] * (d - 1);
+    ham[o * 3] = ham[o * 3] * (1 - ww) + cr[o] * de * ww;
+    ham[o * 3 + 1] = ham[o * 3 + 1] * (1 - ww) + cg[o] * de * ww;
+    ham[o * 3 + 2] = ham[o * 3 + 2] * (1 - ww) + cb[o] * de * ww;
+    if (ww > 0.5) {
+      const x = o % W, y = (o - x) / W;
+      if (x >= ic.x0 && x < ic.x1 && y >= ic.y0 && y < ic.y1) duzeltilen++;
+    }
+  }
+  return { duzeltilen, karli };
 }
 
 /** DEM pencerelerinden (nokta türü) bilineer yükseklik; kapsam dışıysa NaN */
@@ -196,141 +275,144 @@ export function s2Bilineer(p: Pencere, fx: number, fy: number, hedef: Float64Arr
   return true;
 }
 
+type Kutu = { eMin: number; nMin: number; eMax: number; nMax: number };
+
 /**
- * Tabloyu ve çözümleme ızgarasını çıkarır. s2: kutuyu kaplayan S2 karoları (katsayi düzeyinde okunur), wc: WorldCover,
- * dem: DEM karoları. Kutu UTM'de, aralikM ızgarasıyla (z=5 ızgarasına hizalı) örneklenir.
+ * A adımları: analiz ızgarası ve tablo. s2: analiz kutusunu kaplayan S2 karoları, wc: WorldCover (yalnız eşik
+ * kutusunda okunur), dem: DEM karoları, kural: kar kuralı.
  */
-export async function dagTablosuCikar(
-  s2: readonly KaroKaynagi[], wc: KaroKaynagi, dem: readonly KaroKaynagi[],
-  kutu: { eMin: number; nMin: number; eMax: number; nMax: number }, ayar = DAG_VARSAYILAN,
+export async function dagIzgarasiKur(
+  s2: readonly KaroKaynagi[], wc: KaroKaynagi, dem: readonly KaroKaynagi[], kutu: Kutu, esikKutu: Kutu, kural: KarKurali, ayar: DagAyari = DAG_AYAR,
 ): Promise<{ tablo: DagTablosu; izgara: DagIzgarasi }> {
   const ar = ayar.aralikM;
-  const I0 = Math.ceil((kutu.eMin - IZGARA.kokE) / ar);
-  const J0 = Math.ceil((kutu.nMin - IZGARA.kokN) / ar);
-  const NI = Math.floor((kutu.eMax - IZGARA.kokE) / ar) - I0 + 1;
-  const NJ = Math.floor((kutu.nMax - IZGARA.kokN) / ar) - J0 + 1;
+  const I0 = Math.floor((kutu.eMin - IZGARA.kokE) / ar);
+  const J0 = Math.floor((kutu.nMin - IZGARA.kokN) / ar);
+  const NI = Math.ceil((kutu.eMax - IZGARA.kokE) / ar) - I0 + 1;
+  const NJ = Math.ceil((kutu.nMax - IZGARA.kokN) / ar) - J0 + 1;
   const N = NI * NJ;
   const E0 = IZGARA.kokE + I0 * ar, N0 = IZGARA.kokN + J0 * ar;
   const cog = new CografiIzgara(E0, N0, ar, NI, NJ, 16);
   const geo = utmKutusuCografi(E0 - ar, N0 - ar, E0 + NI * ar, N0 + NJ * ar);
   const dbpS2 = s2[0].dereceBasinaPiksel / ayar.s2Katsayi;
-  const s2p = await pencereOku(s2, ayar.s2Katsayi, kutuPikselAraligi(geo.bMin, geo.enMin, geo.bMax, geo.enMax, dbpS2, false, 3), [0, 1, 2], Uint16Array);
-  const wcp = await pencereOku([wc], 1, kutuPikselAraligi(geo.bMin, geo.enMin, geo.bMax, geo.enMax, wc.dereceBasinaPiksel, false, 2), [0], Uint8Array);
-  const demp = await demPencereleri(dem, geo);
+  let s2p: Pencere | null = await pencereOku(s2, ayar.s2Katsayi, kutuPikselAraligi(geo.bMin, geo.enMin, geo.bMax, geo.enMax, dbpS2, false, 3), [0, 1, 2], Uint16Array);
+  const geoE = utmKutusuCografi(esikKutu.eMin, esikKutu.nMin, esikKutu.eMax, esikKutu.nMax);
+  let wcp: Pencere | null = await pencereOku([wc], 1, kutuPikselAraligi(geoE.bMin, geoE.enMin, geoE.bMax, geoE.enMax, wc.dereceBasinaPiksel, false, 2), [0], Uint8Array);
+  let demp: Pencere[] | null = await demPencereleri(dem, geo);
 
   const z: DagIzgarasi = {
     E0, N0, ar, NI, NJ,
-    h: new Float64Array(N), R: new Float32Array(N), G: new Float32Array(N), B: new Float32Array(N),
-    sinif: new Uint8Array(N), gecerli: new Uint8Array(N),
+    h: new Float32Array(N).fill(NaN), R: new Float32Array(N), G: new Float32Array(N), B: new Float32Array(N),
+    cR: new Float32Array(N), cG: new Float32Array(N), cB: new Float32Array(N), izin: new Float32Array(N), kar: new Float32Array(N),
   };
+  const gecerli = new Uint8Array(N);
   const t = new Float64Array(2);
   const rgb = new Float64Array(3);
+  const alcak: number[] = [];
   for (let J = 0; J < NJ; J++) {
+    const n = N0 + J * ar;
+    const esikSatiri = n >= esikKutu.nMin && n <= esikKutu.nMax;
     for (let I = 0; I < NI; I++) {
       const o = I + J * NI;
       cog.cografi(I, J, t);
       z.h[o] = demYuksekligi(demp, t[0], t[1]);
-      const ix = enYakinIndis(wcp, pikselX(t[1], wcp.dbp, false), pikselY(t[0], wcp.dbp, false));
-      z.sinif[o] = ix >= 0 ? (wcp.bantlar[0] as Uint8Array)[ix] : 0;
-      if (s2Bilineer(s2p, pikselX(t[1], dbpS2, false), pikselY(t[0], dbpS2, false), rgb) && Number.isFinite(z.h[o])) {
+      if (s2Bilineer(s2p, pikselX(t[1], dbpS2, false), pikselY(t[0], dbpS2, false), rgb)) {
         z.R[o] = rgb[0]; z.G[o] = rgb[1]; z.B[o] = rgb[2];
-        z.gecerli[o] = 1;
+        gecerli[o] = 1;
+      }
+      const e = E0 + I * ar;
+      if (esikSatiri && e >= esikKutu.eMin && e <= esikKutu.eMax && gecerli[o] && z.h[o] < ayar.hReferansM) {
+        const ix = enYakinIndis(wcp, pikselX(t[1], wcp.dbp, false), pikselY(t[0], wcp.dbp, false));
+        if (ix >= 0 && (wcp.bantlar[0] as Uint8Array)[ix] === ayar.medyanSinifi) alcak.push(Math.min(rgb[0], rgb[1], rgb[2]));
       }
     }
   }
-  const { h, R, G, B, sinif, gecerli } = z;
-  // bakı ve eğim (merkezî fark)
-  const baki = new Float32Array(N).fill(NaN);
-  for (let J = 1; J < NJ - 1; J++) {
-    for (let I = 1; I < NI - 1; I++) {
-      const o = I + J * NI;
-      baki[o] = bakiVeEgim((h[o + 1] - h[o - 1]) / (2 * ar), (h[o + NI] - h[o - NI]) / (2 * ar)).baki;
-    }
-  }
-  const minRgb = (o: number) => Math.min(R[o], G[o], B[o]);
-
-  // eşikler: alçaktaki 60 piksellerinin min(RGB) dağılımı
-  const alcak: number[] = [];
-  for (let o = 0; o < N; o++) if (gecerli[o] && sinif[o] === ayar.medyanSinifi && h[o] < ayar.hReferansM) alcak.push(minRgb(o));
+  s2p = null; wcp = null; demp = null; // büyük pencereler bırakılır
+  const { h, R, G, B } = z;
   alcak.sort((a, b) => a - b);
-  if (alcak.length < 1000) throw new Error(`dağ düzeltmesi: alçakta yalnız ${alcak.length} çıplak piksel`);
-  const esikler = {
+  if (alcak.length < 1000) throw new Error(`dağ düzeltmesi: eşik kutusunda yalnız ${alcak.length} alçak çıplak hücre`);
+  const esikler: Esikler = {
     doymaEsigi: Math.round(yuzdelikSirali(alcak, ayar.yuzdelik)),
     maviEsigi: Math.round(yuzdelikSirali(alcak, ayar.maviYuzdelik)),
     temizEsigi: Math.round(yuzdelikSirali(alcak, ayar.temizYuzdelik)),
-    haricSiniflar: ayar.haricSiniflar,
   };
-  const doymus = (o: number) => doymusMu(esikler, R[o], G[o], B[o]);
 
-  const dilimOf = (b: number) => Math.floor(((b + 180 / DILIM) % 360) / (360 / DILIM));
-  const doymusH: number[][] = Array.from({ length: DILIM }, () => []);
-  const tumDoymusH: number[] = [];
-  const sinifDoyma: Record<string, { doymus: number; toplam: number }> = {};
-  for (let o = 0; o < N; o++) {
-    if (!gecerli[o] || h[o] < ayar.hReferansM) continue;
-    const d = doymus(o);
-    const s = String(sinif[o]);
-    sinifDoyma[s] ??= { doymus: 0, toplam: 0 };
-    sinifDoyma[s].toplam++;
-    if (d) sinifDoyma[s].doymus++;
-    if (d && duzeltilenSinif(esikler, sinif[o]) && Number.isFinite(baki[o])) {
-      doymusH[dilimOf(baki[o])].push(h[o]);
-      tumDoymusH.push(h[o]);
+  // kar kuralı ve izin
+  for (let J = 1; J < NJ - 1; J++) {
+    for (let I = 1; I < NI - 1; I++) {
+      const o = I + J * NI;
+      if (!Number.isFinite(h[o])) continue;
+      const dE = (h[o + 1] - h[o - 1]) / (2 * ar);
+      const dN = (h[o + NI] - h[o - NI]) / (2 * ar);
+      if (!Number.isFinite(dE) || !Number.isFinite(dN)) continue;
+      const ek = egimVeKuzeylik(dE, dN);
+      z.kar[o] = karYumusak(kural, h[o], ek.egim, ek.kuzeylik);
+      z.izin[o] = smoothstep(ayar.hReferansM - ayar.hGecisM / 2, ayar.hReferansM + ayar.hGecisM / 2, h[o]) * (1 - smoothstep(ayar.tutA, ayar.tutB, z.kar[o]));
     }
   }
-  tumDoymusH.sort((a, b) => a - b);
-  const genelHAlt = tumDoymusH.length ? yuzdelikSirali(tumDoymusH, 5) : null;
+  // kar ucu
+  const kr: number[] = [], kg: number[] = [], kb: number[] = [];
+  for (let o = 0; o < N; o++) {
+    if (gecerli[o] && z.kar[o] >= ayar.karUcuKurali && doymusMu(esikler, R[o], G[o], B[o])) { kr.push(R[o]); kg.push(G[o]); kb.push(B[o]); }
+  }
+  if (kr.length < 50) throw new Error(`dağ düzeltmesi: kar ucu için yalnız ${kr.length} hücre`);
+  const karUcu: [number, number, number] = [Math.round(medyan(kr)), Math.round(medyan(kg)), Math.round(medyan(kb))];
+  const tabloAra = { ...esikler, karUcu, ayar };
 
-  const adaylar = (s: number | null, alt: number, ust: number) => {
-    const r: number[] = [], g: number[] = [], b: number[] = [];
-    for (let o = 0; o < N; o++) {
-      if (!gecerli[o] || sinif[o] !== ayar.medyanSinifi || doymus(o)) continue;
-      if (h[o] < alt || h[o] >= ust || !Number.isFinite(baki[o])) continue;
-      if (s !== null && dilimOf(baki[o]) !== s) continue;
-      r.push(R[o]); g.push(G[o]); b.push(B[o]);
-    }
-    return { r, g, b };
-  };
-  const med = (a: { r: number[]; g: number[]; b: number[] }): [number, number, number] => [Math.round(medyan(a.r)), Math.round(medyan(a.g)), Math.round(medyan(a.b))];
+  // temiz renk alanı: yinelemeli maske, Gauss ağırlıklı ortalama, itme-çekme
+  let maske = new Float32Array(N);
+  for (let o = 0; o < N; o++) {
+    if (!gecerli[o]) continue;
+    const m = Math.min(R[o], G[o], B[o]);
+    if (doymusMu(esikler, R[o], G[o], B[o]) || (B[o] >= 0.9 * R[o] && m >= esikler.temizEsigi)) maske[o] = 1;
+  }
+  const sig = ayar.temizSigmaM / ar;
+  const turlar: { karliHucre: number }[] = [];
+  for (let tur = 0; ; tur++) {
+    const gen = enBuyukSuzgec(maske, NI, NJ, 1);
+    const ag = new Float32Array(N);
+    for (let o = 0; o < N; o++) ag[o] = gecerli[o] ? 1 - Math.min(1, gen[o]) : 0;
+    const tp = [R, G, B].map((k) => {
+      const d = new Float32Array(N);
+      for (let o = 0; o < N; o++) d[o] = k[o] * ag[o];
+      return gaussBulanik(d, NI, NJ, sig);
+    });
+    const c = itCek(tp, gaussBulanik(ag, NI, NJ, sig), NI, NJ, ayar.tamDoluluk);
+    z.cR = c[0]; z.cG = c[1]; z.cB = c[2];
+    let say = 0;
+    for (let o = 0; o < N; o++) if (maske[o] > 0.5) say++;
+    turlar.push({ karliHucre: say });
+    if (tur >= ayar.yineleme) break;
+    maske = new Float32Array(N);
+    for (let o = 0; o < N; o++) if (gecerli[o]) maske[o] = karMaskesi(tabloAra, R[o], G[o], B[o], z.cR[o], z.cG[o], z.cB[o]);
+  }
 
-  const genelAlt = genelHAlt ?? ayar.hReferansM + ayar.bantM;
-  const genel = adaylar(null, genelAlt - 2 * ayar.bantM, genelAlt);
-  if (genel.r.length < ayar.enAzOrnek) throw new Error(`dağ düzeltmesi: genel alt bantta yalnız ${genel.r.length} örnek`);
-  const genelMedyan = med(genel);
-  const dilimler: DagDilimi[] = [];
-  for (let s = 0; s < DILIM; s++) {
-    const hs = doymusH[s].sort((a, b) => a - b);
-    const hAlt = hs.length >= 50 ? yuzdelikSirali(hs, 5) : genelHAlt;
-    let dilim: DagDilimi | null = null;
-    if (hAlt !== null) {
-      for (const [bant, kaynak] of [[ayar.bantM, 'dilim'], [2 * ayar.bantM, 'genis-bant']] as const) {
-        const a = adaylar(s, hAlt - bant, hAlt);
-        if (a.r.length >= ayar.enAzOrnek) {
-          dilim = { merkezDerece: s * (360 / DILIM), hAltM: Math.round(hAlt), bantM: bant, ornek: a.r.length, medyan: med(a), kaynak };
-          break;
-        }
-      }
+  let izinli = 0, tutulan = 0, karliIzinli = 0;
+  for (let o = 0; o < N; o++) {
+    if (z.izin[o] > 0.5) {
+      izinli++;
+      if (maske[o] > 0.5) karliIzinli++;
     }
-    dilimler.push(dilim ?? { merkezDerece: s * (360 / DILIM), hAltM: hAlt === null ? null : Math.round(hAlt), bantM: 2 * ayar.bantM, ornek: genel.r.length, medyan: genelMedyan, kaynak: 'genel' });
+    if (z.kar[o] >= ayar.tutA && Number.isFinite(h[o]) && h[o] >= ayar.hReferansM) tutulan++;
   }
   const tablo: DagTablosu = {
     ...esikler,
-    hReferansM: ayar.hReferansM,
-    medyanSinifi: ayar.medyanSinifi,
-    yol: { adimM: ayar.yolAdimM, enCokM: ayar.yolEnCokM, ornek: ayar.yolOrnek },
-    dilimler,
-    genelMedyan,
-    cozumlemeKutusu: { ...kutu, aralikM: ar, s2Katsayi: ayar.s2Katsayi },
+    karUcu,
+    kural,
+    ayar,
+    analizKutusu: { eMin: E0, nMin: N0, eMax: E0 + (NI - 1) * ar, nMax: N0 + (NJ - 1) * ar },
+    esikKutusu: esikKutu,
     istatistik: {
-      ornek: N,
+      hucre: N,
+      izgara: [NI, NJ],
       gecerli: gecerli.reduce((a, b) => a + b, 0),
-      alcakCiplakOrnek: alcak.length,
-      alcakCiplakMinRgbYuzdelik: { p50: Math.round(yuzdelikSirali(alcak, 50)), p99: esikler.maviEsigi, p999: esikler.doymaEsigi },
-      hReferansUstuSinifDoymasi: sinifDoyma,
-      duzeltilecekOrnek: tumDoymusH.length,
-      duzeltilecekYukseklik: tumDoymusH.length ? { p5: Math.round(yuzdelikSirali(tumDoymusH, 5)), p50: Math.round(yuzdelikSirali(tumDoymusH, 50)), p95: Math.round(yuzdelikSirali(tumDoymusH, 95)) } : null,
-      genelAltBant: [Math.round(genelAlt - 2 * ayar.bantM), Math.round(genelAlt)],
-      genelOrnek: genel.r.length,
+      demli: h.reduce((a, v) => a + (Number.isFinite(v) ? 1 : 0), 0),
+      alcakCiplakHucre: alcak.length,
+      alcakCiplakMinRgbYuzdelik: { p50: Math.round(yuzdelikSirali(alcak, 50)), p90: esikler.temizEsigi, p99: esikler.maviEsigi, p999: esikler.doymaEsigi },
+      karUcuHucre: kr.length,
+      maskeTurlari: turlar,
+      izinliHucre: izinli,
+      izinliKarliHucre: karliIzinli,
+      karKuralinaBirakilanHucre: tutulan,
     },
   };
   return { tablo, izgara: z };

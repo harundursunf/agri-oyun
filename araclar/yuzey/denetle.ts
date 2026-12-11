@@ -124,6 +124,23 @@ async function ortuDenetle(): Promise<void> {
     }
     const r = iou(tahmin, maske);
     ekle({ ad: 'kar kuralının WorldCover 70 maskesine IoU\'su (zirve 8 × 8 km, yeniden hesap)', gecti: r.iou >= 0.5, deger: { iou: Math.round(r.iou * 1000) / 1000, kesisim: r.kesisim, birlesim: r.birlesim }, esik: 0.5 });
+    // duyarlılık: örnekleme (10 m) ve parametre oynamaları; hepsi ≥ 0,5 olmalı (IoU tavanı WorldCover 70 maskesinin
+    // zirvedeki parçalılığından: dört parametreli kural ailesinin bu veride en iyisi ≈ 0,54)
+    const v10 = await karVerisiTopla(wc.raster, dem.map((d) => d.raster), 10, 2);
+    const kume = (veri: typeof o, k: KarKurali) => {
+      const t = new Uint8Array(veri.h.length), m = new Uint8Array(veri.h.length);
+      for (let i = 0; i < veri.h.length; i++) {
+        t[i] = karIkili(k, veri.h[i], veri.egim[i], veri.kuzeylik[i]) ? 1 : 0;
+        m[i] = veri.oran[i] >= 0.5 ? 1 : 0;
+      }
+      return Math.round(iou(t, m).iou * 1000) / 1000;
+    };
+    const oynama: Record<string, number> = { '10 m örnekleme': kume(v10.ornekler, kar) };
+    for (const [ad, d] of [['altSinirM', 50], ['kuzeyFarkM', 50], ['enDikEgimDerece', 2.5]] as const) {
+      for (const isaret of [-1, 1]) oynama[`${ad} ${isaret > 0 ? '+' : '−'}${d}`] = kume(o, { ...kar, [ad]: kar[ad] + isaret * d });
+    }
+    const enKucuk = Math.min(...Object.values(oynama));
+    ekle({ ad: 'kar kuralı IoU duyarlılığı (10 m örnekleme; altSınır ±50 m, kuzeyFark ±50 m, enDikEğim ±2,5°)', gecti: enKucuk >= 0.5, deger: { enKucuk, oynama }, esik: 'hepsi ≥ 0,5' });
   }
 }
 
@@ -205,7 +222,12 @@ async function dokuDenetle(): Promise<void> {
 }
 
 async function gokDenetle(): Promise<void> {
-  const g = jsonOku<{ dosyalar: Record<string, { dosya: string; sha256: string }>; gunes: { yukseklikDerece: number; azimutDerece: number; cozunurlukler: Record<string, { kaynakPiksel?: { x: number; y: number } }> } }>(path.join(KATMAN_KLASORU.gok, 'gok.json'));
+  const g = jsonOku<{
+    dosyalar: Record<string, { dosya: string; sha256: string }>;
+    gunes: { yukseklikDerece: number; azimutDerece: number; cozunurlukler: Record<string, { kaynakPiksel?: { x: number; y: number; parlaklik: number } }> };
+    gunessiz?: { dosyalar: Record<string, { dosya: string; sha256: string; kalanEnParlak: number }>; maskeAciDerece: number };
+    hedef: { ogleYuksekligiDerece: Record<string, number> };
+  }>(path.join(KATMAN_KLASORU.gok, 'gok.json'));
   let hata = 0;
   for (const r of ['1k', '2k']) {
     const f = g.dosyalar[r];
@@ -216,6 +238,18 @@ async function gokDenetle(): Promise<void> {
   const gn = g.gunes;
   const tamam = gn && gn.yukseklikDerece > 0 && gn.yukseklikDerece <= 90 && gn.azimutDerece >= 0 && gn.azimutDerece < 360 && !!gn.cozunurlukler?.['2k']?.kaynakPiksel;
   ekle({ ad: 'gok.json: güneşin azimut ve yüksekliği (derece) ve kaynak pikseli', gecti: !!tamam, deger: { yukseklikDerece: gn?.yukseklikDerece, azimutDerece: gn?.azimutDerece, kaynakPiksel: gn?.cozunurlukler?.['2k']?.kaynakPiksel } });
+  // EK: yaz öğlesi, yüksek güneş (Haziran–Ağustos öğle yüksekliği aralığı ± 1°)
+  const hedefler = Object.values(g.hedef?.ogleYuksekligiDerece ?? {});
+  const alt = Math.min(...hedefler) - 1, ust = Math.max(...hedefler) + 1;
+  ekle({ ad: 'gök: HDRI güneşi Doğubayazıt yaz öğlesi yüksekliğinde', gecti: hedefler.length > 0 && gn.yukseklikDerece >= alt && gn.yukseklikDerece <= ust, deger: { yukseklikDerece: gn.yukseklikDerece, hedef: g.hedef?.ogleYuksekligiDerece }, esik: `${Math.round(alt * 10) / 10}–${Math.round(ust * 10) / 10}°` });
+  let gHata = 0;
+  const tepe = gn?.cozunurlukler?.['2k']?.kaynakPiksel?.parlaklik ?? 0;
+  for (const r of ['1k', '2k']) {
+    const f = g.gunessiz?.dosyalar[r];
+    const yol = f ? path.join(KATMAN_KLASORU.gok, f.dosya) : '';
+    if (!f || !fs.existsSync(yol) || baytSha256(fs.readFileSync(yol)) !== f.sha256 || !(f.kalanEnParlak < 0.01 * tepe)) gHata++;
+  }
+  ekle({ ad: 'gök: güneşsiz sürüm (1k, 2k) var, güneş silinmiş (kalan en parlak < özgün güneşin %1\'i)', gecti: gHata === 0, deger: { hata: gHata, maskeAciDerece: g.gunessiz?.maskeAciDerece, kalan: Object.fromEntries(Object.entries(g.gunessiz?.dosyalar ?? {}).map(([r, f]) => [r, f.kalanEnParlak])), ozgunTepe: tepe } });
 }
 
 async function raporDenetle(): Promise<void> {

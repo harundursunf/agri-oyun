@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ONBELLEK } from '../yollar.ts';
 import { jsonYaz, kaynaklariOku, YUZEY_CIKTI } from './arac.ts';
-import { gunesBul, hdrCoz, parlaklik, uvYonu, type HdrGoruntusu } from './gok.ts';
+import { gunesBul, hdrCoz, hdrOnizleme, parlaklik, uvYonu } from './gok.ts';
 import { dosyaIndir, jsonGetir } from './indir.ts';
 import { boyutla, panoYaz } from './onizleme.ts';
 
@@ -21,26 +21,6 @@ const kok = path.join(ONBELLEK, k.polyhaven.onbellek);
 const liste = await jsonGetir<Record<string, { name: string; tags?: string[]; date_taken?: number }>>(`${api}/assets?t=hdris`, path.join(kok, 'api', 'hdris.json'));
 const adlar = Object.keys(liste).filter((a) => a.endsWith('_puresky')).sort();
 console.log(`${adlar.length} pure sky HDRI`);
-
-/** Gökyüzü önizlemesi: gök (yükseklik > 5°) parlaklık medyanı 0,18'e pozlanır, Reinhard, sRGB */
-function onizleme(g: Readonly<HdrGoruntusu>): Uint8Array {
-  const L: number[] = [];
-  for (let y = 0; y < Math.floor(g.yukseklik * 0.47); y += 2) {
-    for (let x = 0; x < g.genislik; x += 4) {
-      const i = (x + y * g.genislik) * 3;
-      L.push(parlaklik(g.veri[i], g.veri[i + 1], g.veri[i + 2]));
-    }
-  }
-  L.sort((a, b) => a - b);
-  const pozlama = 0.18 / Math.max(1e-6, L[Math.floor(L.length / 2)]);
-  const srgb = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
-  const c = new Uint8Array(g.genislik * g.yukseklik * 3);
-  for (let i = 0; i < c.length; i++) {
-    const v = g.veri[i] * pozlama;
-    c[i] = Math.round(255 * Math.min(1, srgb(v / (1 + v))));
-  }
-  return c;
-}
 
 const sonuc: { ad: string; yukseklikDerece: number; azimutDerece: number; tepeParlaklik: number; gokMedyani: number; diskPiksel: number }[] = [];
 const goruntuler = new Map<string, Uint8Array>();
@@ -59,7 +39,7 @@ for (const ad of adlar) {
     ust.sort((a, b) => a - b);
     const r = { ad, yukseklikDerece: Math.round(m.yukseklikDerece * 100) / 100, azimutDerece: Math.round(m.azimutDerece * 100) / 100, tepeParlaklik: Math.round(gb.parlaklik), gokMedyani: Math.round(ust[Math.floor(ust.length / 2)] * 1000) / 1000, diskPiksel: gb.diskPiksel };
     sonuc.push(r);
-    if (r.yukseklikDerece >= 50) goruntuler.set(ad, onizleme(g));
+    if (r.yukseklikDerece >= 50) goruntuler.set(ad, hdrOnizleme(g).rgb);
     console.log(`${ad}: güneş ${r.yukseklikDerece}°, tepe ${r.tepeParlaklik}, gök medyanı ${r.gokMedyani}`);
     fs.rmSync(yol);
   } catch (h) {
