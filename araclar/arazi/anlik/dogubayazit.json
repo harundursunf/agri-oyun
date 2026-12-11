@@ -109,10 +109,10 @@
     "h": 1936.4
   },
   "baslangic": {
-    "e": 424921.799,
-    "n": 4374459.247,
-    "h": 1909.916,
-    "yon": 0.474456
+    "e": 425201.973,
+    "n": 4374817.28,
+    "h": 1936.153,
+    "yon": 5.579834
   },
   "gorusYaricapi": 56000,
   "tetikler": [
@@ -187,14 +187,14 @@
     },
     "karakter": {
       "konum": {
-        "e": 424919.743,
-        "n": 4374455.244,
-        "h": 1912.116
+        "e": 425204.883,
+        "n": 4374813.848,
+        "h": 1938.353
       },
       "hedef": {
-        "e": 424926.368,
-        "n": 4374468.142,
-        "h": 1911.952
+        "e": 425195.505,
+        "n": 4374824.907,
+        "h": 1938.06
       }
     }
   },
@@ -340,9 +340,9 @@
     }
   ],
   "uretim": {
-    "tarih": "2026-12-10",
+    "tarih": "2026-12-11",
     "arac": "araclar/arazi/uret.ts",
-    "gitSha": "7046022cb9d3cf7c767d93ff171a50131f8930c9",
+    "gitSha": "f1d64b9838a0d46ecf9a3fe6c4118936a94856f2",
     "girdiler": [
       {
         "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N38_00_E043_00_DEM.tif",
@@ -381,12 +381,12 @@
       },
       {
         "url": "git:araclar/veri/bolgeler.json",
-        "sha256": "adb45c216b3b28b1f2fe0e8cdd49aa47f23cc48cb770703ec98f048e804e136e",
+        "sha256": "77130cf92bafd5c496ebc03e618f0a9cf173cd919c8d8b5d49034fb919d63c68",
         "lisans": "proje verisi"
       },
       {
         "url": "git:araclar/veri/saray-olculer.json",
-        "sha256": "7606b49703502e5a8fe2d52a537342ec24ba04db70fc56616a22a4fd03e79875",
+        "sha256": "b355606e16367545fad866b218e415959a1efbac34076d0a8d209237daaafbe3",
         "lisans": "proje verisi"
       },
       {
