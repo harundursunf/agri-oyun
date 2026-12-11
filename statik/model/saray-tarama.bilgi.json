@@ -1,0 +1,105 @@
+{
+  "lisans": [
+    {
+      "id": "funes",
+      "metin": "İshak Paşa Sarayı fotogrametri modeli: Huan Xu, Yixuan Xie (funes.world), CC BY-NC 4.0 — ticari olmayan kullanım"
+    },
+    {
+      "id": "isleme",
+      "metin": "Hizalama, kesme, kar temizleme: proje içi (blender/saray_tarama.py)"
+    }
+  ],
+  "hizalama": {
+    "rms_m": 0.79,
+    "icp_nokta": 245,
+    "olcek": 8.3671,
+    "donus_derece": -44.48,
+    "oteleme_xy": [
+      -70.327,
+      -4.361
+    ],
+    "z_kayma_m": 5.73
+  },
+  "olcu": {
+    "kesilen_ucgen": 34784,
+    "ham_ucgen": 100000,
+    "uzun_eksen_m": 131.07,
+    "kapi_genislik_m": 11.89,
+    "minare_tepe": [
+      -81.02,
+      19.4,
+      30.28
+    ],
+    "kapi_yeri": [
+      0.06,
+      0
+    ]
+  },
+  "kar_temizleme": {
+    "olcut": "sRGB L>0.58, sat<0.22, B>=0.94R",
+    "kar_yuzde": 13.01
+  },
+  "ucgen": 35000,
+  "glb_bayt": 13018192,
+  "carp": [
+    "carp_kapi_guney",
+    "carp_kapi_kuzey",
+    "carp_kapi_ust",
+    "carp_dogu_guney",
+    "carp_dogu_kuzey",
+    "carp_guney_dogu",
+    "carp_guney_capraz_1",
+    "carp_guney_capraz_2",
+    "carp_guney_uc",
+    "carp_harem_guney",
+    "carp_harem_bati",
+    "carp_kuzey_bati",
+    "carp_kuzey_orta",
+    "carp_kuzey_dogu",
+    "carp_cami_kubbe",
+    "carp_selamlik_orta",
+    "carp_harem_ic",
+    "carp_avlular_bolme"
+  ],
+  "gorseller": [
+    "ust_osm_ham.png",
+    "027_tarama.png",
+    "037_tarama.png",
+    "079_tarama.png"
+  ],
+  "sikistirma": {
+    "arac": "gltf-transform 4.5.1 optimize",
+    "ayar": {
+      "meshopt": true,
+      "doku_en_cok": 4096,
+      "normal_en_cok": 2048,
+      "sadelestirme": false
+    },
+    "on_islem": {
+      "doku_temizle": {},
+      "deriye_isle": {},
+      "doku_rengi": []
+    },
+    "dosyalar": {
+      "webp": {
+        "dosya": "saray-tarama.glb",
+        "bayt": 2687400,
+        "doku_bayt": 2390530,
+        "ucgen": 34784,
+        "cizim": 1,
+        "gpu_doku_mb": 111.85,
+        "dogrulayici": {
+          "hata": 0,
+          "uyari": 1
+        }
+      }
+    }
+  },
+  "ad": "İshak Paşa Sarayı fotogrametri taraması (Funes), OSM’ye hizalı, kesilmiş, karı temizlenmiş",
+  "uretim": {
+    "betik": "blender/saray_tarama.py",
+    "dal": "gemini/saray-tarama",
+    "commit": "bf37e07",
+    "kosu": 48854795422
+  }
+}

@@ -24,7 +24,7 @@ export interface BolgeKaydi {
     id: string; osm?: string; model: string; durum: YapiYerlesimi['durum'];
     taban: { kaynak: string; en?: number; boy?: number };
     /** "giris": konum tetiğin OSM giriş düğümü, yön yonDerece (ızgara azimutu, derece). Yoksa saray platformu. */
-    yerlesim?: 'giris'; yonDerece?: number; zemin?: boolean;
+    yerlesim?: 'giris'; yonDerece?: number; zemin?: boolean; gizli?: boolean;
     /** Ana giriş düğümünden yonDerece (ızgara azimutu) doğrultusunda geriM içeriden ötesi çizilmez (YapiYerlesimi.kes) */
     kes?: { geriM: number; yonDerece: number }[];
   }[];
@@ -139,6 +139,7 @@ export function bolgeKur(g: BolgeGirdisi): { bolge: BolgeTanimi; rapor: BolgeRap
       taban: { en: g.taban[1], boy: g.taban[0] },
       olcuKaynagi: y0.taban.kaynak,
       durum: y0.durum,
+      ...(y0.gizli ? { gizli: true } : {}),
     },
   ];
   // Kesme: eski kaba modelin birebir parçaların altında kalan ucu çizilmez
