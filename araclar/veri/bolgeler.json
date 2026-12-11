@@ -166,6 +166,19 @@
           },
           "not": "Saray birebir modelinin 3. adımı: güney cephe (Gemini, blender/saray_guney_cephe.py). Çerçeve kapıyla aynı.",
           "durum": "taslak"
+        },
+        {
+          "id": "saray-cevre-meydan",
+          "yerlesim": "giris",
+          "model": "model/saray-cevre-meydan.glb",
+          "yonDerece": 205.854,
+          "taban": {
+            "en": 200,
+            "boy": 200,
+            "kaynak": "OSM (otopark, yollar) ve belgeler/saray/cevre-yukseklik.json"
+          },
+          "not": "Saray çevresi 1. adım: kapı önü meydan, otopark, yollar, direkler (Gemini, blender/saray_cevre_meydan.py). Yükseklik haritası oyunun arazisinden (araclar/saray-cevre/yukseklik.ts).",
+          "durum": "taslak"
         }
       ],
       "testKameralari": {
