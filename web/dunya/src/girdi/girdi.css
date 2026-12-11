@@ -1,0 +1,54 @@
+/* P5 girdi arayüzü: dokunmatik çubuk ve "yan çevir" uyarısı.
+   TASARIM.md kaçınılacaklar: geçiş rengi, buzlu cam, bulanık gölge, emoji, hazır ikon yok.
+   Renkler sayfanın düz tonlarından (#1c1b19 mürekkep zemin, #ece7df krem) ve kök boya devetüyü (#c9a06e). */
+
+#arayuz > .p5-cubuk,
+#arayuz > .p5-cubuk-topuz {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  box-sizing: border-box;
+  will-change: transform;
+}
+
+#arayuz > .p5-cubuk {
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 1.5px solid rgba(236, 231, 223, 0.55);
+  background: rgba(28, 27, 25, 0.16);
+}
+
+#arayuz > .p5-cubuk-topuz {
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  background: rgba(236, 231, 223, 0.78);
+  border: 1.5px solid rgba(28, 27, 25, 0.5);
+}
+
+#arayuz > .p5-cubuk-topuz[data-kos] {
+  background: rgba(201, 160, 110, 0.92);
+}
+
+#arayuz > .p5-yan-cevir {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: #1c1b19;
+  border-top: 1px solid #4a453e;
+  color: #ece7df;
+  font-size: 14px;
+  text-align: left;
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  #arayuz > .p5-yan-cevir { display: block; }
+}
