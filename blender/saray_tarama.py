@@ -243,6 +243,31 @@ def tarama_kes_ve_olcmek(wverts, faces, pay_m=1.5):
             nvi.append(v_map[idx])
         yeni_f.append((tuple(nvi), ti))
 
+    # Bağlı bileşen süzgeci: havada yüzen tekil üçgen kırıntılarını atar (en büyük bileşeni tut)
+    v_to_faces = [[] for _ in range(len(yeni_v))]
+    for fi, (nvi, _) in enumerate(yeni_f):
+        for vi_idx in nvi:
+            v_to_faces[vi_idx].append(fi)
+    vis_f = [False] * len(yeni_f)
+    en_buyuk_f = []
+    for start_f in range(len(yeni_f)):
+        if vis_f[start_f]:
+            continue
+        q = deque([start_f])
+        vis_f[start_f] = True
+        comp = []
+        while q:
+            cf = q.popleft()
+            comp.append(cf)
+            for vi_idx in yeni_f[cf][0]:
+                for nf in v_to_faces[vi_idx]:
+                    if not vis_f[nf]:
+                        vis_f[nf] = True
+                        q.append(nf)
+        if len(comp) > len(en_buyuk_f):
+            en_buyuk_f = comp
+    yeni_f = [yeni_f[fi] for fi in en_buyuk_f]
+
     # Ölçü denetimi: uzun eksen, kapı genişliği, minare tepesi
     xs = [v[0] for v in yeni_v]
     uzun_eksen = max(xs) - min(xs)
@@ -345,9 +370,69 @@ def blender_calistir():
     p = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED')
 
     temiz_diff = os.path.join(CIKTI, 'tarama_diff_4k.jpg')
-    # Renk dokusunu 4096'ya indir (kar temizleme varsa sonraki koşuda burada üretilir)
+    # Renk dokusunu 4096'ya indir + kar temizleme (inpainting)
     img_d = bpy.data.images.load(diff_yol)
     img_d.scale(4096, 4096)
+
+    import numpy as np
+    arr = np.array(img_d.pixels[:], dtype=np.float32).reshape(4096, 4096, 4)
+    # 1024x1024 üzerinde hızlı kar maskesi ve komşu difüzyonu (inpainting)
+    small = arr[::4, ::4, :3].copy()
+    L = 0.2126 * small[:, :, 0] + 0.7152 * small[:, :, 1] + 0.0722 * small[:, :, 2]
+    mx = np.maximum(np.maximum(small[:, :, 0], small[:, :, 1]), small[:, :, 2])
+    mn = np.minimum(np.minimum(small[:, :, 0], small[:, :, 1]), small[:, :, 2])
+    sat = np.where(mx > 1e-4, (mx - mn) / np.maximum(mx, 1e-4), 0.0)
+    kar_mask_s = (L > 0.75) & (sat < 0.14)
+    kar_yuzde = float(np.mean(kar_mask_s) * 100.0)
+    yaz(f'Kar maskesi (L>0.75, sat<0.14): %{kar_yuzde:.2f}')
+
+    # Öncesi/sonrası küçük doku önizlemesi kaydet
+    oncesi = bpy.data.images.new('kar_oncesi', 1024, 1024)
+    o_rgba = np.ones((1024, 1024, 4), dtype=np.float32)
+    o_rgba[:, :, :3] = small
+    oncesi.pixels.foreach_set(o_rgba.ravel())
+    oncesi.filepath_raw = os.path.join(GORSEL, 'kar_doku_oncesi.png')
+    oncesi.file_format = 'PNG'
+    oncesi.save()
+
+    dolgu = small.copy()
+    bilinen = ~kar_mask_s
+    for _ in range(48):
+        if np.all(bilinen):
+            break
+        # 4-komşudan bilinen pikselleri yay
+        acc = np.zeros_like(dolgu)
+        w = np.zeros(kar_mask_s.shape, dtype=np.float32)
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            sh_d = np.roll(dolgu, shift=(dy, dx), axis=(0, 1))
+            sh_b = np.roll(bilinen, shift=(dy, dx), axis=(0, 1))
+            acc += sh_d * sh_b[:, :, None]
+            w += sh_b.astype(np.float32)
+        guncelle = (~bilinen) & (w > 0)
+        dolgu[guncelle] = acc[guncelle] / w[guncelle, None]
+        bilinen[guncelle] = True
+    # Kar bölgelerini komşu taş/çatı ortalamasıyla yumuşat
+    for _ in range(8):
+        avg = (np.roll(dolgu, 1, 0) + np.roll(dolgu, -1, 0) + np.roll(dolgu, 1, 1) + np.roll(dolgu, -1, 1)) * 0.25
+        dolgu[kar_mask_s] = avg[kar_mask_s]
+
+    sonrasi = bpy.data.images.new('kar_sonrasi', 1024, 1024)
+    s_rgba = np.ones((1024, 1024, 4), dtype=np.float32)
+    s_rgba[:, :, :3] = dolgu
+    sonrasi.pixels.foreach_set(s_rgba.ravel())
+    sonrasi.filepath_raw = os.path.join(GORSEL, 'kar_doku_sonrasi.png')
+    sonrasi.file_format = 'PNG'
+    sonrasi.save()
+
+    # 4096x4096 tam dokuya uygula
+    L4 = 0.2126 * arr[:, :, 0] + 0.7152 * arr[:, :, 1] + 0.0722 * arr[:, :, 2]
+    mx4 = np.maximum(np.maximum(arr[:, :, 0], arr[:, :, 1]), arr[:, :, 2])
+    mn4 = np.minimum(np.minimum(arr[:, :, 0], arr[:, :, 1]), arr[:, :, 2])
+    sat4 = np.where(mx4 > 1e-4, (mx4 - mn4) / np.maximum(mx4, 1e-4), 0.0)
+    mask4 = (L4 > 0.75) & (sat4 < 0.14)
+    dolgu4 = np.repeat(np.repeat(dolgu, 4, axis=0), 4, axis=1)
+    arr[mask4, :3] = dolgu4[mask4]
+    img_d.pixels.foreach_set(arr.ravel())
     img_d.filepath_raw = temiz_diff
     img_d.file_format = 'JPEG'
     img_d.save()
@@ -421,13 +506,14 @@ def blender_calistir():
     cek('ust_osm_ham.png', (-62.0, -4.0, 90.0), (-62.0, -4.0, 0.0), ortho=150.0)
     # 027, 037, 079 bakışları
     cek('027_tarama.png', (56.0, -96.0, 26.5), (-38.0, -10.0, 3.5), lens=36.0)
-    cek('037_tarama.png', (78.0, -110.0, 32.0), (-40.0, -8.0, 5.0), lens=34.0)
+    cek('037_tarama.png', (82.0, -104.0, 38.0), (-36.0, -4.0, 6.0), lens=32.0)
     cek('079_tarama.png', (38.0, -6.0, 12.0), (-5.0, -2.0, 5.0), lens=26.0)
 
     bilgi = {
         'lisans': LISANS,
         'hizalama': hiz_bilgi,
         'olcu': olcu,
+        'kar_temizleme': {'olcut': 'L>0.75 ve sat<0.14', 'kar_yuzde': round(kar_yuzde, 2)},
         'ucgen': olcu['kesilen_ucgen'] + 12 * len(carp),
         'glb_bayt': glb_boyut,
         'carp': [c[0] for c in carp],
