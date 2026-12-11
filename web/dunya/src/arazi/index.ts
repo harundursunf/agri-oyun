@@ -972,6 +972,17 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
       };
     });
     b.test.islevEkle('arazi.yukseklik', (e, n) => sistem.yukseklik(Number(e), Number(n)));
+    // Tanı: (e, n) noktasında ÇİZİLEN düğümün düzeyi ve yüksekliği (yumuşak geçişsiz) — fizik/yukseklik() ile farkı
+    b.test.islevEkle('arazi.cizilen', (e, n) => {
+      const ee = Number(e), nn = Number(n);
+      for (const d of dugumler.values()) {
+        if (d.yuva < 0 || !cizilenYuvalar.has(d.yuva) || !d.yuzey) continue;
+        const k = kenar(d.z);
+        if (Math.abs(ee - d.merkezE) > k / 2 || Math.abs(nn - d.merkezN) > k / 2) continue;
+        return { z: d.z, h: parcaYuksekligi(d.yuzey, ee, nn), fizik: sistem.yukseklik(ee, nn) };
+      }
+      return null;
+    });
     b.test.islevEkle('arazi.anaIs', () => {
       const ozetle = (x: number[]) => ({ sayi: x.length, ort: x.length ? x.reduce((a, c) => a + c, 0) / x.length : 0, p95: yuzde(x, 95), enCok: x.length ? Math.max(...x) : 0 });
       return {
