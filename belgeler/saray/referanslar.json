@@ -1,0 +1,4145 @@
+{
+ "surum": 1,
+ "tarih": "2026-12-11",
+ "aciklama": "İshak Paşa Sarayı görsel referansları. F### = foto/ham (fotoğraf ajanı; bakış alanı görüntüye bakılarak yazıldı), A_* = ayrinti/foto (ayrıntı ajanı; bakış dosya adından), C_* = çizim/plan. Fotoğraflar yalnız modelleme referansı; oyunda dağıtılmaz, dokuya dönüştürülmez (CC BY-SA paylaşım koşulu ve proje kararı). bilesenler: saray-tarif.json bileşen kimlikleri.",
+ "sayilar": {
+  "toplam": 250,
+  "F": 129,
+  "A": 92,
+  "C": 29,
+  "A_yinelenen": 47
+ },
+ "referanslar": [
+  {
+   "id": "F001",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/001_hava_Hill-east-of-View-of-palace-in-2001-003.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Hill_east_of_Ishak_Pasha_Palace_View_of_palace_in_2001_003.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2001 (slayt; tarama 2017-03-18)",
+   "tur": "fotoğraf",
+   "bakis": "Doğudaki yüksek tepeden batıya geniş manzara (2001 slaytı): ön planda tepe sırtı, ortada uzakta saray küçük, sağda kale sırtının dik kaya burnu, arkada ova. Sarayın arazideki yeri için. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F002",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/002_hava_Letecky-pohled-na-Ishak-Pasha-Sarayi-panoramio.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:\"Letecký_pohled\"_na_Ishak_Pasha_Sarayi_-_panoramio.jpg",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Martin Cígler",
+   "tarih": "2011-07-25",
+   "tur": "fotoğraf (yüksek eğik)",
+   "bakis": "Kuzeydoğudan, kale sırtından yüksek eğik bakış (25 Tem 2011): kuzey cephe tam boy (altta koyu taştan yüksek, eğimli beden duvarı, üstte selamlık pencereleri ve kör kemerler), solda doğu cephe ve ana taçkapı, birinci avlunun yıkık güney kanadı, cami kubbesi ve kırmızı-krem şeritli minare (kubbenin kuzeyinde, kuzey cephe hattında), harem/selamlık/orta kanat üzerinde camlı koruma çatıları (düz cam paneller, uçları beşik kemerli), batı uçta alçak bahçe/teras duvarı; arkada güneydeki kırmızı-yeşil kil tepeler. ÇATI DÜZENİ İÇİN EN İYİ KARE. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle",
+    "kuzey_set_duvari",
+    "avlu1_kuzey_oda_1",
+    "avlu1_kuzey_oda_2",
+    "avlu1_kuzey_oda_3",
+    "avlu1_kuzey_koridor",
+    "avlu1_kuzey_salon",
+    "cami_blogu",
+    "cami_kuzey_bolum",
+    "koruma_catisi_harem",
+    "koruma_catisi_kuzey",
+    "koruma_catisi_guney_depolar",
+    "koruma_catisi_ara_blok"
+   ]
+  },
+  {
+   "id": "F003",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/003_hava_Ishakpashapalace.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ishakpashapalace.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Armenmir",
+   "tarih": "2018-08-12",
+   "tur": "fotoğraf (yüksek eğik)",
+   "bakis": "Kale üzerinden (kamera ≈39,5211 K 44,1325 D) batı-güneybatıya (12 Ağu 2018): solda doğu cephe ve taçkapı, sağa uzanan kuzey cephe ve yüksek koyu beden duvarı yamaç üstünde, kubbe, minare, koruma çatıları; … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F004",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/004_hava_Hill-east-of-View-of-mosque-and-palace-in-1998-319.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Hill_east_of_Ishak_Pasha_Palace_View_of_mosque_and_palace_in_1998_319.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2018-07-20)",
+   "tur": "fotoğraf",
+   "bakis": "Doğudaki tepeden kuzeybatıya çok geniş manzara (1998 slaytı): ön planda kayalık, ortada kale sırtının sivri kayaları ve vadi, uzakta Doğubayazıt ovası; saray ve Eski Bayezid Camii çok küçük. Yalnız arazi/ufuk … [dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F005",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/005_hava_Hill-east-of-View-of-palace-and-town-in-1998-rescan-304.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Hill_east_of_Ishak_Pasha_Palace_View_of_palace_and_town_in_1998_rescan_304.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2017-03-19)",
+   "tur": "fotoğraf (yüksek eğik)",
+   "bakis": "Doğudaki tepeden kuzeybatıya (1998 slaytı): sağ altta sarayın doğu kısmı, cami kubbesi ve minare yukarıdan; 1998'de bazı bölümlerde koyu gri geçici sac çatı; arkada vadi, kasaba ve ova. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F006",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/006_hava_uphill-in-valley-E-of-Ishak-Pasha-in-2012-5011.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_uphill_in_valley_E_of_Ishak_Pasha_in_2012_5011.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf (yüksek eğik)",
+   "bakis": "Doğudaki vadiden yüksekten (kamera 39,5190 K 44,1435 D, 17 Eyl 2012) batıya: saray sırt üstünde, doğu cephe ve kıvrılan yol; sağda kale sırtının sivri kaya dizisi ve kale kalıntısı; alt ortada kavaklar … [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.519,
+     44.1435
+    ],
+    "utm38n": [
+     426378.5,
+     4374723.3
+    ],
+    "yerel_xy": [
+     1124.0,
+     391.3
+    ],
+    "dsm_zemin_m": null,
+    "yerel_z_yaklasik": null,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F007",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/007_hava_OTIshakPashaSarayi5.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:OTIshakPashaSarayi5.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Ziegler175",
+   "tarih": "1990-06",
+   "tur": "fotoğraf (yukarıdan)",
+   "bakis": "1990, yukarıdan (büyük olasılıkla minareden) restorasyon öncesi çatısız harem/oda dizisine bakış: kalın moloz çekirdekli duvarlar, oda boşlukları, piramit külahlı sekizgen fener. Oda düzeni ve duvar kalınlığı … [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_guney_oda_1",
+    "harem_guney_oda_2",
+    "harem_guney_oda_3",
+    "harem_kiler_odalar",
+    "harem_bati_oda_1",
+    "harem_bati_oda_2",
+    "harem_bati_oda_3",
+    "harem_bati_merdiven",
+    "harem_bati_oda_4",
+    "harem_kb_oda_1",
+    "harem_kb_oda_2",
+    "harem_koridor_gecit",
+    "harem_salon_dogusu_oda",
+    "harem_kuzey_koridor",
+    "harem_kuzey_kucuk_oda",
+    "harem_kuzey_oda_1",
+    "harem_kuzey_oda_2",
+    "harem_kuzey_oda_3",
+    "harem_kuzey_oda_4",
+    "harem_kuzey_oda_5",
+    "harem_kuzey_oda_6",
+    "harem_merasim_salonu",
+    "hamam_1",
+    "hamam_2",
+    "hamam_3"
+   ]
+  },
+  {
+   "id": "F008",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/008_hava_on-the-roof-in-1998-111b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_on_the_roof_in_1998_111b.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2008-11-10)",
+   "tur": "fotoğraf",
+   "bakis": "1998, çatıdan ikinci avluya: ortada harem taçkapısı ve basamakları, kümbet biçimli türbe (dilimli konik taş külah), sağda caminin avlu (güney) duvarı, kubbe, kasnak, köşe kubbecikleri, şeritli minare; solda … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "mutfak",
+    "mutfak_feneri"
+   ]
+  },
+  {
+   "id": "F009",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/009_hava_on-the-roof-in-1998-112b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_on_the_roof_in_1998_112b.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2008-11-10)",
+   "tur": "fotoğraf",
+   "bakis": "1998, çatıdan ikinci avluya: harem taçkapısı ve merdiveni, piramit külahlı sekizgen fener, türbe külahı; sağda caminin kör kemer (dilimli kemer) süslü duvarı. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F010",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/010_hava_on-the-roof-in-1998-115b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_on_the_roof_in_1998_115b.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2008-11-10)",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "1998, çatıdan ikinci avlu boyunca batıya: sağda selamlık/cami avlu cephesi (sivri kemerli nişler, pencereler), türbe, kubbe ve şeritli minare; dipte harem taçkapısı; avlu zemini çimenli, harap. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F011",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/011_hava_on-the-roof-in-1998-116bb.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_on_the_roof_in_1998_116bb.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2008-11-10)",
+   "tur": "fotoğraf",
+   "bakis": "1998, çatıdan: harem taçkapısının üst kısmı (bordürler), piramit külahlı sekizgen fener, sağda caminin dilimli kemer süslü duvarı ve saçak. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F013",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/013_dogu_veduta-esterna-da-est-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_da_est_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Batı-güneybatı yamacın altından kuzeydoğuya, akşam ışığı (24 Eyl 2022): yamaç üstünde sarayın batı ucu, büyük lekeli teras/beden duvarı, harem bloğu, minare; arkada kale sırtının dikey kayalıkları. Dosya adı … [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "bahce_istinat_duvari",
+    "harem_bahcesi",
+    "harem_bati_cikmasi"
+   ]
+  },
+  {
+   "id": "F014",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/014_dogu_veduta-esterna-da-est-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_da_est_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "013 ile aynı noktadan daha yakın: lekeli teras/beden duvarı, harem bloğunun iki katlı pencere dizileri, modern saçaklı koruma çatısı kenarı, minare ve piramit külahlı fener; arkada kale kayalıkları. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F015",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/015_dogu_veduta-esterna-da-est-03.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_da_est_03.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "013-014 dizisinin en yakını: harem bloğunun batı ve güney yüzleri (alt sırada küçük dikdörtgen pencereler, üstte çerçeveli pencereler, koyu taş kaide bandı), önde küçük piramit külahlı taş çıkıntı (baca/hela … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_blogu",
+    "harem_bati_cikmasi"
+   ]
+  },
+  {
+   "id": "F016",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/016_dogu_view-from-east-in-2012-4959.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_east_in_2012_4959.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Doğu-güneydoğudan (kamera 39,5198 K 44,1312 D, 17 Eyl 2012) batı-kuzeybatıya: doğu cephe ve ana taçkapı (mukarnaslı niş), arkada kubbe ve şeritli minare, camlı beşik koruma çatısı; sağda kuzeye inen dik yamaç … [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5198,
+     44.1312
+    ],
+    "utm38n": [
+     425322.1,
+     4374822.2
+    ],
+    "yerel_xy": [
+     129.9,
+     19.5
+    ],
+    "dsm_zemin_m": 1942.4,
+    "yerel_z_yaklasik": 7.9,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi",
+    "dogu_kalin_duvar",
+    "kapi_onu_kaya"
+   ]
+  },
+  {
+   "id": "F017",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/017_dogu_view-from-east-in-2012-4963.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_east_in_2012_4963.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Doğu-kuzeydoğudan, kale yolundan (kamera 39,5205 K 44,1318 D, 2012): solda saray sırtta, doğu cephe/taçkapı ve kuzey cephenin yüksek beden duvarı, yamaçta moloz; sağda vadi ve kasaba. Sarayın yamaçla ilişkisi. [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5205,
+     44.1318
+    ],
+    "utm38n": [
+     425374.4,
+     4374899.4
+    ],
+    "yerel_xy": [
+     143.3,
+     111.8
+    ],
+    "dsm_zemin_m": 1923.4,
+    "yerel_z_yaklasik": -11.1,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [
+    "kuzey_set_duvari",
+    "avlu1_kuzey_oda_1",
+    "avlu1_kuzey_oda_2",
+    "avlu1_kuzey_oda_3",
+    "avlu1_kuzey_koridor",
+    "avlu1_kuzey_salon",
+    "cami_blogu",
+    "cami_kuzey_bolum"
+   ]
+  },
+  {
+   "id": "F018",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/018_dogu_view-from-east-in-2012-4977.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_east_in_2012_4977.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf (dikey, tele)",
+   "bakis": "Kale yönünden (kamera 39,5213 K 44,1323 D, 2012) teleobjektifle caminin kuzey bloğu: kırmızı-krem şeritli silindirik minare, mukarnaslı şerefe, petek, konik taş külah ve alem; pembe-kırmızı taş kaplı kubbe, pencereli kasnak, dört köşe kubbeciği, iki piramit külahlı köşe kulesi, mazgallı korkuluk; dilimli (kaş) kemer çerçeveli pencereler; altta koyu küçük taşlı yüksek beden duvarı; iki yanda cam koruma çatısı. MİNARE/KUBBE ORANLARI İÇİN EN İYİ KARE. [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5213,
+     44.1323
+    ],
+    "utm38n": [
+     425418.2,
+     4374987.8
+    ],
+    "yerel_xy": [
+     144.2,
+     210.5
+    ],
+    "dsm_zemin_m": 1948.6,
+    "yerel_z_yaklasik": 14.1,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [
+    "kuzey_set_duvari",
+    "avlu1_kuzey_oda_1",
+    "avlu1_kuzey_oda_2",
+    "avlu1_kuzey_oda_3",
+    "avlu1_kuzey_koridor",
+    "avlu1_kuzey_salon",
+    "cami_blogu",
+    "cami_kuzey_bolum",
+    "cami_kasnak",
+    "cami_kubbesi",
+    "cami_kose_kubbecikleri",
+    "cami_kuzey_kuleleri",
+    "minare"
+   ]
+  },
+  {
+   "id": "F019",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/019_dogu_view-from-east-in-1998-140.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_east_in_1998_140.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2017-03-18)",
+   "tur": "fotoğraf",
+   "bakis": "1998 slaytı: doğudan, yokuştan kuzeybatıya; sol üstte sarayın doğu ucu ve minare, kıvrılan toprak yol, vadi ve ova; ilkbahar yeşili. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F020",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/020_dogu_area-3.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ishak_Pasha_Palace_area_3.JPG",
+   "lisans": "Public domain",
+   "yazar": "Brian Dell",
+   "tarih": "2010-04-27",
+   "tur": "fotoğraf",
+   "bakis": "Eski Bayezid Camii yanından (kamera 39,5214 K 44,1325 D, 27 Nis 2010): ön planda Eski Bayezid Camii'nin kurşun kaplı kaburgalı kubbesi ve taş minaresi (korkuluklu şerefe, konik külah), arkada uzakta İshak Paşa … [orta]",
+   "kamera": {
+    "wgs84": [
+     39.5214,
+     44.1325
+    ],
+    "utm38n": [
+     425435.5,
+     4374998.7
+    ],
+    "yerel_xy": [
+     155.0,
+     227.9
+    ],
+    "dsm_zemin_m": 1958.0,
+    "yerel_z_yaklasik": 23.5,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F021",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/021_dogu_area-1.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ishak_Pasha_Palace_area_1.JPG",
+   "lisans": "Public domain",
+   "yazar": "Brian Dell Bdell555",
+   "tarih": "2010-04-27",
+   "tur": "fotoğraf",
+   "bakis": "Eski Bayezid Camii'nin kale duvarı üzerinden batıya (2010): sağda caminin kare gövdesi, sekizgen kasnak, kurşun kubbe, kısa minare; basamaklı taş duvar; solda uzakta saray. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F022",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/022_dogu_Dogu-Bayazit-Isak-Pasha-Palast-1.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Dogu-Bayazit,_Isak_Pasha_Palast_1.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Leon petrosyan",
+   "tarih": "2021-07-22",
+   "tur": "fotoğraf",
+   "bakis": "Doğudan, kale yolundaki otoparktan batıya (22 Tem 2021, puslu): saray sırtta, solda taçkapı, sağda cami/minare ve kuzey beden duvarı; sağ önde kale sırtının dik kayaları; Arnavut kaldırımlı yol, arabalar. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F023",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/023_dogu_Agri-dagi-milli-parki-ve-ishakpasa-sarayi.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ağrı_dağı_milli_parkı_ve_ishakpaşa_sarayı.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Mdiler04",
+   "tarih": "2020-03-31",
+   "tur": "fotoğraf (HDR)",
+   "bakis": "Güneydoğudaki tepeden kuzeye (31 Mar 2020): güney ve doğu cepheler, taçkapı, otopark; arkada Doğubayazıt ve karlı Ağrı Dağı. Renkler HDR ile abartılı. [dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F024",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/024_genel_veduta-esterna-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güneyden, yüksekten kuzeye (24 Eyl 2022, akşam): güney cephe boyunca, solda batı uçtaki alçak teras/bahçe duvarı, sağda taçkapı bloğu; arkada kuzeydeki sivri kayalık tepe ve ova. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F025",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/025_genel_veduta-esterna-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güneydoğu seyir tepesinden kuzeybatıya (24 Eyl 2022): saray, otopark, sol önde kurşun kubbeli kare küçük yapı ve mezarlık alanı; arkada ova, kasaba, sivri kayalık tepe. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F026",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/026_genel_veduta-esterna-03.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_03.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güneydoğu seyir tepesinden (24 Eyl 2022): doğu ve güney cepheler, taçkapı, otopark, kaya çıkıntısı; arkada kasaba ve dağlar. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F027",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/027_genel_veduta-esterna-04.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_04.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güneydoğu seyir tepesinden kuzeybatıya (24 Eyl 2022): doğu cephe ve ana taçkapı (mukarnaslı niş, demir parmaklıklı kapı, önünde insanlar = ölçek), birinci avlu ve yıkık güney kanadı, avlular arası taçkapı/büyük kemer, harem taçkapısı, türbe külahı, cami kubbesi ve minare, piramit külahlı mutfak feneri, güney cephe (alt koyu kaide, iki sıra pencere), güneybatı köşe; tüm camlı koruma çatıları. EN İYİ GENEL KARE. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle",
+    "guney_depolar",
+    "guney_egik_yapi",
+    "koruma_catisi_harem",
+    "koruma_catisi_kuzey",
+    "koruma_catisi_guney_depolar",
+    "koruma_catisi_ara_blok"
+   ]
+  },
+  {
+   "id": "F028",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/028_genel_veduta-esterna-05.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_05.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güneydoğu seyir tepesinden (24 Eyl 2022): güney cephe tam boy, kademeli kütle (batıda öne çıkan iki katlı harem kütlesi), taçkapı, otopark; sol önde kurşun kubbeli kare yapı; arkada sivri kayalık tepe. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu1_guney_kanat",
+    "harem_blogu",
+    "guney_depolar"
+   ]
+  },
+  {
+   "id": "F029",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/029_genel_veduta-esterna-06.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_06.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güneyden, yamaçtan (24 Eyl 2022): güney cephe ve batı uçtaki alçak teras duvarı, önde kurşun kubbeli yapı ve mezarlık duvarı; arkada sivri kayalık tepe. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F030",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/030_genel_veduta-esterna-07.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_07.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güney-güneybatıdan, yoldan (24 Eyl 2022): güney cephe yakından (iki sıra pencere, koyu kaide), batıdaki alçak teras duvarı, doğuda taçkapı; önde kurşun kubbeli yapı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu1_guney_kanat",
+    "harem_blogu",
+    "guney_depolar"
+   ]
+  },
+  {
+   "id": "F031",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/031_genel_veduta-esterna-08.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_08.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güneyden tele (24 Eyl 2022): güney cephe üst kısmı, cami kubbesi, şeritli minare, piramit külahlı fener, camlı koruma çatıları; önde kurşun kubbe. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F032",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/032_genel_veduta-esterna-09.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_09.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Güneydoğudan, yol kenarından (24 Eyl 2022): güney cephe ve doğuda taçkapı, otopark, insanlar (ölçek). [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu1_guney_kanat",
+    "harem_blogu",
+    "guney_depolar"
+   ]
+  },
+  {
+   "id": "F033",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/033_genel_veduta-esterna-10.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_10.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Avlu/çatı seviyesinden (24 Eyl 2022): cami kubbesi (pembe-kırmızı taş), kasnak, köşe kubbecikleri, piramit külahlı köşe kulesi, şeritli minare; ön planda duvar üstü ve koruma çatısı kenarı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_kose_kubbecikleri",
+    "cami_kuzey_kuleleri"
+   ]
+  },
+  {
+   "id": "F034",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/034_yeni_Ishak-Pasa-Sarayi-2025-12-03-13-02-50-1792330444.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2025-12-03_13.02.50_1792330444.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Harem/selamlık içinde sütunlu-kemerli salon (3 Ara 2025): sütun başlıkları, sivri kemerler, kara-beyaz dama desenli taş lambri; ÜSTTE ÇELİK TAŞIYICILI CAM KORUMA ÇATISI GÖRÜNÜYOR. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_guney_oda_1",
+    "harem_guney_oda_2",
+    "harem_guney_oda_3",
+    "harem_kiler_odalar",
+    "harem_bati_oda_1",
+    "harem_bati_oda_2",
+    "harem_bati_oda_3",
+    "harem_bati_merdiven",
+    "harem_bati_oda_4",
+    "harem_kb_oda_1",
+    "harem_kb_oda_2",
+    "harem_koridor_gecit",
+    "harem_salon_dogusu_oda",
+    "harem_kuzey_koridor",
+    "harem_kuzey_kucuk_oda",
+    "harem_kuzey_oda_1",
+    "harem_kuzey_oda_2",
+    "harem_kuzey_oda_3",
+    "harem_kuzey_oda_4",
+    "harem_kuzey_oda_5",
+    "harem_kuzey_oda_6",
+    "harem_merasim_salonu",
+    "hamam_1",
+    "hamam_2",
+    "hamam_3",
+    "koruma_catisi_harem",
+    "koruma_catisi_kuzey",
+    "koruma_catisi_tackapi"
+   ]
+  },
+  {
+   "id": "F035",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/035_yeni_Ishak-Pasa-Sarayi-2025-12-03-13-18-26-1792330431.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2025-12-03_13.18.26_1792330431.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "İkinci avludan caminin avlu cephesi ve türbe (3 Ara 2025): dilimli kemerli pencereler, sivri kemerli büyük niş, türbenin mukarnaslı saçağı ve dilimli külahı, kubbe ve minare; sağ üstte modern koruma çatısının … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_blogu",
+    "cami_harim",
+    "cami_mihrap_cikintisi"
+   ]
+  },
+  {
+   "id": "F036",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/036_yeni_Ishak-Pasa-Sarayi-2025-12-03-13-18-33-1792330429.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2025-12-03_13.18.33_1792330429.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "035 ile aynı konum (3 Ara 2025), biraz daha geniş: cami, türbe, kubbe, minare, koruma çatısı saçağı. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F037",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/037_yeni_Ishak-Pasa-Sarayi-2025-12-03-13-58-31-1792330414.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2025-12-03_13.58.31_1792330414.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Güneydoğu seyir tepesinden (3 Ara 2025, hafif kar): tüm saray, camlı koruma çatıları yerinde; arkada kasaba ve Ağrı Dağı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle",
+    "cumle_kapisi",
+    "dogu_kalin_duvar",
+    "koruma_catisi_harem",
+    "koruma_catisi_kuzey",
+    "koruma_catisi_tackapi",
+    "kapi_onu_kaya"
+   ]
+  },
+  {
+   "id": "F038",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/038_yeni_Ishak-Pasa-Sarayi-2025-12-03-14-04-33-1792330433.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2025-12-03_14.04.33_1792330433.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Güneydoğu seyir tepesinden, daha geniş (3 Ara 2025): saray, otopark, çevre yollar; koruma çatıları yerinde. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F039",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/039_yeni_Ishak-Pasa-Sarayi-2026-01-17-07-00-07-1793732127.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2026-01-17_07.00.07_1793732127.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Volcanicaaa",
+   "tarih": "2026-01-17",
+   "tur": "fotoğraf (drone, alacakaranlık)",
+   "bakis": "Kış, karlı (17 Oca 2026) drone görünümü, güneydoğudan, kasaba ışıkları; çatı kütleleri kar altında. Kış/alacakaranlık: düşük öncelik ama 2026'da çatı kütlelerini doğruluyor. [dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F041",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/041_yeni_Ishak-Pasa-Sarayi-2026-06-05-01-01-03-1793977632.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2026-06-05_01.01.03_1793977632.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Mushat29",
+   "tarih": "2026-06-05 (yalnız metadata/dosya adı; EXIF yok, görüntü karlı)",
+   "tur": "fotoğraf (drone)",
+   "bakis": "Karlı, güneydoğudan yüksekten (metadata tarihi 5 Haz 2026, ama karlı: tarih şüpheli): taçkapı, avlular, kubbe, minare, çatı kütleleri; arkada Ağrı Dağı. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle",
+    "koruma_catisi_harem",
+    "koruma_catisi_kuzey",
+    "koruma_catisi_guney_depolar",
+    "koruma_catisi_ara_blok"
+   ]
+  },
+  {
+   "id": "F047",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/047_yeni_Pasa-ishak-sarayi.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Paşa_ishak_sarayı.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Ibosimsek02",
+   "tarih": "2022-04-30",
+   "tur": "fotoğraf",
+   "bakis": "Güneydoğudan duvar üstünden (30 Nis 2022, sabah): önde insan, arkada cami kubbesi, şeritli minare, piramit külahlı fener, koruma çatıları, sivri kayalık tepe. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F048",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/048_yeni_Ishak-Pasa-Sarayi-1.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_1.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Ozlmktv",
+   "tarih": "2021-07-21",
+   "tur": "fotoğraf",
+   "bakis": "Batı-güneybatıdan aşağıdan (21 Tem 2021): saray yamaçta, arkada kale sırtının dik kaya dizisi; ön planda eski yerleşim kalıntıları. Küçük (1600x900). [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F049",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/049_yeni_981124-IshakPasaPalace-IMG-1318-2.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:981124-IshakPasaPalace-IMG_1318-2.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Safa.daneshvar",
+   "tarih": "2020-02-13",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Karlı (13 Şub 2020): selamlık kuzey cephesindeki kayıp balkonun oyma taş konsolu (kartal/aslan/insan figürlü). Fotoğraf yan çevrilmiş. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_kuzey_balkonu"
+   ]
+  },
+  {
+   "id": "F050",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/050_yeni_981124-IshakPasaPalace-IMG-1262-2.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:981124-IshakPasaPalace-IMG_1262-2.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Safa.daneshvar",
+   "tarih": "2020-02-13",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "13 Şub 2020: taçkapı nişinin mukarnaslı kavsarası ve altındaki kitabe/kartuş panoları (sülüs yazı), yakın. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi",
+    "cumle_kapisi_gecidi",
+    "koruma_catisi_tackapi"
+   ]
+  },
+  {
+   "id": "F051",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/051_yeni_981124-ishakpasapalace-pan1.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:981124-ishakpasapalace-pan1.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Safa.daneshvar",
+   "tarih": "2020-02-13",
+   "tur": "fotoğraf (panorama)",
+   "bakis": "İkinci avlu, karlı (13 Şub 2020) batıya/kuzeybatıya geniş panorama: solda güney kanattaki modern cam duvarlı yapı, ortada harem taçkapısı ve piramit külahlı fener, cami (kubbe, kasnak, köşe kubbecikleri, … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu_2",
+    "guney_depolar",
+    "guney_egik_yapi",
+    "koruma_catisi_guney_depolar"
+   ]
+  },
+  {
+   "id": "F052",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/052_guney_view-from-south-in-2012-5086.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_south_in_2012_5086.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Güneybatıdan (kamera 39,5176 K 44,1266 D, 17 Eyl 2012) kuzeydoğuya: uzakta saray, arkada kale sırtının dikey kaya dizisi, ön planda mezarlık taşları ve yıkıntı. [orta]",
+   "kamera": {
+    "wgs84": [
+     39.5176,
+     44.1266
+    ],
+    "utm38n": [
+     424924.3,
+     4374581.9
+    ],
+    "yerel_xy": [
+     -123.4,
+     -370.3
+    ],
+    "dsm_zemin_m": 1912.4,
+    "yerel_z_yaklasik": -22.1,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F053",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/053_guney_view-from-south-in-2012-5088.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_south_in_2012_5088.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Batı-güneybatıdan (kamera 39,5188 K 44,1259 D, 17 Eyl 2012) doğu-kuzeydoğuya: harem bloğunun batı/güney yüzleri, büyük teras duvarı, minare, kubbe; arkada kale kayalıkları. 013-015 ile aynı açı. [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5188,
+     44.1259
+    ],
+    "utm38n": [
+     424865.4,
+     4374715.7
+    ],
+    "yerel_xy": [
+     -234.7,
+     -275.6
+    ],
+    "dsm_zemin_m": 1878.6,
+    "yerel_z_yaklasik": -55.9,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [
+    "bahce_istinat_duvari",
+    "harem_bahcesi",
+    "harem_blogu",
+    "harem_bati_cikmasi"
+   ]
+  },
+  {
+   "id": "F054",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/054_guney_view-from-south-in-2012-5257.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_south_in_2012_5257.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf",
+   "bakis": "Güneybatıdan uzaktan (kamera 39,5157 K 44,1257 D, 18 Eyl 2012): saray, kıvrılan asfalt yol, arkada kale sırtı ve kayalık yamaç. [orta]",
+   "kamera": {
+    "wgs84": [
+     39.5157,
+     44.1257
+    ],
+    "utm38n": [
+     424844.9,
+     4374371.8
+    ],
+    "yerel_xy": [
+     -103.2,
+     -594.1
+    ],
+    "dsm_zemin_m": 1924.6,
+    "yerel_z_yaklasik": -9.9,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F055",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/055_guney_view-from-south-in-2012-5261.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_south_in_2012_5261.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf",
+   "bakis": "Güneybatıdan çok uzaktan (kamera 39,5144 K 44,1196 D, 18 Eyl 2012): saray küçük, kale sırtı, arkada karlı Ağrı Dağı. [orta]",
+   "kamera": {
+    "wgs84": [
+     39.5144,
+     44.1196
+    ],
+    "utm38n": [
+     424319.1,
+     4374232.6
+    ],
+    "yerel_xy": [
+     -515.8,
+     -948.8
+    ],
+    "dsm_zemin_m": null,
+    "yerel_z_yaklasik": null,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F056",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/056_guney_view-from-south-in-2001-404.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_south_in_2001_404.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2001 (slayt; tarama 2017-03-19)",
+   "tur": "fotoğraf",
+   "bakis": "2001 slaytı, güneydeki tepeden: saray küçük sol altta, büyük kayalık yamaçlar. Arazi referansı. [dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F057",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/057_guney_view-from-south-in-2001-400.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_south_in_2001_400.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2001 (slayt; tarama 2017-03-19)",
+   "tur": "fotoğraf",
+   "bakis": "2001 slaytı, güneydeki tepeden: arka planda büyük soluk sivri dağ, sağda saray küçük; vadiler. Arazi referansı. [dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F058",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/058_guney_Turecko-Ishak-Pasa-Sarayi-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Turecko_İshak_Paşa_Sarayı_(01).jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Zorka Sojka",
+   "tarih": "2009-10-16",
+   "tur": "fotoğraf",
+   "bakis": "Batıdan (kamera 39,5201 K 44,1253 D, 16 Eki 2009): ön planda eski yerleşim kalıntıları, yamaç üstünde sarayın batı cephesi (iki katlı harem kütlesi, alçak teras duvarı), minare, kubbe; arkada kale kayalıkları. … [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5201,
+     44.1253
+    ],
+    "utm38n": [
+     424815.3,
+     4374860.4
+    ],
+    "yerel_xy": [
+     -343.0,
+     -167.2
+    ],
+    "dsm_zemin_m": 1867.3,
+    "yerel_z_yaklasik": -67.2,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [
+    "bahce_istinat_duvari",
+    "harem_bahcesi",
+    "harem_bati_cikmasi"
+   ]
+  },
+  {
+   "id": "F059",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/059_guney_Turecko-Ishak-Pasa-Sarayi-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Turecko_İshak_Paşa_Sarayı_(02).jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Zorka Sojka",
+   "tarih": "2009-10-16",
+   "tur": "fotoğraf",
+   "bakis": "Güney-güneydoğudan (kamera 39,5189 K 44,1303 D, 16 Eki 2009): ön planda sarayın önündeki mezarlık ve yıkık yapı, arkada güney cephe, taçkapı, otopark, cami ve minare, yeni kurulmuş camlı koruma çatıları. [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5189,
+     44.1303
+    ],
+    "utm38n": [
+     425243.8,
+     4374723.1
+    ],
+    "yerel_xy": [
+     102.6,
+     -103.9
+    ],
+    "dsm_zemin_m": 1967.6,
+    "yerel_z_yaklasik": 33.1,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [
+    "avlu1_guney_kanat",
+    "harem_blogu",
+    "guney_depolar"
+   ]
+  },
+  {
+   "id": "F060",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/060_guney_00-2404-Turkey.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:00_2404_Ishak_Pasha_Palace_-_Turkey.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "W. Bulach",
+   "tarih": "2006-06-28",
+   "tur": "fotoğraf (yüksek eğik)",
+   "bakis": "Güneydoğu tepesinden yüksekten (28 Haz 2006): tüm saray yukarıdan, koruma çatısı ÖNCESİ (2006) durum; arkada kasaba, ova ve dağlar. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle"
+   ]
+  },
+  {
+   "id": "F061",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/061_guney_Ishak-Pasa-Sarayi-2017.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2017.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Musatalasli",
+   "tarih": "2017-11-11",
+   "tur": "fotoğraf",
+   "bakis": "Güneydoğu tepesinden sisli (2017): saray, koruma çatıları, taçkapı. [dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F062",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/062_kuzey_view-from-north-1998-128.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_north_1998_128.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2017-03-18)",
+   "tur": "fotoğraf",
+   "bakis": "1998, kuzeyden aşağıdan: önde yıkık moloz duvar, sağ üstte sarayın yüksek kuzey beden duvarı ve minare; toprak yol. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F063",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/063_kuzey_view-from-north-1998-131.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_north_1998_131.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2017-03-18)",
+   "tur": "fotoğraf",
+   "bakis": "1998, kuzeyden yamaç altından: kuzey cephe tam (yüksek gri beden duvarı, üstte selamlığın kemerli açıklıkları — restorasyon öncesi, cami kuzey bloğu ve minare); önde koyunlar ve çocuk. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "kuzey_set_duvari",
+    "avlu1_kuzey_oda_1",
+    "avlu1_kuzey_oda_2",
+    "avlu1_kuzey_oda_3",
+    "avlu1_kuzey_koridor",
+    "avlu1_kuzey_salon",
+    "cami_blogu",
+    "cami_kuzey_bolum"
+   ]
+  },
+  {
+   "id": "F064",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/064_kuzey_view-from-northeast-in-2001-072.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_northeast_in_2001_072.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2001 (slayt; tarama 2018-07-21)",
+   "tur": "fotoğraf (yüksek eğik)",
+   "bakis": "2001 slaytı, kuzeydoğudaki kale sırtından güneybatıya: sol üstte saray sırtta (kuzey ve doğu cepheler), önde Eski Bayezid Camii'nin taş minaresi (konik külah), aradaki vadi, kıvrılan yollar. Saray-kale-cami … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F065",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/065_kuzey_View-to-outside-5250-18092012.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_View_to_outside_5250_18092012.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Selamlıktan kuzeye bakış (18 Eyl 2012): önde kuzey cephedeki kayıp balkonun oymalı taş konsolları, aşağıda yamaç ve vadi, karşıda kale sırtının dik kayaları üzerinde kale kalıntısı ve Eski Bayezid Camii … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_kuzey_balkonu"
+   ]
+  },
+  {
+   "id": "F066",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/066_kuzey_View-to-outside-5241-18092012.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_View_to_outside_5241_18092012.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf",
+   "bakis": "Selamlık penceresinden kuzeye (18 Eyl 2012): pencere boşluğu, dört balkon konsolu, karşıda gri-yeşil kil yamaç ve kayalık sırt. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_kuzey_balkonu"
+   ]
+  },
+  {
+   "id": "F067",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/067_kuzey_Palace-Wall-and-Landscape-Ishak-Pasa-Palace-Outside-Dogubaya.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Palace_Wall_and_Landscape_-_Ishak_Pasa_Palace_-_Outside_Dogubayazit_-_Turkey_(5809345616).jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Adam Jones from Kelowna, BC, Canada",
+   "tarih": "2011-06-06",
+   "tur": "fotoğraf",
+   "bakis": "Duvar köşesi ve manzara (6 Haz 2011): köşede açık renkli kesme taş üst kısım, koyu alt bant, mazgal/dar pencereler; solda yeşil-kırmızı tepeler (kuzey/kuzeybatı). [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F068",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/068_bati_view-from-west-garden-5166.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_west_garden_5166.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf",
+   "bakis": "Batı bahçesinden harem bloğunun batı cephesi (kamera 39,5206 K 44,1283 D, 18 Eyl 2012): üstte krem kesme taş ve çerçeveli dikdörtgen pencereler, altta pembe-kırmızı iri kesme taş, aradaki silme; cepheden çıkan … [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5206,
+     44.1283
+    ],
+    "utm38n": [
+     425073.7,
+     4374913.4
+    ],
+    "yerel_xy": [
+     -133.5,
+     -6.7
+    ],
+    "dsm_zemin_m": 1924.4,
+    "yerel_z_yaklasik": -10.1,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [
+    "bahce_istinat_duvari",
+    "harem_bahcesi",
+    "harem_blogu",
+    "harem_bati_cikmasi"
+   ]
+  },
+  {
+   "id": "F069",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/069_bati_view-from-west-garden-5168.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_west_garden_5168.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf",
+   "bakis": "068'deki çıkmanın önden yakın görünümü (18 Eyl 2012): koyu gri kesme taş, sivri kemerli kapı, üstünde küçük pencere, piramit külah, basamaklar; arkada iki renkli cephe (alt pembe-kırmızı, üst krem) ve pencere … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_blogu",
+    "harem_bati_cikmasi"
+   ]
+  },
+  {
+   "id": "F070",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/070_bati_view-from-west-in-1998-121.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_view_from_west_in_1998_121.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2017-03-18)",
+   "tur": "fotoğraf",
+   "bakis": "1998 slaytı, batıdaki vadiden yukarı (doğuya): sağ üstte saray sırtın ucunda (batı cephe ve teras duvarı), solda kale sırtının kayalıkları, önde koyu kayalık burun ve yeşil vadi. Sarayın batıdan arazideki yeri. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F072",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/072_tackapi_ingresso-principale-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_ingresso_principale_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey, cepheden)",
+   "bakis": "Ana taçkapı tam cepheden (24 Eyl 2022): dikdörtgen çerçeve, iki yanda nişli ve sütunçeli payeler, rumi/kitabe bordürlü sivri kemer, mukarnaslı kavsara (yarım kubbe), yuvarlak kemerli kapı açıklığı (modern demir parmaklıklı kapı), koyu taş kaide, üstte modern çatı başlığı (panjurlu). Neredeyse ortografik — ORAN/DOKU ÇIKARMA İÇİN EN İYİ TAÇKAPI KARESİ. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi",
+    "cumle_kapisi_gecidi",
+    "koruma_catisi_harem",
+    "koruma_catisi_kuzey",
+    "koruma_catisi_tackapi"
+   ]
+  },
+  {
+   "id": "F073",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/073_tackapi_Exterior-entrance-gate-all-4914.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Exterior_entrance_gate_all_4914.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Ana taçkapı önden, geniş açı (17 Eyl 2012): taçkapı ve iki yanındaki doğu duvarı; kapıda modern kapı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi",
+    "dogu_kalin_duvar",
+    "kapi_onu_kaya"
+   ]
+  },
+  {
+   "id": "F074",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/074_tackapi_Exterior-entrance-gate-top-4907.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Exterior_entrance_gate_top_4907.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Ana taçkapı üst kısmı (2012): sivri kemer bordürü (rumi), mukarnas petekleri yakın. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi",
+    "cumle_kapisi_gecidi",
+    "koruma_catisi_tackapi"
+   ]
+  },
+  {
+   "id": "F075",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/075_tackapi_Exterior-entrance-gate-side-to-left-4905.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Exterior_entrance_gate_side_to_left_4905.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf (ayrıntı, dikey)",
+   "bakis": "Ana taçkapının sol payesi (2012): sütunçeler, kaş kemerli niş, geçme/rumi oymalı dikey pano. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F076",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/076_tackapi_Exterior-entrance-gate-side-to-right-4919.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Exterior_entrance_gate_side_to_right_4919.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Ana taçkapının sağ payesi üst kısmı (2012): kıvrık dal (rumi) kabartmalı simetrik motif, silme. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F077",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/077_tackapi_Dogu-Bayazit-Isak-Pasha-Palast-2.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Dogu-Bayazit,_Isak_Pasha_Palast_2.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Leon petrosyan",
+   "tarih": "2021-07-22",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Ana taçkapı ve kapı önünde ziyaretçiler (22 Tem 2021): kapı açıklığı, mukarnas, insanlar ÖLÇEK için. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi",
+    "cumle_kapisi_gecidi",
+    "koruma_catisi_tackapi"
+   ]
+  },
+  {
+   "id": "F078",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/078_tackapi_Bitkisel-bezeme.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Bitkisel_bezeme.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Eylem ÇEKİM",
+   "tarih": "2021-06-14",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Taçkapının (doğu cephe) bitkisel bezemeli kabartma panosu (14 Haz 2021): vazodan çıkan çiçek/hayat ağacı motifi. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F079",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/079_tackapi_Dogubeyazit-Ishak-Pascha-Palast-17-18-Jhdt-40357663992.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubeyazıt,_Ishak-Pascha-Palast_(17._18._Jhdt.)_(40357663992).jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Herbert Frank from Wien (Vienna), AT",
+   "tarih": "2018-02-21",
+   "tur": "fotoğraf (panorama)",
+   "bakis": "Doğudan, taçkapı önünden geniş panorama (21 Şub 2018): doğu cephe ve taçkapı ortada, arkada kubbe/minare, solda otobüsler/otopark, sağda vadi. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi",
+    "dogu_kalin_duvar",
+    "kapi_onu_kaya"
+   ]
+  },
+  {
+   "id": "F080",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/080_tackapi_primo-cortile-05-ingresso-principale.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile_05_ingresso_principale.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (panorama)",
+   "bakis": "Birinci avludan doğuya (24 Eyl 2022): ana taçkapının iç yüzü (üstünde pencereli kare köşk odası, modern başlık), kapı geçişi, doğu kanadın alçak kapıları; insanlar ölçek. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi_gecidi",
+    "cumle_kapisi_ic_kosk",
+    "dogu_kalin_duvar",
+    "avlu_1",
+    "avlu1_guney_kanat",
+    "avlu1_kademeli_yapi",
+    "avlu1_kuzey_oda_1",
+    "avlu1_kuzey_oda_2",
+    "avlu1_kuzey_oda_3",
+    "avlu1_kuzey_koridor",
+    "avlu1_kuzey_salon"
+   ]
+  },
+  {
+   "id": "F081",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/081_avlu1_primo-cortile-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Birinci avludan batı-kuzeybatıya (24 Eyl 2022): avlular arası yüksek sivri kemerli taçkapı, arkada cami kubbesi ve minare, sağda koruma çatısı; solda nişli çeşme? ve alçak oda dizisi. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu_1",
+    "avlu1_guney_kanat",
+    "avlu1_kademeli_yapi",
+    "avlu1_kuzey_oda_1",
+    "avlu1_kuzey_oda_2",
+    "avlu1_kuzey_oda_3",
+    "avlu1_kuzey_koridor",
+    "avlu1_kuzey_salon"
+   ]
+  },
+  {
+   "id": "F082",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/082_avlu1_primo-cortile-sala-della-guardia.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile,_sala_della_guardia.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Birinci avlu çevresindeki uzun depo/muhafız odası içi (24 Eyl 2022): taş duvarlar, ÜSTTE EĞRİ LAMİNE AHŞAP KİRİŞLİ CAM KORUMA ÇATISI; siyah sergi panoları. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "koruma_catisi_harem",
+    "koruma_catisi_kuzey",
+    "koruma_catisi_tackapi"
+   ]
+  },
+  {
+   "id": "F083",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/083_avlu1_primo-cortile-stanze-dei-carrozzieri-e-stalle-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile,_stanze_dei_carrozzieri_e_stalle,_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Birinci avlu yıkık güney kanadı (arabacı odaları/ahırlar) (24 Eyl 2022): kemerli pencereler, yarım kubbeli niş, çatısız duvarlar. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu_1",
+    "avlu1_guney_kanat",
+    "avlu1_kademeli_yapi",
+    "avlu1_kuzey_oda_1",
+    "avlu1_kuzey_oda_2",
+    "avlu1_kuzey_oda_3",
+    "avlu1_kuzey_koridor",
+    "avlu1_kuzey_salon"
+   ]
+  },
+  {
+   "id": "F084",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/084_avlu1_First-courtyard-in-2012-5094.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_First_courtyard_in_2012_5094.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf",
+   "bakis": "Birinci avlu, 2012 (onarım sırasında işçiler): ana taçkapının avluya bakan iç yüzü ve köşkü, doğu kanat; arkada kale kayalıkları. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi_gecidi",
+    "cumle_kapisi_ic_kosk",
+    "dogu_kalin_duvar",
+    "avlu_1",
+    "avlu1_guney_kanat",
+    "avlu1_kademeli_yapi",
+    "avlu1_kuzey_oda_1",
+    "avlu1_kuzey_oda_2",
+    "avlu1_kuzey_oda_3",
+    "avlu1_kuzey_koridor",
+    "avlu1_kuzey_salon"
+   ]
+  },
+  {
+   "id": "F085",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/085_avlu1_primo-cortile-arcone-verso-il-secondo-cortile-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile,_arcone_verso_il_secondo_cortile_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (cepheden)",
+   "bakis": "Birinci avludan avlular arası kapıya cepheden (24 Eyl 2022): üstte göğe açık yüksek sivri kemerli açıklık, altta yuvarlak kemerli geçit, bordürler; sağda yuvarlak kemerli pencere; geçitte insanlar ölçek; … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "ara_blok_guney",
+    "orta_kapi"
+   ]
+  },
+  {
+   "id": "F086",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/086_avlu1_primo-cortile-arcone-verso-il-secondo-cortile-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile,_arcone_verso_il_secondo_cortile_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Aynı kapı daha yakın (24 Eyl 2022): sivri kemer, geçit, oymalı pano/bordürler. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "ara_blok_guney",
+    "orta_kapi"
+   ]
+  },
+  {
+   "id": "F087",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/087_avlu1_primo-cortile-arcone-verso-il-secondo-cortile-03-veduta-sul-.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile,_arcone_verso_il_secondo_cortile_03_veduta_sul_minareto_della_moschea.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Avlular arası kemerin içinden minare ve kubbe (24 Eyl 2022): minarenin şeritleri, şerefe, kubbe taş kaplaması yakın. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "minare"
+   ]
+  },
+  {
+   "id": "F088",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/088_avlu1_gate-between-courtyards-in-2012-5096.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_gate_between_courtyards_in_2012_5096.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf (ayrıntı, dikey)",
+   "bakis": "Avlular arası kapı: kemer bordürü ve sarkıt (damla) biçimli taş çıkıntı (2012). [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "ara_blok_guney",
+    "orta_kapi"
+   ]
+  },
+  {
+   "id": "F089",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/089_avlu2_secondo-cortile-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Avlular arası geçidin içinden ikinci avluya (24 Eyl 2022): dipte harem taçkapısı, türbe, cami duvarı; insanlar ölçek; geçit basamakları. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "ara_blok_guney",
+    "orta_kapi"
+   ]
+  },
+  {
+   "id": "F090",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/090_avlu2_secondo-cortile-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (panorama)",
+   "bakis": "İkinci avlu kuzeybatı köşesi (24 Eyl 2022): solda harem taçkapısı, ortada cami (kubbe, kasnak, köşe kubbecikleri, minare) ve önünde türbe, sağda selamlığın avlu cephesi ve mukarnaslı büyük giriş nişi; üstte … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu_2"
+   ]
+  },
+  {
+   "id": "F091",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/091_avlu2_secondo-cortile-04.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_04.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "İkinci avlunun batı ucundan doğuya (24 Eyl 2022): önde türbe (sekizgen, oymalı panolar, mukarnas saçak, dilimli piramidal/konik külah) ve beşik çatılı küçük taş sandukalar, selamlığın avlu cephesi doğuya … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu_2",
+    "turbe",
+    "sanduka_1",
+    "sanduka_2"
+   ]
+  },
+  {
+   "id": "F092",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/092_avlu2_secondo-cortile-05.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_05.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "İkinci avlu kuzey kenarı (24 Eyl 2022): selamlık cephesi (alt sırada kaş kemerli pano içinde pencereler, üstte küçük dikdörtgen pencereler), mukarnaslı giriş nişi, köşede cami ve türbe; üstte çelik/ahşap … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_salonu",
+    "selamlik_revak",
+    "selamlik_tackapisi",
+    "selamlik_hol_1",
+    "selamlik_hol_2",
+    "selamlik_koridor",
+    "selamlik_dar_gecit",
+    "selamlik_oda_1",
+    "selamlik_oda_2",
+    "selamlik_oda_3",
+    "selamlik_oda_4",
+    "selamlik_oda_5",
+    "selamlik_oda_6",
+    "selamlik_oda_7",
+    "selamlik_oda_8",
+    "selamlik_oda_9"
+   ]
+  },
+  {
+   "id": "F093",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/093_avlu2_secondo-cortile-06.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_06.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (panorama)",
+   "bakis": "İkinci avludan doğu ve güneye (24 Eyl 2022): doğuda birinci avluya geçit, güney kenarda yıkık hizmetli odalarının alçak duvarları ve üzerinde modern cam korkuluklu/cam duvarlı yapı; arkada dağlar; insanlar … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "avlu_2",
+    "guney_depolar",
+    "guney_egik_yapi",
+    "koruma_catisi_guney_depolar"
+   ]
+  },
+  {
+   "id": "F094",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/094_avlu2_second-courtyard-in-2012-4902.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_second_courtyard_in_2012_4902.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "İkinci avlu, 2012: türbe ve önündeki beşik çatılı küçük taş yapılar (sandukalar), selamlık cephesi doğuya; koruma çatısı saçağı. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "sanduka_1",
+    "sanduka_2"
+   ]
+  },
+  {
+   "id": "F095",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/095_avlu2_Dogubeyazit-Ishak-Pascha-Palast-17-18-Jhdt-38591441120.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubeyazıt,_Ishak-Pascha-Palast_(17._18._Jhdt.)_(38591441120).jpg",
+   "lisans": "CC BY 2.0",
+   "yazar": "Herbert Frank from Wien (Vienna), AT",
+   "tarih": "2018-02-21",
+   "tur": "fotoğraf (panorama)",
+   "bakis": "İkinci avlu geniş panorama (21 Şub 2018): harem taçkapısı, cami, türbe, selamlık cephesi; insanlar ölçek. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F096",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/096_harem_secondo-cortile-porta-dell-haremlik-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_dell'haremlik_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (cepheden)",
+   "bakis": "Harem taçkapısı cepheden (24 Eyl 2022): yüksek dikdörtgen çerçeve, rumi oymalı geniş bordürler, kapının üstünde küçük parmaklıklı pencere, mukarnaslı niş, dikdörtgen kapı, önünde basamaklar, iki yanda … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_tackapisi",
+    "harem_kapisi_merdiveni"
+   ]
+  },
+  {
+   "id": "F097",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/097_harem_secondo-cortile-porta-dell-haremlik-03-0.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_dell'haremlik_03,0.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Harem taçkapısı yakın (24 Eyl 2022): bordür oymaları, mukarnaslı kavsara, kapı çerçevesi, sol altta aslan kabartması. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_tackapisi",
+    "harem_kapisi_merdiveni"
+   ]
+  },
+  {
+   "id": "F098",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/098_harem_Entrance-to-haremlik-All-in-1998-57b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Entrance_to_haremlik_All_in_1998_57b.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "1998 (slayt; tarama 2008-11-09)",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Harem taçkapısı, 1998 slaytı: oymalı bordürler, mukarnas, kapı, alt köşelerde aslan kabartmaları, yarım daire basamak; restorasyon öncesi. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_tackapisi",
+    "harem_kapisi_merdiveni"
+   ]
+  },
+  {
+   "id": "F099",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/099_harem_secondo-cortile-porta-dell-haremlik-rilievi-di-leoni-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_dell'haremlik,_rilievi_di_leoni_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Harem taçkapısının yanındaki aslan kabartması (24 Eyl 2022): yeleli aslan, üstünde geçme/kafes oymalı kıvrık dal. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_tackapisi",
+    "harem_kapisi_merdiveni"
+   ]
+  },
+  {
+   "id": "F100",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/100_selamlik_secondo-cortile-porta-del-selamlik-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_del_selamlik,_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey, cepheden)",
+   "bakis": "Selamlık girişi (ikinci avlu kuzey kenarı) cepheden (24 Eyl 2022): derin sivri kemerli eyvan-niş, iç içe sivri kemer, mukarnaslı kavsara, ikiz sütunçeler, oymalı kapı çerçevesi, koyu taş kaide. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_salonu",
+    "selamlik_revak",
+    "selamlik_tackapisi",
+    "selamlik_hol_1",
+    "selamlik_hol_2",
+    "selamlik_koridor",
+    "selamlik_dar_gecit",
+    "selamlik_oda_1",
+    "selamlik_oda_2",
+    "selamlik_oda_3",
+    "selamlik_oda_4",
+    "selamlik_oda_5",
+    "selamlik_oda_6",
+    "selamlik_oda_7",
+    "selamlik_oda_8",
+    "selamlik_oda_9"
+   ]
+  },
+  {
+   "id": "F101",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/101_selamlik_Ishak-Pasha-Selamlik-entrance-in-2012-4903.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Selamlık_entrance_in_2012_4903.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Selamlık girişi, 2012: aynı niş, kapıdan içeri merdiven görünüyor. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_salonu",
+    "selamlik_revak",
+    "selamlik_tackapisi",
+    "selamlik_hol_1",
+    "selamlik_hol_2",
+    "selamlik_koridor",
+    "selamlik_dar_gecit",
+    "selamlik_oda_1",
+    "selamlik_oda_2",
+    "selamlik_oda_3",
+    "selamlik_oda_4",
+    "selamlik_oda_5",
+    "selamlik_oda_6",
+    "selamlik_oda_7",
+    "selamlik_oda_8",
+    "selamlik_oda_9"
+   ]
+  },
+  {
+   "id": "F102",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/102_selamlik_Exterior-window-left-of-selamlik-entrance-in-20125110.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Exterior_window_left_of_selamlık_entrance_in_20125110.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Selamlık girişinin solundaki pencerenin üstündeki sivri kemerli alınlıkta geçme (düğüm) motifi ve palmetli friz (18 Eyl 2012). [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_salonu",
+    "selamlik_revak",
+    "selamlik_tackapisi",
+    "selamlik_hol_1",
+    "selamlik_hol_2",
+    "selamlik_koridor",
+    "selamlik_dar_gecit",
+    "selamlik_oda_1",
+    "selamlik_oda_2",
+    "selamlik_oda_3",
+    "selamlik_oda_4",
+    "selamlik_oda_5",
+    "selamlik_oda_6",
+    "selamlik_oda_7",
+    "selamlik_oda_8",
+    "selamlik_oda_9"
+   ]
+  },
+  {
+   "id": "F103",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/103_cami_secondo-cortile-parete-della-moschea-cupola-e-minareto-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_parete_della_moschea,_cupola_e_minareto_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "İkinci avludan yukarı (24 Eyl 2022): cami kubbesi (pembe-kırmızı taş), köşe kubbecikleri, korniş, şeritli minarenin şerefesi ve külahı; sağda koruma çatısı saçağı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F104",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/104_cami_secondo-cortile-parete-della-moschea-cupola-e-minareto-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_parete_della_moschea,_cupola_e_minareto_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Avludan cami kubbesi ve minare üst kısmı yakın (24 Eyl 2022): kesme taş kaplı kubbe (yer yer bitki), sekizgen gövdeli dilimli başlıklı köşe kubbeciği, kemer pencereli kasnak, koyu gri taş saçak; şerefenin … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_kasnak",
+    "cami_kubbesi",
+    "cami_kose_kubbecikleri",
+    "cami_kuzey_kuleleri"
+   ]
+  },
+  {
+   "id": "F105",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/105_cami_secondo-cortile-parete-della-moschea-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_parete_della_moschea_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey, cepheden)",
+   "bakis": "Caminin avluya bakan (güney) duvarı cepheden (24 Eyl 2022): iki kat kaş kemerli çerçeve içinde pencereler, ortada piramit külahlı sütunlu çıkıntı pano, oküllüs, önde beşik çatılı iki küçük taş yapı (sanduka), … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_blogu",
+    "cami_harim",
+    "cami_mihrap_cikintisi",
+    "sanduka_1",
+    "sanduka_2"
+   ]
+  },
+  {
+   "id": "F106",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/106_cami_secondo-cortile-parete-della-moschea-finestra.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_parete_della_moschea,_finestra.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (ayrıntı, dikey)",
+   "bakis": "Cami duvarında kaş (sivri) kemerli pencere çerçevesi (24 Eyl 2022): örgü bordür, alınlıkta geçme düğüm motifi, demir parmaklıklı dikdörtgen pencere. Doku/ayrıntı için. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_blogu",
+    "cami_harim",
+    "cami_mihrap_cikintisi"
+   ]
+  },
+  {
+   "id": "F107",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/107_cami_upper-exterior-of-mosque-in-2012-4942.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_upper_exterior_of_mosque_in_2012_4942.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Caminin üst kısmı dışarıdan (17 Eyl 2012): kubbe, kasnak, dört köşe kubbeciği, piramit külahlı köşe kulesi, şeritli minare; mavi gökyüzü önünde, siluet/oran için iyi. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_kose_kubbecikleri",
+    "cami_kuzey_kuleleri"
+   ]
+  },
+  {
+   "id": "F108",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/108_cami_upper-exterior-of-mosque-in-2012-4944.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_upper_exterior_of_mosque_in_2012_4944.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Güneyden tele (17 Eyl 2012): sekizgen gövdeli, pencereli, kırmızı-kahve taş kaplı piramidal/konik külahlı fener — Dosseman'ın açıklamasına göre harem mutfağının (darüzziyafe) düz damının ortasındaki sekizgen fener; altında moloz taşlı dam korkuluğu. MUTFAK FENERİ İÇİN EN İYİ KARE. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "mutfak",
+    "mutfak_feneri"
+   ]
+  },
+  {
+   "id": "F109",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/109_cami_upper-exterior-of-mosque-in-2012-4947.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_upper_exterior_of_mosque_in_2012_4947.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Güneyden tele (17 Eyl 2012): kubbe, iki köşe kubbeciği, oymalı panolu kemerli kasnak, koyu gri taş saçak, caminin güney duvarı üst kısmı (kaş kemerli nişler), arkada minare gövdesi. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_kasnak",
+    "cami_kubbesi"
+   ]
+  },
+  {
+   "id": "F110",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/110_cami_upper-exterior-of-mosque-in-2012-4949.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_upper_exterior_of_mosque_in_2012_4949.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf (dikey, tele)",
+   "bakis": "Güneydoğudan tele (kamera 39,5196 K 44,1302 D, 195 mm, 17 Eyl 2012): kubbe ve minare neredeyse ortografik — şerefenin kemerli delikli korkuluğu, mukarnaslı altlık, halka silme, kırmızı-krem şeritler, kubbenin … [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5196,
+     44.1302
+    ],
+    "utm38n": [
+     425235.9,
+     4374800.9
+    ],
+    "yerel_xy": [
+     61.6,
+     -37.3
+    ],
+    "dsm_zemin_m": 1942.0,
+    "yerel_z_yaklasik": 7.5,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [
+    "cami_kasnak",
+    "cami_kubbesi",
+    "minare"
+   ]
+  },
+  {
+   "id": "F111",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/111_cami_Mosque-south-facade-5147.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Mosque_south_facade_5147.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf (ayrıntı, dikey)",
+   "bakis": "Caminin güney (avlu) cephesinde sivri kemerli nişteki altıgen geçmeli geometrik-rumi kabartma pano (18 Eyl 2012). [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_blogu",
+    "cami_harim",
+    "cami_mihrap_cikintisi"
+   ]
+  },
+  {
+   "id": "F112",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/112_cami_Ishak-Pasha-Mosque-from-west-2001-066.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Mosque_from_west_2001_066.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2001 (slayt; tarama 2018-07-17)",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Batıdan (2001 slaytı; bugün bu taraf koruma çatısı altında kaldığı için çekilemiyor): minarenin kare kaidesi ve pahlı geçişi, şeritli gövdenin alt kısmı; caminin batı duvarı (kaş kemerli pencere, alt kısımda … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "minare"
+   ]
+  },
+  {
+   "id": "F113",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/113_turbe_secondo-cortile-tomba-di-colak-abdi-pasha-ishak-pasha-e-fami.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_tomba_di_çolak_abdi_pasha,_ishak_pasha_e_familiari_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey, cepheden)",
+   "bakis": "Türbe cepheden (24 Eyl 2022): çokgen gövde, köşelerde ikiz sütunçeler, vazodan çıkan hayat ağacı kabartmalı panolar, oküllüs, sivri kemerli dar kapı (parmaklıklı), üçgen alınlıklı/mukarnaslı taç, likenli dilimli konik külah, koyu taş kaide; sağda müze bilgi panosu (ölçek), arkada caminin kaş kemerli pencereleri. TÜRBE İÇİN EN İYİ KARE. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "turbe"
+   ]
+  },
+  {
+   "id": "F114",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/114_turbe_secondo-cortile-tomba-di-colak-abdi-pasha-ishak-pasha-e-fami.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_tomba_di_çolak_abdi_pasha,_ishak_pasha_e_familiari_03.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Türbe ve caminin avlu duvarı, yandan (24 Eyl 2022): külah, taç, koyu saçak kademeleri. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F115",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/115_turbe_secondo-cortile-tomba-di-colak-abdi-pasha-ishak-pasha-e-fami.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_tomba_di_çolak_abdi_pasha,_ishak_pasha_e_familiari,_rilievo_fitomorfo.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (ayrıntı, dikey)",
+   "bakis": "Türbe gövdesinde sütunçeler arasında vazodan çıkan hayat ağacı (çiçekli dal) kabartması (24 Eyl 2022). [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F116",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/116_turbe_Tomb-in-2012-5152.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Tomb_in_2012_5152.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Türbe tacı yakın (18 Eyl 2012): kafes oymalı üçgen alınlıklar, köşelerde kule biçimli küçük çıkıntılar, sütunçe başlıkları. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "turbe"
+   ]
+  },
+  {
+   "id": "F117",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/117_turbe_Tomb-in-2012-5157.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Tomb_in_2012_5157.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Türbe kapısının üstü (18 Eyl 2012): dilimli (kaş) kemer, iki yazı kartuşu, halka motifleri. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F118",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/118_turbe_Lichen-Covered-Dome-of-Tomb-Ishak-Pasa-Palace-Outside-Doguba.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Lichen-Covered_Dome_of_Tomb_-_Ishak_Pasa_Palace_-_Outside_Dogubayazit_-_Turkey_-_01_(5809371644).jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Adam Jones from Kelowna, BC, Canada",
+   "tarih": "2011-06-06",
+   "tur": "fotoğraf (ayrıntı)",
+   "bakis": "Türbe külahı yakın (6 Haz 2011): likenli kesme taş külah dilimleri, zikzak alınlıklı taç ve geçme motifli panolar. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "turbe"
+   ]
+  },
+  {
+   "id": "F119",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/119_mutfak_haremlik-abitazione-della-famiglia-antiche-cucine-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_antiche_cucine_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "Harem mutfağı içi (24 Eyl 2022): iki büyük sivri kemer ve kalın, isle kararmış payeler, nişler; üstte modern çelik taşıyıcı ve koruma çatısı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "mutfak",
+    "mutfak_feneri"
+   ]
+  },
+  {
+   "id": "F120",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/120_mutfak_haremlik-abitazione-della-famiglia-antiche-cucine-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_antiche_cucine_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Harem mutfağı tavanı (24 Eyl 2022): iki büyük sivri kemer, isli koyu taş kemer yüzleri, krem duvarlar, çelik gergi/destek çerçevesi. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F121",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/121_mutfak_haremlik-abitazione-della-famiglia-antiche-cucine-apertura-n.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_antiche_cucine,_apertura_nella_volta_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Mutfak tavanındaki fener açıklığı içeriden yukarı (24 Eyl 2022): kare açıklık, üstte sekizgen fenerin tonozu ve penceresi. Mutfak feneri/baca yapısı için. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "mutfak",
+    "mutfak_feneri"
+   ]
+  },
+  {
+   "id": "F123",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/123_cevre_resti-di-una-fortezza-urartea-e-moschea-del-xx-secolo-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_resti_di_una_fortezza_urartea_e_moschea_del_xx_secolo_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Saray tarafından doğu-kuzeydoğuya, kale sırtı (24 Eyl 2022): kayalık sırtın eteğinde kurşun kubbeli Eski Bayezid Camii ve minaresi, kaya üstünde kırmızımsı taş kale duvarları, arkada dikey sütunlu kaya dizisi; … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F124",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/124_cevre_resti-di-una-fortezza-urartea-e-moschea-del-xx-secolo-02-0.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_resti_di_una_fortezza_urartea_e_moschea_del_xx_secolo_02,0.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24",
+   "tur": "fotoğraf",
+   "bakis": "Kale sırtı daha yakın (24 Eyl 2022): Eski Bayezid Camii (kare gövde, kurşun kubbe, minare), üstte yuvarlak kuleli kale duvarı, kayalık. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F125",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/125_cevre_Hill-east-of-View-of-castle-and-mosque-and-turbe-in-2012-532.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Hill_east_of_Ishak_Pasha_Palace_View_of_castle_and_mosque_and_türbe_in_2012_5325.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-19",
+   "tur": "fotoğraf",
+   "bakis": "Doğudaki tepeden (kamera 39,5220 K 44,1333 D, 19 Eyl 2012) güneybatıya: sivri kayalık kale burnu, eteğinde Eski Bayezid Camii, sağ altta kavaklar arasında kubbeli Ahmed-i Hânî türbesi yapı grubu, uzakta kasaba … [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.522,
+     44.1333
+    ],
+    "utm38n": [
+     425504.9,
+     4375064.7
+    ],
+    "yerel_xy": [
+     188.7,
+     317.5
+    ],
+    "dsm_zemin_m": 2016.2,
+    "yerel_z_yaklasik": 81.7,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F126",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/126_cevre_Dogubeyazit-Castle-4951-17092012.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubeyazit_Castle_4951_17092012.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Kale duvarları ve yuvarlak burçlar kayalık üzerinde (17 Eyl 2012), altta basamaklı yol. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F127",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/127_cevre_Ahmed-iHani-Turbesi-in-2012-4988.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:DoğubayazıtAhmed-iHani_Türbesi_in_2012_4988.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17",
+   "tur": "fotoğraf",
+   "bakis": "Ahmed-i Hânî türbesi içi (17 Eyl 2012): taş kaplı sanduka bölmesi, beton tavan, bilgi levhası. [dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F128",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/128_cevre_Ahmedi-Hani-Turbesi-and-picknick-spot-2001-073.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:DoğubayazıtAhmedi_Hani_Türbesi_and_picknick_spot_2001_073.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2001 (slayt; tarama 2018-07-21)",
+   "tur": "fotoğraf (dikey)",
+   "bakis": "2001 slaytı, yukarıdan: vadide Ahmed-i Hânî türbesi (kubbeli), kavaklar, mezarlık, yol; arkada kil tepeler. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F129",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/129_cevre_Dogubeyazit-kalesi.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubeyazıt_kalesi.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Eylem ÇEKİM",
+   "tarih": "2021-06-14",
+   "tur": "fotoğraf",
+   "bakis": "Kale burçları ve kaya yüzeyi aşağıdan (14 Haz 2021). [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "F012",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/012_hava_on-the-roof-in-1998-109b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_on_the_roof_in_1998_109b.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2008-11-10",
+   "tur": "fotoğraf",
+   "bakis": "1998, çatıda kalın moloz duvarlar arasında dar geçit: restorasyon öncesi duvar çekirdeği dokusu. Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "F040",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/040_yeni_Ishak-Pasa-Sarayi-2026-01-17-10-18-01-1793732112.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_2026-01-17_10.18.01_1793732112.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Volcanicaaa",
+   "tarih": "2026-01-17",
+   "tur": "fotoğraf (drone?)",
+   "bakis": "Kış, karlı (17 Oca 2026): saray uzaktan, güneydoğu-doğudan; kar altında. Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "F042",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/042_yeni_Shak-Paa-Saray-2025-10-29-1761742999.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Shak_Paa_Saray_2025-10-29_1761742999.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Murselyagcioglu",
+   "tarih": "2025-10-29",
+   "tur": "fotoğraf",
+   "bakis": "Kale tepesinden batı-kuzeybatıya gün batımı silueti (29 Eki 2025), arkada kasaba ve Ağrı Dağı. 044 ile aynı kare (yinelenmiş). Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "F043",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/043_yeni_01-IMG-8821.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:01-IMG_8821.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Murselyagcioglu",
+   "tarih": "2024-01-05",
+   "tur": "fotoğraf",
+   "bakis": "Kış gecesi, kar, aydınlatılmış kubbe ve minare (5 Oca 2024). Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "F044",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/044_yeni_1-IMG-9038.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:1-IMG_9038.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Murselyagcioglu",
+   "tarih": "2023-01-07",
+   "tur": "fotoğraf",
+   "bakis": "042 ile aynı görüntü (7 Oca 2023 tarihli yükleme). Yinelenmiş, düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "F045",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/045_yeni_Ishak-Pasa-Sarayi-01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "ErhanKalkandelen",
+   "tarih": "2024-07-05",
+   "tur": "fotoğraf",
+   "bakis": "Gün batımı silueti (5 Tem 2024), güneydoğudan. Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "F046",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/046_yeni_Ishak-Pasa-Sarayi-02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:İshak_Paşa_Sarayı_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "ErhanKalkandelen",
+   "tarih": "2024-07-05",
+   "tur": "fotoğraf",
+   "bakis": "Gün batımı silueti (5 Tem 2024), cami ve minare. Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "F071",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/071_bati_View-to-outside-5161-18092012.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_View_to_outside_5161_18092012.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf",
+   "bakis": "Haremin batı penceresinden batı-kuzeybatıya (18 Eyl 2012): Doğubayazıt kasabası ve ova, giden yol. Sarayın batı manzarası (ufuk/arka plan referansı). [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "F122",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/foto/ham/122_mutfak_Harem-Kitchen-in-2012-5229.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Doğubayazıt_Ishak_Pasha_Palace_Harem_Kitchen_in_2012_5229.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18",
+   "tur": "fotoğraf",
+   "bakis": "Harem mutfağı içi, 2012 (iskeleli onarım): kemerler, pencereler, isli duvarlar. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": false,
+   "bilesenler": [],
+   "not": "düşük değer (gece/kış/siluet/yinelenmiş/ilgisiz)"
+  },
+  {
+   "id": "A_s2023-01-07_murselyagcioglu_b",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2023-01-07_murselyagcioglu_b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Shak_Paa_Saray_2025-10-29_1761742999.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Murselyagcioglu",
+   "tarih": "2023-01-07 15:57:02 (EXIF DateTimeOriginal; Commons tarih alanı 2025-10-29 yükleme günü)",
+   "tur": "fotoğraf",
+   "bakis": "= F042 (aynı Commons dosyası): Kale tepesinden batı-kuzeybatıya gün batımı silueti (29 Eki 2025), arkada kasaba ve Ağrı Dağı. 044 ile aynı kare (yinelenmiş). Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F042"
+  },
+  {
+   "id": "A_s2025-12-03_1358",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2025-12-03_1358.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_2025-12-03_13.58.31_1792330414.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03 (EXIF ile doğrulandı)",
+   "tur": "fotoğraf",
+   "bakis": "= F037 (aynı Commons dosyası): Güneydoğu seyir tepesinden (3 Ara 2025, hafif kar): tüm saray, camlı koruma çatıları yerinde; arkada kasaba ve Ağrı Dağı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F037"
+  },
+  {
+   "id": "A_s2025-12-03_1318a",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2025-12-03_1318a.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_2025-12-03_13.18.33_1792330429.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03 (EXIF ile doğrulandı)",
+   "tur": "fotoğraf",
+   "bakis": "= F036 (aynı Commons dosyası): 035 ile aynı konum (3 Ara 2025), biraz daha geniş: cami, türbe, kubbe, minare, koruma çatısı saçağı. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F036"
+  },
+  {
+   "id": "A_s2025-12-03_1318b",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2025-12-03_1318b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_2025-12-03_13.18.26_1792330431.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03 (EXIF ile doğrulandı)",
+   "tur": "fotoğraf",
+   "bakis": "= F035 (aynı Commons dosyası): İkinci avludan caminin avlu cephesi ve türbe (3 Ara 2025): dilimli kemerli pencereler, sivri kemerli büyük niş, türbenin mukarnaslı saçağı ve dilimli külahı, kubbe ve minare; sağ üstte modern koruma çatısının … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F035"
+  },
+  {
+   "id": "A_s2025-12-03_1404",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2025-12-03_1404.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_2025-12-03_14.04.33_1792330433.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03 (EXIF ile doğrulandı)",
+   "tur": "fotoğraf",
+   "bakis": "= F038 (aynı Commons dosyası): Güneydoğu seyir tepesinden, daha geniş (3 Ara 2025): saray, otopark, çevre yollar; koruma çatıları yerinde. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F038"
+  },
+  {
+   "id": "A_s2025-12-03_1302",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2025-12-03_1302.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_2025-12-03_13.02.50_1792330444.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Serdar Eken",
+   "tarih": "2025-12-03 (EXIF ile doğrulandı)",
+   "tur": "fotoğraf",
+   "bakis": "= F034 (aynı Commons dosyası): Harem/selamlık içinde sütunlu-kemerli salon (3 Ara 2025): sütun başlıkları, sivri kemerler, kara-beyaz dama desenli taş lambri; ÜSTTE ÇELİK TAŞIYICILI CAM KORUMA ÇATISI GÖRÜNÜYOR. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F034"
+  },
+  {
+   "id": "A_s2026-01-17_1018",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2026-01-17_1018.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_2026-01-17_10.18.01_1793732112.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Volcanicaaa",
+   "tarih": "2026-01-17 (EXIF ile doğrulandı)",
+   "tur": "fotoğraf",
+   "bakis": "= F040 (aynı Commons dosyası): Kış, karlı (17 Oca 2026): saray uzaktan, güneydoğu-doğudan; kar altında. Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F040"
+  },
+  {
+   "id": "A_s2026-01-17_0700",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2026-01-17_0700.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_2026-01-17_07.00.07_1793732127.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Volcanicaaa",
+   "tarih": "2026-01-17 (EXIF ile doğrulandı)",
+   "tur": "fotoğraf",
+   "bakis": "= F039 (aynı Commons dosyası): Kış, karlı (17 Oca 2026) drone görünümü, güneydoğudan, kasaba ışıkları; çatı kütleleri kar altında. Kış/alacakaranlık: düşük öncelik ama 2026'da çatı kütlelerini doğruluyor. [dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F039"
+  },
+  {
+   "id": "A_s2026-06-05_mushat29",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2026-06-05_mushat29.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_2026-06-05_01.01.03_1793977632.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Mushat29",
+   "tarih": "çekim tarihi bilinmiyor (EXIF yok; 2026-06-05 başlıktaki tarih, yükleme 2026-11-06; karlı, kış çekimi)",
+   "tur": "fotoğraf",
+   "bakis": "= F041 (aynı Commons dosyası): Karlı, güneydoğudan yüksekten (metadata tarihi 5 Haz 2026, ama karlı: tarih şüpheli): taçkapı, avlular, kubbe, minare, çatı kütleleri; arkada Ağrı Dağı. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F041"
+  },
+  {
+   "id": "A_s2024-01-05_8821",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2024-01-05_8821.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:01-IMG_8821.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Murselyagcioglu",
+   "tarih": "2024-01-05 17:00:13",
+   "tur": "fotoğraf",
+   "bakis": "= F043 (aynı Commons dosyası): Kış gecesi, kar, aydınlatılmış kubbe ve minare (5 Oca 2024). Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F043"
+  },
+  {
+   "id": "A_s2024-07-05_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2024-07-05_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "ErhanKalkandelen",
+   "tarih": "2024-07-05 18:53:37",
+   "tur": "fotoğraf",
+   "bakis": "= F045 (aynı Commons dosyası): Gün batımı silueti (5 Tem 2024), güneydoğudan. Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F045"
+  },
+  {
+   "id": "A_s2024-07-05_02",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2024-07-05_02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "ErhanKalkandelen",
+   "tarih": "2024-07-05 19:03:00",
+   "tur": "fotoğraf",
+   "bakis": "= F046 (aynı Commons dosyası): Gün batımı silueti (5 Tem 2024), cami ve minare. Düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F046"
+  },
+  {
+   "id": "A_s2023-01-07_9038",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/s2023-01-07_9038.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:1-IMG_9038.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Murselyagcioglu",
+   "tarih": "2023-01-07 15:57:02",
+   "tur": "fotoğraf",
+   "bakis": "= F044 (aynı Commons dosyası): 042 ile aynı görüntü (7 Oca 2023 tarihli yükleme). Yinelenmiş, düşük öncelik. [öncelik: dusuk]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F044"
+  },
+  {
+   "id": "A_eskicami2026-01-17",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/eskicami2026-01-17.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Eski_Bayez%C4%B1d_Camii_2026-01-17_10.20.20_1793732161.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Volcanicaaa",
+   "tarih": "2026-01-17 (EXIF ile doğrulandı)",
+   "tur": "fotoğraf",
+   "bakis": "Eski Bayezid Camii — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_dogu_cephe_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_dogu_cephe_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_da_est_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 16:18:40",
+   "tur": "fotoğraf",
+   "bakis": "= F013 (aynı Commons dosyası): Batı-güneybatı yamacın altından kuzeydoğuya, akşam ışığı (24 Eyl 2022): yamaç üstünde sarayın batı ucu, büyük lekeli teras/beden duvarı, harem bloğu, minare; arkada kale sırtının dikey kayalıkları. Dosya adı … [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F013"
+  },
+  {
+   "id": "A_b2022_dogu_cephe_02",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_dogu_cephe_02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_da_est_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 16:18:48",
+   "tur": "fotoğraf",
+   "bakis": "= F014 (aynı Commons dosyası): 013 ile aynı noktadan daha yakın: lekeli teras/beden duvarı, harem bloğunun iki katlı pencere dizileri, modern saçaklı koruma çatısı kenarı, minare ve piramit külahlı fener; arkada kale kayalıkları. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F014"
+  },
+  {
+   "id": "A_b2022_dis_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_dis_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 16:08:27",
+   "tur": "fotoğraf",
+   "bakis": "= F024 (aynı Commons dosyası): Güneyden, yüksekten kuzeye (24 Eyl 2022, akşam): güney cephe boyunca, solda batı uçtaki alçak teras/bahçe duvarı, sağda taçkapı bloğu; arkada kuzeydeki sivri kayalık tepe ve ova. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F024"
+  },
+  {
+   "id": "A_b2022_dis_03",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_dis_03.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_03.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 16:04:33",
+   "tur": "fotoğraf",
+   "bakis": "= F026 (aynı Commons dosyası): Güneydoğu seyir tepesinden (24 Eyl 2022): doğu ve güney cepheler, taçkapı, otopark, kaya çıkıntısı; arkada kasaba ve dağlar. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F026"
+  },
+  {
+   "id": "A_b2022_dis_05",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_dis_05.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_05.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 16:00:55",
+   "tur": "fotoğraf",
+   "bakis": "= F028 (aynı Commons dosyası): Güneydoğu seyir tepesinden (24 Eyl 2022): güney cephe tam boy, kademeli kütle (batıda öne çıkan iki katlı harem kütlesi), taçkapı, otopark; sol önde kurşun kubbeli kare yapı; arkada sivri kayalık tepe. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F028"
+  },
+  {
+   "id": "A_b2022_dis_07",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_dis_07.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_07.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:58:44",
+   "tur": "fotoğraf",
+   "bakis": "= F030 (aynı Commons dosyası): Güney-güneybatıdan, yoldan (24 Eyl 2022): güney cephe yakından (iki sıra pencere, koyu kaide), batıdaki alçak teras duvarı, doğuda taçkapı; önde kurşun kubbeli yapı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F030"
+  },
+  {
+   "id": "A_b2022_dis_09",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_dis_09.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_09.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:54:21",
+   "tur": "fotoğraf",
+   "bakis": "= F032 (aynı Commons dosyası): Güneydoğudan, yol kenarından (24 Eyl 2022): güney cephe ve doğuda taçkapı, otopark, insanlar (ölçek). [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F032"
+  },
+  {
+   "id": "A_b2022_anakapi_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_anakapi_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_ingresso_principale_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:41:04",
+   "tur": "fotoğraf",
+   "bakis": "= F072 (aynı Commons dosyası): Ana taçkapı tam cepheden (24 Eyl 2022): dikdörtgen çerçeve, iki yanda nişli ve sütunçeli payeler, rumi/kitabe bordürlü sivri kemer, mukarnaslı kavsara (yarım kubbe), yuvarlak kemerli kapı açıklığı (modern demir parmaklıklı kapı), koyu taş kaide, üstte modern çatı başlığı (panjurlu). Neredeyse ortografik — ORAN/DOKU ÇIKARMA İÇİN EN İYİ TAÇKAPI KARESİ. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F072"
+  },
+  {
+   "id": "A_b2022_anakapi_02_kemer",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_anakapi_02_kemer.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_ingresso_principale_02_fregio_della_ghiera_dell%27arco.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:40:33",
+   "tur": "fotoğraf",
+   "bakis": "Ana taçkapı — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_anakapi_03_nis",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_anakapi_03_nis.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_ingresso_principale_03_nicchia.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:40:27",
+   "tur": "fotoğraf",
+   "bakis": "Ana taçkapı — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_1avlu_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_1avlu_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:50:29",
+   "tur": "fotoğraf",
+   "bakis": "= F081 (aynı Commons dosyası): Birinci avludan batı-kuzeybatıya (24 Eyl 2022): avlular arası yüksek sivri kemerli taçkapı, arkada cami kubbesi ve minare, sağda koruma çatısı; solda nişli çeşme? ve alçak oda dizisi. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F081"
+  },
+  {
+   "id": "A_b2022_1avlu_kapi_ic",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_1avlu_kapi_ic.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile_06_ingresso_principale.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:49:51",
+   "tur": "fotoğraf",
+   "bakis": "1. avludan taçkapının iç yüzü — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_2kapi_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_2kapi_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile,_arcone_verso_il_secondo_cortile_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:48:17",
+   "tur": "fotoğraf",
+   "bakis": "= F085 (aynı Commons dosyası): Birinci avludan avlular arası kapıya cepheden (24 Eyl 2022): üstte göğe açık yüksek sivri kemerli açıklık, altta yuvarlak kemerli geçit, bordürler; sağda yuvarlak kemerli pencere; geçitte insanlar ölçek; … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F085"
+  },
+  {
+   "id": "A_b2022_2kapi_03_minare",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_2kapi_03_minare.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile,_arcone_verso_il_secondo_cortile_03_veduta_sul_minareto_della_moschea.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:46:07",
+   "tur": "fotoğraf",
+   "bakis": "= F087 (aynı Commons dosyası): Avlular arası kemerin içinden minare ve kubbe (24 Eyl 2022): minarenin şeritleri, şerefe, kubbe taş kaplaması yakın. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F087"
+  },
+  {
+   "id": "A_b2022_2avlu_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_2avlu_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:35:40",
+   "tur": "fotoğraf",
+   "bakis": "= F089 (aynı Commons dosyası): Avlular arası geçidin içinden ikinci avluya (24 Eyl 2022): dipte harem taçkapısı, türbe, cami duvarı; insanlar ölçek; geçit basamakları. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F089"
+  },
+  {
+   "id": "A_b2022_2avlu_02",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_2avlu_02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:51:25",
+   "tur": "fotoğraf",
+   "bakis": "= F090 (aynı Commons dosyası): İkinci avlu kuzeybatı köşesi (24 Eyl 2022): solda harem taçkapısı, ortada cami (kubbe, kasnak, köşe kubbecikleri, minare) ve önünde türbe, sağda selamlığın avlu cephesi ve mukarnaslı büyük giriş nişi; üstte … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F090"
+  },
+  {
+   "id": "A_b2022_2avlu_04",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_2avlu_04.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_04.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:25:48",
+   "tur": "fotoğraf",
+   "bakis": "= F091 (aynı Commons dosyası): İkinci avlunun batı ucundan doğuya (24 Eyl 2022): önde türbe (sekizgen, oymalı panolar, mukarnas saçak, dilimli piramidal/konik külah) ve beşik çatılı küçük taş sandukalar, selamlığın avlu cephesi doğuya … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F091"
+  },
+  {
+   "id": "A_b2022_2avlu_06",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_2avlu_06.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_06.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:54:53",
+   "tur": "fotoğraf",
+   "bakis": "= F093 (aynı Commons dosyası): İkinci avludan doğu ve güneye (24 Eyl 2022): doğuda birinci avluya geçit, güney kenarda yıkık hizmetli odalarının alçak duvarları ve üzerinde modern cam korkuluklu/cam duvarlı yapı; arkada dağlar; insanlar … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F093"
+  },
+  {
+   "id": "A_b2022_selamlik_kapi",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_selamlik_kapi.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_del_selamlik,_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:28:55",
+   "tur": "fotoğraf",
+   "bakis": "= F100 (aynı Commons dosyası): Selamlık girişi (ikinci avlu kuzey kenarı) cepheden (24 Eyl 2022): derin sivri kemerli eyvan-niş, iç içe sivri kemer, mukarnaslı kavsara, ikiz sütunçeler, oymalı kapı çerçevesi, koyu taş kaide. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F100"
+  },
+  {
+   "id": "A_b2022_selamlik_kapi_tonoz",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_selamlik_kapi_tonoz.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_del_selamlik,_volta_della_nicchia_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:57:31",
+   "tur": "fotoğraf",
+   "bakis": "Selamlık girişi tonozu — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_harem_kapi_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_harem_kapi_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_dell%27haremlik_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:28:45",
+   "tur": "fotoğraf",
+   "bakis": "= F096 (aynı Commons dosyası): Harem taçkapısı cepheden (24 Eyl 2022): yüksek dikdörtgen çerçeve, rumi oymalı geniş bordürler, kapının üstünde küçük parmaklıklı pencere, mukarnaslı niş, dikdörtgen kapı, önünde basamaklar, iki yanda … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F096"
+  },
+  {
+   "id": "A_b2022_harem_kapi_aslan",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_harem_kapi_aslan.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_dell%27haremlik,_rilievi_di_leoni_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:55:00",
+   "tur": "fotoğraf",
+   "bakis": "Harem taçkapısı aslan kabartması — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_harem_kapi_agac",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_harem_kapi_agac.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_dell%27haremlik,_rilievo_con_palmizio_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:54:45",
+   "tur": "fotoğraf",
+   "bakis": "Harem taçkapısı hayat ağacı panosu — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_turbe_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_turbe_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_tomba_di_%C3%A7olak_abdi_pasha,_ishak_pasha_e_familiari_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:53:43",
+   "tur": "fotoğraf",
+   "bakis": "= F113 (aynı Commons dosyası): Türbe cepheden (24 Eyl 2022): çokgen gövde, köşelerde ikiz sütunçeler, vazodan çıkan hayat ağacı kabartmalı panolar, oküllüs, sivri kemerli dar kapı (parmaklıklı), üçgen alınlıklı/mukarnaslı taç, likenli dilimli konik külah, koyu taş kaide; sağda müze bilgi panosu (ölçek), arkada caminin kaş kemerli pencereleri. TÜRBE İÇİN EN İYİ KARE. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F113"
+  },
+  {
+   "id": "A_b2022_turbe_02",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_turbe_02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_tomba_di_%C3%A7olak_abdi_pasha,_ishak_pasha_e_familiari_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:54:01",
+   "tur": "fotoğraf",
+   "bakis": "Türbe — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_cami_kubbe_minare_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_cami_kubbe_minare_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_parete_della_moschea,_cupola_e_minareto_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:26:56",
+   "tur": "fotoğraf",
+   "bakis": "= F103 (aynı Commons dosyası): İkinci avludan yukarı (24 Eyl 2022): cami kubbesi (pembe-kırmızı taş), köşe kubbecikleri, korniş, şeritli minarenin şerefesi ve külahı; sağda koruma çatısı saçağı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F103"
+  },
+  {
+   "id": "A_b2022_cami_kubbe_minare_02",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_cami_kubbe_minare_02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_parete_della_moschea,_cupola_e_minareto_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:27:02",
+   "tur": "fotoğraf",
+   "bakis": "= F104 (aynı Commons dosyası): Avludan cami kubbesi ve minare üst kısmı yakın (24 Eyl 2022): kesme taş kaplı kubbe (yer yer bitki), sekizgen gövdeli dilimli başlıklı köşe kubbeciği, kemer pencereli kasnak, koyu gri taş saçak; şerefenin … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F104"
+  },
+  {
+   "id": "A_b2022_cami_duvar",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_cami_duvar.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_parete_della_moschea_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:55:58",
+   "tur": "fotoğraf",
+   "bakis": "= F105 (aynı Commons dosyası): Caminin avluya bakan (güney) duvarı cepheden (24 Eyl 2022): iki kat kaş kemerli çerçeve içinde pencereler, ortada piramit külahlı sütunlu çıkıntı pano, oküllüs, önde beşik çatılı iki küçük taş yapı (sanduka), … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F105"
+  },
+  {
+   "id": "A_b2022_harem_atrio_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_harem_atrio_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_atrio_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:14:21",
+   "tur": "fotoğraf",
+   "bakis": "Harem içi geçit/sofa — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_harem_atrio_02",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_harem_atrio_02.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_atrio_02.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:14:26",
+   "tur": "fotoğraf",
+   "bakis": "Harem içi geçit/sofa — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_selamlik_divan",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_selamlik_divan.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_selamlik_(appartamenti_di_rappresentanza)_03_concilio_imperiale_(divan).jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:58:08",
+   "tur": "fotoğraf",
+   "bakis": "Selamlık divan salonu — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_selamlik_06",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_selamlik_06.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_selamlik_(appartamenti_di_rappresentanza)_06.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:58:59",
+   "tur": "fotoğraf",
+   "bakis": "Selamlık — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_cami_ust_4942",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_cami_ust_4942.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_upper_exterior_of_mosque_in_2012_4942.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17 10:07:26",
+   "tur": "fotoğraf",
+   "bakis": "= F107 (aynı Commons dosyası): Caminin üst kısmı dışarıdan (17 Eyl 2012): kubbe, kasnak, dört köşe kubbeciği, piramit külahlı köşe kulesi, şeritli minare; mavi gökyüzü önünde, siluet/oran için iyi. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F107"
+  },
+  {
+   "id": "A_d2012_cami_ust_4947",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_cami_ust_4947.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_upper_exterior_of_mosque_in_2012_4947.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17 10:08:47",
+   "tur": "fotoğraf",
+   "bakis": "= F109 (aynı Commons dosyası): Güneyden tele (17 Eyl 2012): kubbe, iki köşe kubbeciği, oymalı panolu kemerli kasnak, koyu gri taş saçak, caminin güney duvarı üst kısmı (kaş kemerli nişler), arkada minare gövdesi. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F109"
+  },
+  {
+   "id": "A_d2012_cami_ust_5144",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_cami_ust_5144.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_upper_exterior_of_mosque_in_2012_5144.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18 09:59:16",
+   "tur": "fotoğraf",
+   "bakis": "Caminin üst yapısı (kubbe, kasnak, minare) — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d1998_cami_ust_106b",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d1998_cami_ust_106b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_upper_exterior_of_mosque_in_1998_106b.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2008-11-10 22:21:38",
+   "tur": "fotoğraf",
+   "bakis": "Caminin üst yapısı (kubbe, kasnak, minare) — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d1998_cati_111b",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d1998_cati_111b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_on_the_roof_in_1998_111b.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2008-11-10 22:14:56",
+   "tur": "fotoğraf",
+   "bakis": "= F008 (aynı Commons dosyası): 1998, çatıdan ikinci avluya: ortada harem taçkapısı ve basamakları, kümbet biçimli türbe (dilimli konik taş külah), sağda caminin avlu (güney) duvarı, kubbe, kasnak, köşe kubbecikleri, şeritli minare; solda … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F008"
+  },
+  {
+   "id": "A_d1998_cati_110b",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d1998_cati_110b.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_on_the_roof_in_1998_110b.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2008-11-10 22:15:29",
+   "tur": "fotoğraf",
+   "bakis": "Çatıdan, 1998 — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2001_cami_bati_066",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2001_cami_bati_066.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Mosque_from_west_2001_066.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2018-07-17 12:46:27",
+   "tur": "fotoğraf",
+   "bakis": "= F112 (aynı Commons dosyası): Batıdan (2001 slaytı; bugün bu taraf koruma çatısı altında kaldığı için çekilemiyor): minarenin kare kaidesi ve pahlı geçişi, şeritli gövdenin alt kısmı; caminin batı duvarı (kaş kemerli pencere, alt kısımda … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F112"
+  },
+  {
+   "id": "A_d2012_harem_mutfak_koridor_5188",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_harem_mutfak_koridor_5188.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_Harem_Corridor_along_kitchen_and_toilet_5188.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18 10:26:07",
+   "tur": "fotoğraf",
+   "bakis": "Harem mutfak koridoru — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_harem_divan_5181",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_harem_divan_5181.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_Harem_View_from_staircase_to_Divan_Hall_5181.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18 10:20:52",
+   "tur": "fotoğraf",
+   "bakis": "Harem, merdivenden salona bakış — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_guney_oda_1",
+    "harem_guney_oda_2",
+    "harem_guney_oda_3",
+    "harem_kiler_odalar",
+    "harem_bati_oda_1",
+    "harem_bati_oda_2",
+    "harem_bati_oda_3",
+    "harem_bati_merdiven",
+    "harem_bati_oda_4",
+    "harem_kb_oda_1",
+    "harem_kb_oda_2",
+    "harem_koridor_gecit",
+    "harem_salon_dogusu_oda",
+    "harem_kuzey_koridor",
+    "harem_kuzey_kucuk_oda",
+    "harem_kuzey_oda_1",
+    "harem_kuzey_oda_2",
+    "harem_kuzey_oda_3",
+    "harem_kuzey_oda_4",
+    "harem_kuzey_oda_5",
+    "harem_kuzey_oda_6",
+    "harem_merasim_salonu",
+    "hamam_1",
+    "hamam_2",
+    "hamam_3"
+   ]
+  },
+  {
+   "id": "A_d2012_konsol_5244",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_konsol_5244.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_View_to_outside_5244_18092012.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18 10:55:00",
+   "tur": "fotoğraf",
+   "bakis": "Selamlık balkon konsolları — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_kuzey_kale_5250",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_kuzey_kale_5250.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_View_to_outside_5250_18092012.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18 10:56:30",
+   "tur": "fotoğraf",
+   "bakis": "= F065 (aynı Commons dosyası): Selamlıktan kuzeye bakış (18 Eyl 2012): önde kuzey cephedeki kayıp balkonun oymalı taş konsolları, aşağıda yamaç ve vadi, karşıda kale sırtının dik kayaları üzerinde kale kalıntısı ve Eski Bayezid Camii … [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F065"
+  },
+  {
+   "id": "A_d2012_guneyden_5088",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_guneyden_5088.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_view_from_south_in_2012_5088.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17 15:15:08",
+   "tur": "fotoğraf",
+   "bakis": "= F053 (aynı Commons dosyası): Batı-güneybatıdan (kamera 39,5188 K 44,1259 D, 17 Eyl 2012) doğu-kuzeydoğuya: harem bloğunun batı/güney yüzleri, büyük teras duvarı, minare, kubbe; arkada kale kayalıkları. 013-015 ile aynı açı. [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5188,
+     44.1259
+    ],
+    "utm38n": [
+     424865.4,
+     4374715.7
+    ],
+    "yerel_xy": [
+     -234.7,
+     -275.6
+    ],
+    "dsm_zemin_m": 1878.6,
+    "yerel_z_yaklasik": -55.9,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F053"
+  },
+  {
+   "id": "A_d2012_bati_bahce_5166",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_bati_bahce_5166.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_view_from_west_garden_5166.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18 10:15:57",
+   "tur": "fotoğraf",
+   "bakis": "= F068 (aynı Commons dosyası): Batı bahçesinden harem bloğunun batı cephesi (kamera 39,5206 K 44,1283 D, 18 Eyl 2012): üstte krem kesme taş ve çerçeveli dikdörtgen pencereler, altta pembe-kırmızı iri kesme taş, aradaki silme; cepheden çıkan … [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.5206,
+     44.1283
+    ],
+    "utm38n": [
+     425073.7,
+     4374913.4
+    ],
+    "yerel_xy": [
+     -133.5,
+     -6.7
+    ],
+    "dsm_zemin_m": 1924.4,
+    "yerel_z_yaklasik": -10.1,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F068"
+  },
+  {
+   "id": "A_d2012_kale_4958",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_kale_4958.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubeyazit_Castle_4958_17092012.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17 10:15:46",
+   "tur": "fotoğraf",
+   "bakis": "Doğubayazıt Kalesi — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_kale_4984",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_kale_4984.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubeyazit_Castle_4984_17092012.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17 10:56:20",
+   "tur": "fotoğraf",
+   "bakis": "Doğubayazıt Kalesi — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_eskicami_4981",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_eskicami_4981.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Eski_Bayez%C4%B1d_Cami_in_2012_4981.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17 10:49:20",
+   "tur": "fotoğraf",
+   "bakis": "Eski Bayezid Camii — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_kale_cami_turbe_5325",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_kale_cami_turbe_5325.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Hill_east_of_Ishak_Pasha_Palace_View_of_castle_and_mosque_and_t%C3%BCrbe_in_2012_5325.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-19 12:54:48",
+   "tur": "fotoğraf",
+   "bakis": "= F125 (aynı Commons dosyası): Doğudaki tepeden (kamera 39,5220 K 44,1333 D, 19 Eyl 2012) güneybatıya: sivri kayalık kale burnu, eteğinde Eski Bayezid Camii, sağ altta kavaklar arasında kubbeli Ahmed-i Hânî türbesi yapı grubu, uzakta kasaba … [yuksek]",
+   "kamera": {
+    "wgs84": [
+     39.522,
+     44.1333
+    ],
+    "utm38n": [
+     425504.9,
+     4375064.7
+    ],
+    "yerel_xy": [
+     188.7,
+     317.5
+    ],
+    "dsm_zemin_m": 2016.2,
+    "yerel_z_yaklasik": 81.7,
+    "not": "EXIF GPS 4 ondalık (±5–10 m); z = DSM + 1,6 m göz yüksekliği (tahmin)"
+   },
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F125"
+  },
+  {
+   "id": "A_aj2011_turbe_kulah",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/aj2011_turbe_kulah.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Lichen-Covered_Dome_of_Tomb_-_Ishak_Pasa_Palace_-_Outside_Dogubayazit_-_Turkey_-_01_(5809371644).jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Adam Jones from Kelowna, BC, Canada",
+   "tarih": "2011-06-06 23:50",
+   "tur": "fotoğraf",
+   "bakis": "= F118 (aynı Commons dosyası): Türbe külahı yakın (6 Haz 2011): likenli kesme taş külah dilimleri, zikzak alınlıklı taç ve geçme motifli panolar. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F118"
+  },
+  {
+   "id": "A_aj2011_cami_kaya",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/aj2011_cami_kaya.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Mosque,_Battlements,_and_Rock_Formations_-_Near_Ishak_Pasa_Palace_-_Outside_Dogubayazit_-_Turkey_(5808854411).jpg",
+   "lisans": "CC BY-SA 2.0",
+   "yazar": "Adam Jones from Kelowna, BC, Canada",
+   "tarih": "2011-06-07 00:13",
+   "tur": "fotoğraf",
+   "bakis": "Eski Bayezid Camii, kale ve kayalık — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_z2009_sutun_kaide",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/z2009_sutun_kaide.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Turecko_%C4%B0shak_Pa%C5%9Fa_Saray%C4%B1_(12).jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Zorka Sojka",
+   "tarih": "2009-10-16 10:41:14",
+   "tur": "fotoğraf",
+   "bakis": "Sütun kaideleri (iç) — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_att1986_genel_002",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/att1986_genel_002.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ishak-002.jpg",
+   "lisans": "CC BY-SA 3.0",
+   "yazar": "Attaleiv",
+   "tarih": "1986",
+   "tur": "fotoğraf",
+   "bakis": "Genel görünüm — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_zg1990_genel_1",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/zg1990_genel_1.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:OTIshakPashaSarayi1.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Ziegler175",
+   "tarih": "1990-06",
+   "tur": "fotoğraf",
+   "bakis": "Genel görünüm — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_rb2014_genel_1",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/rb2014_genel_1.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Ishak_Pasha_Palace_(1).jpg",
+   "lisans": "CC BY 3.0 pl",
+   "yazar": "Radosław Botev",
+   "tarih": "2014-04-01 07:53:40",
+   "tur": "fotoğraf",
+   "bakis": "Genel görünüm — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_finestra_cieca",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_finestra_cieca.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_finestra_cieca.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:05:12",
+   "tur": "fotoğraf",
+   "bakis": "Kör pencere — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_frammenti_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_frammenti_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_frammenti_architettonici_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:55:34",
+   "tur": "fotoğraf",
+   "bakis": "Taş parçaları — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_cami_pencere",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_cami_pencere.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_parete_della_moschea,_finestra.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:54:18",
+   "tur": "fotoğraf",
+   "bakis": "= F106 (aynı Commons dosyası): Cami duvarında kaş (sivri) kemerli pencere çerçevesi (24 Eyl 2022): örgü bordür, alınlıkta geçme düğüm motifi, demir parmaklıklı dikdörtgen pencere. Doku/ayrıntı için. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F106"
+  },
+  {
+   "id": "A_b2022_1avlu_ahir",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_1avlu_ahir.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_primo_cortile,_stanze_dei_carrozzieri_e_stalle,_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:50:44",
+   "tur": "fotoğraf",
+   "bakis": "1. avlu güney kanadı (ahırlar) — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_dis_10",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_dis_10.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_10.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:55:05",
+   "tur": "fotoğraf",
+   "bakis": "= F033 (aynı Commons dosyası): Avlu/çatı seviyesinden (24 Eyl 2022): cami kubbesi (pembe-kırmızı taş), kasnak, köşe kubbecikleri, piramit külahlı köşe kulesi, şeritli minare; ön planda duvar üstü ve koruma çatısı kenarı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F033"
+  },
+  {
+   "id": "A_b2022_kale_cami",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_kale_cami.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_resti_di_una_fortezza_urartea_e_moschea_del_xx_secolo_02,1.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 16:03:04",
+   "tur": "fotoğraf",
+   "bakis": "Kale ve Eski Bayezid Camii — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_ld2021_kasaba_gorunum",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/ld2021_kasaba_gorunum.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Dogubayazit_view_from_Ishak_pasha_palace.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Liselottediehl",
+   "tarih": "2021-12-17",
+   "tur": "fotoğraf",
+   "bakis": "Saraydan kasabaya bakış — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_ec2021_kale_cin_camii",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/ec2021_kale_cin_camii.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubeyaz%C4%B1t_kalesi_ve_cin_camisi.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Eylem ÇEKİM",
+   "tarih": "2021-06-14 15:16:49",
+   "tur": "fotoğraf",
+   "bakis": "Kale ve Eski Bayezid Camii — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_v2017_eski_bayezid_camii",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/v2017_eski_bayezid_camii.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Eski_Bayezid_Camii.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Volcanicaaa",
+   "tarih": "2017-01-25 07:27:37",
+   "tur": "fotoğraf",
+   "bakis": "Eski Bayezid Camii — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_selamlik_kapi_agac",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_selamlik_kapi_agac.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_secondo_cortile,_porta_del_selamlik,_rilievo_decorativo_con_pianta_tipo_glicine.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 14:57:40",
+   "tur": "fotoğraf",
+   "bakis": "Selamlık taçkapısı ağaç kabartması — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_harem_atrio_portale",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_harem_atrio_portale.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_atrio,_portale_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:12:08",
+   "tur": "fotoğraf",
+   "bakis": "Harem içi geçit kapısı — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_harem_salon_4896",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_harem_salon_4896.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_Harem_salon_(muayede_salonu)_in_2012_4896.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17 09:38:16",
+   "tur": "fotoğraf",
+   "bakis": "Harem merasim salonu — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_guney_oda_1",
+    "harem_guney_oda_2",
+    "harem_guney_oda_3",
+    "harem_kiler_odalar",
+    "harem_bati_oda_1",
+    "harem_bati_oda_2",
+    "harem_bati_oda_3",
+    "harem_bati_merdiven",
+    "harem_bati_oda_4",
+    "harem_kb_oda_1",
+    "harem_kb_oda_2",
+    "harem_koridor_gecit",
+    "harem_salon_dogusu_oda",
+    "harem_kuzey_koridor",
+    "harem_kuzey_kucuk_oda",
+    "harem_kuzey_oda_1",
+    "harem_kuzey_oda_2",
+    "harem_kuzey_oda_3",
+    "harem_kuzey_oda_4",
+    "harem_kuzey_oda_5",
+    "harem_kuzey_oda_6",
+    "harem_merasim_salonu",
+    "hamam_1",
+    "hamam_2",
+    "hamam_3"
+   ]
+  },
+  {
+   "id": "A_d2012_harem_salon_4897",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_harem_salon_4897.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_Harem_salon_(muayede_salonu)_in_2012_4897.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-17 09:38:21",
+   "tur": "fotoğraf",
+   "bakis": "Harem merasim salonu — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_harem_salon_bati_5203",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_harem_salon_bati_5203.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_Harem_salon_(muayede_salonu)_in_2012_West_entrance_in_2012_5203.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18 10:31:50",
+   "tur": "fotoğraf",
+   "bakis": "Harem merasim salonu, batıdan — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d1998_harem_salon_bati_173",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d1998_harem_salon_bati_173.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_Harem_salon_(muayede_salonu)_West_entrance_in_1998_173.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2018-07-17 16:59:49",
+   "tur": "fotoğraf",
+   "bakis": "Harem merasim salonu, batıdan — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_d2012_mutfak_5228",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/d2012_mutfak_5228.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t_Ishak_Pasha_Palace_Harem_Kitchen_in_2012_5228.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Dosseman",
+   "tarih": "2012-09-18 10:43:56",
+   "tur": "fotoğraf",
+   "bakis": "Mutfak içi — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_b2022_mutfak_01",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_mutfak_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_antiche_cucine_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:19:36",
+   "tur": "fotoğraf",
+   "bakis": "= F119 (aynı Commons dosyası): Harem mutfağı içi (24 Eyl 2022): iki büyük sivri kemer ve kalın, isle kararmış payeler, nişler; üstte modern çelik taşıyıcı ve koruma çatısı. [yuksek]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F119"
+  },
+  {
+   "id": "A_b2022_mutfak_tonoz_acikligi",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_mutfak_tonoz_acikligi.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_antiche_cucine,_apertura_nella_volta_01.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:19:44",
+   "tur": "fotoğraf",
+   "bakis": "= F121 (aynı Commons dosyası): Mutfak tavanındaki fener açıklığı içeriden yukarı (24 Eyl 2022): kare açıklık, üstte sekizgen fenerin tonozu ve penceresi. Mutfak feneri/baca yapısı için. [orta]",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [],
+   "ayni_dosya": "F121"
+  },
+  {
+   "id": "A_b2022_mutfak_03",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/b2022_mutfak_03.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubayaz%C4%B1t,_palazzo_di_ishak_pasha,_1685-1784,_haremlik_(abitazione_della_famiglia),_antiche_cucine_03.jpg",
+   "lisans": "CC BY-SA 4.0",
+   "yazar": "Francesco Bini",
+   "tarih": "2022-09-24 15:25:24",
+   "tur": "fotoğraf",
+   "bakis": "Mutfak içi — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_tarihi_1854_franken_resim",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/tarihi_1854_franken_resim.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Paul_von_Franken_-_Ishak-Pascha-Palast_mit_dem_Berg_Ararat_(1854).jpg",
+   "lisans": "Public domain",
+   "yazar": "Paul Franken",
+   "tarih": "1854date QS:P571,+1854-00-00T00:00:00Z/9",
+   "tur": "fotoğraf",
+   "bakis": "Tarihî resim, 1854 (Franken; Ağrı Dağı ile) — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_tarihi_1861_gartenlaube",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/tarihi_1861_gartenlaube.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Die_Gartenlaube_(1861)_b_325.jpg",
+   "lisans": "Public domain",
+   "yazar": "various",
+   "tarih": "",
+   "tur": "fotoğraf",
+   "bakis": "Tarihî gravür, 1861 (Gartenlaube) — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_tarihi_fortress_beyazid",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/tarihi_fortress_beyazid.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Fortress_Beyazid.jpg",
+   "lisans": "Public domain",
+   "yazar": "Lev Lagorio",
+   "tarih": "",
+   "tur": "fotoğraf",
+   "bakis": "Tarihî resim: Beyazıt kalesi (Lagorio) — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "A_tarihi_mosque_ruined_quarter",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/ayrinti/foto/tarihi_mosque_ruined_quarter.jpg",
+   "url": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fubeyaz%C4%B1t_Mosque_and_ruined_quarter.jpg",
+   "lisans": "No restrictions",
+   "yazar": "Internet Archive Book Images (Αρχικό) Wolfymoza (Ανέβασμα)",
+   "tarih": "28-7-2014 (Αρχικό) 3-2-2015 (Ανέβασμα))",
+   "tur": "fotoğraf",
+   "bakis": "Tarihî gravür, 1876: cami ve harap mahalle — dosya adından ve Commons başlığından; bu kayda tek tek bakılmadı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "C_akok_lev39",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev39_cami_BB_kesiti_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Cami B-B kesiti 1/25 (mihraba bakış; kubbe kesiti)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_kubbesi",
+    "cami_harim",
+    "cami_kasnak"
+   ]
+  },
+  {
+   "id": "C_akok_lev40",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev40_cami_AA_kesiti_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Cami A-A kesiti 1/25 (harim + kuzey bölüm + köşe kulesi)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_blogu",
+    "cami_kuzey_bolum",
+    "cami_kuzey_kuleleri"
+   ]
+  },
+  {
+   "id": "C_akok_lev41",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev41_cami_avlu_cephesi_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Caminin avlu (güney) cephesi 1/25",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cami_blogu",
+    "cami_mihrap_cikintisi"
+   ]
+  },
+  {
+   "id": "C_akok_lev42",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev42_abdipasa_turbesi_plan_kesit_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Türbe görünüş-kesit, plan, B-B (mezar odası) 1/25",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "turbe"
+   ]
+  },
+  {
+   "id": "C_akok_lev43",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev43_merasim_salonu_hamam_ashane_plani_1-50.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Merasim salonu, hamam, aşhane planı 1/50",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_merasim_salonu",
+    "mutfak",
+    "hamam_1",
+    "hamam_2",
+    "hamam_3"
+   ]
+  },
+  {
+   "id": "C_akok_lev44",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev44_hamam_ashane_plani_ve_fener_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Hamam ve aşhane planı, fener C-C kesit-cephe ve planı 1/25",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "mutfak",
+    "mutfak_feneri"
+   ]
+  },
+  {
+   "id": "C_akok_lev45",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev45_ashane_kesiti_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Aşhane kesiti 1/25 (dam 10,4 m, fener külahı ≈17,8 m)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "mutfak",
+    "mutfak_feneri"
+   ]
+  },
+  {
+   "id": "C_akok_lev46",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev46b_merasim_salonu_plani_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Merasim salonu planı ve kesitleri 1/25",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_merasim_salonu"
+   ]
+  },
+  {
+   "id": "C_akok_lev47",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev47a_cumle_kapisi_dis_cephe_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Cümle kapısı dış cephesi ve planı 1/25",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi",
+    "cumle_kapisi_gecidi"
+   ]
+  },
+  {
+   "id": "C_akok_lev48",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev48a_cumle_kapisi_avlu_cephesi_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Cümle kapısı avlu cephesi ve A-A kesiti 1/25 (ölçülmedi)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "cumle_kapisi_ic_kosk",
+    "cumle_kapisi_gecidi"
+   ]
+  },
+  {
+   "id": "C_akok_lev49",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev49_ikinci_takkapi_1-2avlu_arasi_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "2. taçkapı ve 1. avludaki yan kapı 1/25",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "orta_kapi"
+   ]
+  },
+  {
+   "id": "C_akok_lev50",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev50_selamlik_girisi_takkapi_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Selamlık taçkapısı 1/25",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_tackapisi"
+   ]
+  },
+  {
+   "id": "C_akok_lev51",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev51a_harem_takkapisi_cephe_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Harem taçkapısı cephe, kesit, plan 1/25",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_tackapisi",
+    "harem_kapisi_merdiveni"
+   ]
+  },
+  {
+   "id": "C_akok_lev52",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev52_arka_bahce_kapisi_ve_cami_harim_kapisi_1-25.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Arka bahçe kapısı ve cami harim kapısı 1/25 (ölçülmedi)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_bati_cikmasi",
+    "cami_harim"
+   ]
+  },
+  {
+   "id": "C_akok_lev53",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev53_selamlik_serbetlik_1-10.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Selamlık şerbetliği 1/10 (ölçülmedi)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "selamlik_salonu"
+   ]
+  },
+  {
+   "id": "C_akok_lev54",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev54_detaylar_1-10.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "Detaylar 1/10 (ölçülmedi)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "C_akok_lev55",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_levhalar/akok_lev55_izometrik_detaylar.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "İzometrik detaylar (ölçülmedi)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "C_akok_lev56",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_sayfalar/akok_sayfa_lev56_300dpi.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "\"Doğu-Kuzey Cephesi\" 1/100 (kuzey cephe, set duvarı, minare)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "kuzey_set_duvari",
+    "cami_blogu",
+    "harem_blogu",
+    "minare"
+   ]
+  },
+  {
+   "id": "C_akok_lev57",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_sayfalar/akok_sayfa_lev57_300dpi.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "\"Güney-Batı Cephesi\" 1/100 (2. avludan kuzeye kesit-görünüş + harem güney cephesi; minare/kubbe yükseklikleri)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "minare",
+    "cami_kubbesi",
+    "harem_blogu",
+    "turbe",
+    "selamlik_salonu"
+   ]
+  },
+  {
+   "id": "C_akok_lev58",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/tad/akok1960_sayfalar/akok_sayfa_lev58_300dpi.png",
+   "url": "https://dergipark.org.tr/tr/download/article-file/2162394",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok / T. Kolük",
+   "tarih": "1957–1958",
+   "tur": "çizim/plan",
+   "bakis": "\"Batı-Güney Cephesi\" 1/100 (harem batı cephesi, batı çıkması, bahçe istinadı)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "harem_blogu",
+    "harem_bati_cikmasi",
+    "bahce_istinat_duvari"
+   ]
+  },
+  {
+   "id": "C_vaziyet_tdv",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/geometri/tdv_gorsel/vaziyet_plani_akok1961_tdv.png",
+   "url": "https://islamansiklopedisi.org.tr/ishak-pasa-sarayi",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok (TDV baskısı)",
+   "tarih": "1957–1961 (TDV baskısı)",
+   "tur": "çizim/plan",
+   "bakis": "Akok vaziyet planı (Lev. XXXIV), TDV baskısı; güney yukarıda — sayısallaştırmanın kaynağı",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle"
+   ]
+  },
+  {
+   "id": "C_plan_kontrol",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/saray-plan-kontrol.png",
+   "url": null,
+   "lisans": "türetilmiş (bu çalışma); kaynak çizim telifli",
+   "yazar": "bu çalışma",
+   "tarih": "2026-12-11",
+   "tur": "çizim/plan",
+   "bakis": "Sayısallaştırma kontrol görüntüsü (plan + poligonlar + OSM)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle"
+   ]
+  },
+  {
+   "id": "C_kvmgm_plan",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/cizimler_ikincil/kvmgm_brosur_vaziyet_plani_kotlu.png",
+   "url": "https://kvmgm.ktb.gov.tr/Eklenti/91267,agri-ishak-pasha-palacepdf.pdf",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "KVMGM",
+   "tarih": "≈2020–2022",
+   "tur": "çizim/plan",
+   "bakis": "KVMGM kotlu vaziyet planı, 1–18 lejantı, çatı taraması",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle"
+   ]
+  },
+  {
+   "id": "C_bingol_plan",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/cizimler_ikincil/bulut2013_ciz1_bingol_plani_kuzey_yukari.jpg",
+   "url": "https://dergipark.org.tr/en/download/article-file/28718",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "Y. Bingöl (Bulat baskısı)",
+   "tarih": "1982 (Bulat baskısı)",
+   "tur": "çizim/plan",
+   "bakis": "Bingöl planı (Bulat 2013 Çiz.1), kuzey yukarıda; duvarları en temiz okunan plan",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "dis_kutle"
+   ]
+  },
+  {
+   "id": "C_cetin_topo",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/cizimler_ikincil/cetin_ciz1_akok_topografik_plan_50m_olcekli.jpg",
+   "url": "https://dergipark.org.tr/en/download/article-file/29065",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok (Çetin baskısı)",
+   "tarih": "2012 baskısı",
+   "tur": "çizim/plan",
+   "bakis": "Akok topografik planı (Çetin 2012), eş yükselti eğrileriyle",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "kuzey_set_duvari",
+    "harem_bahcesi"
+   ]
+  },
+  {
+   "id": "C_gundogdu_sekil7",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/cizimler_ikincil/gundogdu1986_sekil7_akok_restitusyon.jpg",
+   "url": "https://dergipark.org.tr/en/download/article-file/3762529",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok (Gündoğdu baskısı)",
+   "tarih": "1986 baskısı",
+   "tur": "çizim/plan",
+   "bakis": "Akok restitüsyonu (Gündoğdu 1986 Şekil 7)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": []
+  },
+  {
+   "id": "C_gundogdu_sekil10",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/plan/cizimler_ikincil/gundogdu1986_sekil10_akok_cami_plani.png",
+   "url": "https://dergipark.org.tr/en/download/article-file/3762529",
+   "lisans": "© telifli (yayıncı/kurum); yalnız modelleme referansı, dağıtılmaz",
+   "yazar": "M. Akok (Gündoğdu baskısı)",
+   "tarih": "1986 baskısı",
+   "tur": "çizim/plan",
+   "bakis": "Akok cami planı (minare kaidesi ve dolama merdiven)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "minare",
+    "cami_blogu"
+   ]
+  },
+  {
+   "id": "C_ijeg_orto",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/tarif/ijeg2024_ortofoto_c_paneli_x2.png",
+   "url": "https://dergipark.org.tr/en/download/article-file/4373603",
+   "lisans": "CC BY-SA 4.0 (IJEG 2024)",
+   "yazar": "Özdemir, Çallı, Kartal",
+   "tarih": "2024",
+   "tur": "çizim/plan",
+   "bakis": "IJEG 2024 ortofotosu (özgün: 3b/makaleler/ijeg2024_gorseller/p05_x57.png, sağdaki c paneli, 2× büyütüldü); kuzey yaklaşık yukarıda — koruma çatısı kapsamı, mutfak damı açıkta",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "koruma_catisi_harem",
+    "koruma_catisi_kuzey",
+    "koruma_catisi_guney_depolar",
+    "dis_kutle",
+    "guney_depolar",
+    "guney_egik_yapi",
+    "koruma_catisi_ara_blok"
+   ]
+  },
+  {
+   "id": "C_ijeg_sekil",
+   "yerel_yol": "C:/agrioyun/araclar/onbellek/saray/3b/makaleler/ijeg2024_gorseller/p05_x57.png",
+   "url": "https://dergipark.org.tr/en/download/article-file/4373603",
+   "lisans": "CC BY-SA 4.0 (IJEG 2024)",
+   "yazar": "Özdemir, Çallı, Kartal",
+   "tarih": "2024",
+   "tur": "çizim/plan",
+   "bakis": "IJEG 2024 model görünümleri ve ortofoto şeridi (özgün)",
+   "kamera": null,
+   "listede": true,
+   "bilesenler": [
+    "koruma_catisi_harem"
+   ]
+  }
+ ]
+}

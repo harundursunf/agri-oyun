@@ -1,0 +1,3487 @@
+{
+ "aciklama": "Ishak Pasa Sarayi zemin kat vaziyet plani sayisallastirmasi. Kaynak cizim: M. Akok rolovesi (1957-58; TAD X/2, Lev. XXXIV), TDV Islam Ansiklopedisi c.22 s.543 baskisi. Yalniz modelleme referansi; cizim telifli, dagitilmaz.",
+ "tarih": "2026-12-11",
+ "kaynak_gorsel": {
+  "dosya": "C:/agrioyun/araclar/onbellek/saray/geometri/tdv_gorsel/vaziyet_plani_akok1961_tdv.png",
+  "boyut_px": [
+   1390,
+   860
+  ],
+  "kirpim": "TDV PDF s.2 taramasi (tdv_tarama_s2.jpg 2238x3216) (90,2230)-(1480,3090)",
+  "yon": "goruntude guney yukarida, dogu solda (180 derece donuk, aynalama yok); plan eksenleri saray eksenine paralel (kuzey cephe ve harem cepheleri 900 px boyunca +-1 px yatay)"
+ },
+ "koordinat_sistemi": {
+  "orijin": "cumle kapisi (dogu ana tackapi) dis yuzunun orta noktasi = kapi gecidi ekseni",
+  "x": "saray uzun ekseni boyunca, harem->giris yonu (bina-dogusu); gercek azimut 115,3 derece",
+  "y": "x e dik, kuzey cephe yonu (bina-kuzeyi); gercek azimut 25,3 derece",
+  "birim": "metre",
+  "z": "yok (2B plan); kotlar icin dogrulanmis olcu listesine bakin",
+  "ana_eksen_azimutu": {
+   "giris_to_harem_gercek_derece": 295.3,
+   "belirsizlik_derece": 1.0,
+   "grid_utm38n_derece": 295.85,
+   "kaynak": "OSM relation 1382693 kenarlari + Esri/Sentinel-2 dogrulamasi",
+   "reddedilen": "Akok kuzey oku 283-284 derece (11-12 derece sapma)"
+  },
+  "gercek_kuzeye_donusum": "D = x*0,90408 + y*0,42736 ; K = -x*0,42736 + y*0,90408  (D/K gercek dogu/kuzey; yani yerel cerceve yukaridan bakista saat yonunde 25,3 derece dondurulur)",
+  "utm38n_donusum": {
+   "E0": 425196.74,
+   "N0": 4374861.28,
+   "orijin_kaynagi": "OSM node 14122206741 (entrance=main), 39,5201409 K / 44,1297376 D",
+   "formul": "E = E0 + 0,99967*(x*cos25,854 + y*sin25,854) ; N = N0 + 0,99967*(-x*sin25,854 + y*cos25,854)",
+   "yakinsama_derece": 0.554,
+   "olcek_faktoru": 0.99967,
+   "orijin_belirsizligi_m": 1.5,
+   "ornek": {
+    "orijin_cumle_kapisi_dis_orta": [
+     425196.74,
+     4374861.28
+    ],
+    "KD_kose": [
+     425207.18,
+     4374888.74
+    ],
+    "GD_kose": [
+     425186.63,
+     4374843.01
+    ],
+    "harem_KB_kose": [
+     425094.78,
+     4374933.42
+    ],
+    "harem_GB_kose": [
+     425078.62,
+     4374900.06
+    ],
+    "kubbe_merkezi": [
+     425134.5,
+     4374907.26
+    ],
+    "minare_merkezi": [
+     425131.72,
+     4374914.13
+    ]
+   }
+  },
+  "goruntu_px_donusumu": {
+   "yerel_x": "(141,0 - px) / 7,55",
+   "yerel_y": "(py - 466,0) / 7,55",
+   "ters": "px = 141,0 - 7,55*x ; py = 466,0 + 7,55*y"
+  },
+  "threejs_notu": "three.js (Y yukari, -Z kuzey): X = D, Z = -K. Yerel (x,y) -> once gercek D/K donusumu, sonra Z = -K."
+ },
+ "olcek": {
+  "px_per_m": 7.55,
+  "m_per_px": 0.1325,
+  "yontem": "Planda okunabilir olcek cubugu YOK. Olcek, metin kaynaklarinin ve OSM nin uyustugu dogu cephe K-G genisligine (50 m) baglandi: GD kose py=308,5 -> KD kuzey cephe dis cizgisi py=687 = 378,5 px -> 7,57 px/m; 1/25 levhalarla capraz denetimin ortalamasi 7,56; 7,55 secildi.",
+  "capraz_denetim_1_25_levhalar": [
+   {
+    "oge": "harem merasim salonu ic D-B",
+    "plan_px": 108,
+    "kaynak_m": 14.1,
+    "kaynak": "Akok Lev. XLVI",
+    "ima_edilen_px_m": 7.66
+   },
+   {
+    "oge": "harem merasim salonu ic K-G",
+    "plan_px": 55,
+    "kaynak_m": 7.2,
+    "kaynak": "Akok Lev. XLVI",
+    "ima_edilen_px_m": 7.64
+   },
+   {
+    "oge": "mutfak dis D-B",
+    "plan_px": 80,
+    "kaynak_m": 10.7,
+    "kaynak": "Akok Lev. XLIV/XLV",
+    "ima_edilen_px_m": 7.48
+   },
+   {
+    "oge": "cami harim dis D-B",
+    "plan_px": 92,
+    "kaynak_m": 12.4,
+    "kaynak": "Akok Lev. XXXIX",
+    "ima_edilen_px_m": 7.42
+   },
+   {
+    "oge": "dogu cephe K-G",
+    "plan_px": 378.5,
+    "kaynak_m": 50.0,
+    "kaynak": "Gundogdu 1986, TDV, KVMGM, WIT; OSM 49,85",
+    "ima_edilen_px_m": 7.57
+   },
+   {
+    "oge": "harem blogu K-G (bati cephe)",
+    "plan_px": 280,
+    "kaynak_m": 38.3,
+    "kaynak": "OSM (Bingol 37,3)",
+    "ima_edilen_px_m": 7.31
+   },
+   {
+    "oge": "toplam uzunluk (kapi yuzu->harem bati)",
+    "plan_px": 930.5,
+    "kaynak_m": 124.6,
+    "kaynak": "OSM way 95822585 (u -0,44..124,19)",
+    "ima_edilen_px_m": 7.47
+   }
+  ],
+  "onceki_georef": "geometri/tdv_gorsel/vaziyet_plani_akok1961_georef.json: OSM ye 6 noktali benzerlik 7,509 px/m (RMS 1,11 m) - bu olcekle %0,5 icinde.",
+  "tikli_cizgi_reddi": "Plandaki kuzey okunun yanindaki etiketsiz tikli cizgi (px 131-377, y=276; 246 px) olcek cubugu sayilmadi: 32 tikin araliklari 2,7-12,4 px arasi duzensiz (ort ~7,6, degisim katsayisi ~%40); Cetin 2012 baskisinda ayni cizgi ayri bir olcek cubugunun yaninda arazide duruyor (sev/istinat simgesi olmali). 30 m sayilsaydi 8,2 px/m -> salon 13,2 x 6,7 m olurdu (Lev. XLVI 14,1 x 7,2 ile celisir).",
+  "cetin_baskisi_cubugu": "Cetin 2012 Ciz.1 (ayni Akok plani, 180 derece cevrik) ust kenarda olcek cubugu var, etiketler okunamiyor; bolum araliklari 10/20/40 px. 40 px = 10 m okunursa saray boyu ~121 m (bu planla %2 uyumlu); cubugun tamami 50 m sayilirsa ~109 m (1/25 levhalarla celisir). Karar verilmedi."
+ },
+ "hata_tahmini": {
+  "sayisallastirma_m": "0,15-0,3 (1-2 px; cizgi kalinligi 2-3 px = 0,3-0,4 m)",
+  "cizimin_kendi_dogrulugu": "1/25 levhalarla +-%1,5-3 (10-14 m lik ogelerde 0,2-0,4 m)",
+  "bina_cercevesinde_genel_m": 1.5,
+  "oda_boyutlari_m": "0,3-0,5",
+  "osm_ile_rms_m": 1.45,
+  "mutlak_konum_m": "orijin +-1,5 m; eksen +-1 derece -> harem ucunda +-2,1 m",
+  "harap_kesikli_bolumler": "+-1-2 m (guney yamuk, 1. avlu guney kanadi, ara blok guneyi)"
+ },
+ "osm_karsilastirma": {
+  "not": "Donusum OSM ye uydurulmadi; farklar plan - OSM (yerel m). OSM 2026 ortofoto izinden, harem ucu yamacta (kabarti kaymasi olasi).",
+  "noktalar": [
+   {
+    "nokta": "KD kose",
+    "plan_xy": [
+     -2.58,
+     29.27
+    ],
+    "osm_xy": [
+     -3.02,
+     28.99
+    ],
+    "fark_m": [
+     0.44,
+     0.28
+    ]
+   },
+   {
+    "nokta": "GD kose",
+    "plan_xy": [
+     -1.13,
+     -20.86
+    ],
+    "osm_xy": [
+     0.44,
+     -20.79
+    ],
+    "fark_m": [
+     -1.57,
+     -0.07
+    ]
+   },
+   {
+    "nokta": "harem KB kose",
+    "plan_xy": [
+     -123.25,
+     20.46
+    ],
+    "osm_xy": [
+     -123.26,
+     21.32
+    ],
+    "fark_m": [
+     0.01,
+     -0.86
+    ]
+   },
+   {
+    "nokta": "harem GB kose",
+    "plan_xy": [
+     -123.25,
+     -16.62
+    ],
+    "osm_xy": [
+     -124.19,
+     -17.0
+    ],
+    "fark_m": [
+     0.94,
+     0.38
+    ]
+   },
+   {
+    "nokta": "cami KB / kuzey basamak dis",
+    "plan_xy": [
+     -81.99,
+     29.27
+    ],
+    "osm_xy": [
+     -80.47,
+     28.75
+    ],
+    "fark_m": [
+     -1.52,
+     0.52
+    ]
+   },
+   {
+    "nokta": "harem KD basamak ic",
+    "plan_xy": [
+     -81.99,
+     20.46
+    ],
+    "osm_xy": [
+     -80.34,
+     20.96
+    ],
+    "fark_m": [
+     -1.65,
+     -0.5
+    ]
+   },
+   {
+    "nokta": "guney yamuk GB kose",
+    "plan_xy": [
+     -81.85,
+     -39.21
+    ],
+    "osm_xy": [
+     -82.58,
+     -37.55
+    ],
+    "fark_m": [
+     0.73,
+     -1.66
+    ]
+   },
+   {
+    "nokta": "guney yamuk GD kose",
+    "plan_xy": [
+     -67.68,
+     -39.21
+    ],
+    "osm_xy": [
+     -68.84,
+     -37.83
+    ],
+    "fark_m": [
+     1.16,
+     -1.38
+    ]
+   },
+   {
+    "nokta": "bahce GB kose",
+    "plan_xy": [
+     -124.11,
+     -39.47
+    ],
+    "osm_xy": [
+     -124.7,
+     -37.59
+    ],
+    "fark_m": [
+     0.59,
+     -1.88
+    ]
+   },
+   {
+    "nokta": "mutfak GD kose",
+    "plan_xy": [
+     -95.23,
+     -16.29
+    ],
+    "osm_xy": [
+     -95.8,
+     -16.02
+    ],
+    "fark_m": [
+     0.57,
+     -0.27
+    ]
+   }
+  ],
+  "rms_m": 1.45,
+  "ayri_tutulan": {
+   "nokta": "guney duvar / capraz duvar birlesimi",
+   "plan_xy": [
+    -32.05,
+    -20.86
+   ],
+   "osm_xy": [
+    -37.91,
+    -23.25
+   ],
+   "not": "OSM bu koseyi ~5,9 m daha batida ve 1. avlunun guney duvarini 2,4 m egik ciziyor; planda bu kesim harap ince cizgi. RMS a katilmadi."
+  }
+ },
+ "celiskiler": [
+  "TOPLAM UZUNLUK: 50 m genislige baglanan plan kapi dis yuzunden harem bati cephesine 123,2 m veriyor (guney cepheden 122,1; kuzey cepheden 120,7). OSM 124,6; Akok/TDV/KVMGM metni \"ana hatlariyla 115\". 115 m yalniz genislik ~46,7 m alinirsa tutar; bu da 1/25 levhalarla (salon, mutfak, cami) %7 celisir. Metindeki 115 yuvarlanmis/yaklasik deger sayilmali; secim yapilmadi, plan geometrisi 50 m ye bagli verildi.",
+  "DOGU CEPHE: planda egik degil, kapida 1,45 m BASAMAKLI (guney parca daha doguda); Akok Lev. XLVII ayni basamagi ~1,3 m gosteriyor. OSM cepheyi 3,9 derece egik ciziyor (Bingol plani 4,2 derece). Bugunku durum dogrulanmadi.",
+  "CUMLE KAPISI \"cikinti 4,8 (Bingol) / 5,2 (Akok)\": Lev. XLVII planinda bu deger kutlenin dis yuzden avlu yuzune tum derinligi; cepheden tasma guneyde ~1,0-1,1, kuzeyde ~2,3-2,6 m.",
+  "HAREM BLOGU: plan 42,7 x 37,1 m; OSM 43,9 x 38,3, Bingol 44,3 x 37,3. D-B ~1,3 m (%3) kisa.",
+  "1. AVLU: plan 28,1 (D-B) x 26,9 (K-G) acik alan + guneyde ~8 m harap serit (toplam K-G 34,9 = OSM 34,7). TDV \"kare\", Bingol 28,5 x 29.",
+  "2. AVLU: plan 34,3 x 20,4 m (guney siniri kesikli harap cizgi); OSM 33,0 x 15,5; Bingol 31,4 x 19,0.",
+  "2. TACKAPI GECIDI planda ana eksenin ~2 m kuzeyinde (A-A kesit cizgisi de kiriliyor); OSM yaya yolu v=-0,5. Yerinde/fotografta dogrulanmali.",
+  "CAMI K-G: plan 20,8 m; Akok Lev. XL A-A kesitinden okunan ~20,1 m (bu calismada kaba okuma).",
+  "MUTFAK: plan dis 10,6 x 11,1; Akok 10,7; OSM 10,2 x 10,4.",
+  "CESME: KVMGM no.2 ve Lev. XLVII deki nis girisin KUZEYINDE; WIT 2011 s.76 \"girisin solunda\" (iceri girerken guney).",
+  "CAMININ KUZEY BOLUMU: Akok/Gundogdu \"son cemaat yeri\", WIT 2011 \"medrese (madrasah)\".",
+  "GUNEY YAMUK ALAN: KVMGM \"storehouses\" (depolar), WIT \"servants quarters\" (hizmetli odalari). Capraz guney duvarinin 1. avlu duvariyla birlesimi OSM de ~5,9 m daha batida.",
+  "KUZEY OKU: plandaki ok 283 derece veriyor; kullanilmadi (dogrulanmis 295,3)."
+ ],
+ "ozet_olculer_plan": {
+  "dis_kutle_DB_kapi_yuzu_harem_bati_m": 123.25,
+  "dogu_cephe_KG_m": 50.13,
+  "guney_yamuk_dahil_toplam_KG_m": 68.48,
+  "bahce_dahil_DB_m": 155.36,
+  "zemin_kat_ayirt_edilen_oda_sayisi": 34,
+  "oda_sayisi_notu": "Yalniz bu sayisallastirmada ayri poligon verilen kapali odalar (koridor, hol, harap/kesikli bolumler, kucuk hucreler haric); gercek oda sayisi degildir, ust katlar yok."
+ },
+ "bilesenler": [
+  {
+   "id": "dis_kutle",
+   "ad": "Dis kutle (yapi toplulugu, harem bahcesi haric)",
+   "tur": "dis_duvar_halkasi",
+   "poligon": [
+    [
+     -1.13,
+     -20.86
+    ],
+    [
+     -1.13,
+     -5.25
+    ],
+    [
+     0.0,
+     -5.25
+    ],
+    [
+     0.0,
+     5.25
+    ],
+    [
+     -2.58,
+     5.25
+    ],
+    [
+     -2.58,
+     30.07
+    ],
+    [
+     -5.63,
+     30.07
+    ],
+    [
+     -5.63,
+     29.27
+    ],
+    [
+     -81.99,
+     29.27
+    ],
+    [
+     -81.99,
+     20.46
+    ],
+    [
+     -123.25,
+     20.46
+    ],
+    [
+     -123.25,
+     -16.62
+    ],
+    [
+     -81.85,
+     -16.62
+    ],
+    [
+     -81.85,
+     -39.21
+    ],
+    [
+     -67.68,
+     -39.21
+    ],
+    [
+     -32.05,
+     -20.86
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 123.25,
+    "kg_m": 69.28,
+    "alan_m2": 6149.2
+   },
+   "kaynak_olcu_varsa": {
+    "dogu_cephe_KG_m": "50 (Gundogdu 1986 s.15, TDV s.543, KVMGM, WIT 2011 s.75; OSM 49,85) - OLCEK BUNA BAGLANDI",
+    "uzunluk_DB_m": "celiskili: 115 (Akok metni, \"ana hatlariyla\") / 124,6 (OSM way 95822585, u -0,44..124,19); bu plan: kapi yuzu->harem bati 123,2",
+    "alan_m2": "7600 setle birlikte (Gundogdu s.15); OSM dis halka ~6200 (bu plan 6149)"
+   },
+   "guven": "orta-yuksek",
+   "not": "Dogu cephe iki parca: kapinin guneyi x=-1,13, kuzeyi x=-2,58 (1,45 m basamak; Akok Lev. XLVII planinda ayni basamak ~1,3 m). OSM ayni cepheyi 3,9 derece egik ciziyor (basamak yok). KD kosede dogu kalin duvarin ucu kuzey cepheden ~0,8 m tasiyor. Kuzey cephedeki yarim daire payeler ve selamlik balkonu halkaya katilmadi."
+  },
+  {
+   "id": "harem_bahcesi_duvari",
+   "ad": "Harem bahcesi duvari (eksen cizgisi)",
+   "tur": "bahce_duvari",
+   "cizgi": [
+    [
+     -81.85,
+     -38.94
+    ],
+    [
+     -120.4,
+     -39.87
+    ],
+    [
+     -124.11,
+     -39.47
+    ],
+    [
+     -126.09,
+     -36.56
+    ],
+    [
+     -133.38,
+     -21.99
+    ],
+    [
+     -140.13,
+     -8.74
+    ],
+    [
+     -146.89,
+     4.5
+    ],
+    [
+     -152.85,
+     17.75
+    ],
+    [
+     -154.7,
+     21.72
+    ],
+    [
+     -155.36,
+     24.37
+    ],
+    [
+     -153.77,
+     27.55
+    ],
+    [
+     -150.86,
+     28.34
+    ],
+    [
+     -81.99,
+     28.61
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 73.51,
+    "kg_m": 68.48
+   },
+   "kaynak_olcu_varsa": {
+    "osm_way_95822676": "u 80,5..155,7 (bati ucu); bu plan bati ucu 155,4"
+   },
+   "guven": "orta",
+   "not": "Planda cift cizgi (~0,6-0,9 m ara); koseler yuvarlak. Guney duvari hafif egik (1,4 derece). KVMGM kotlarina gore istinat duvari (disarisi ~9 m asagida)."
+  },
+  {
+   "id": "harem_bahcesi",
+   "ad": "Harem bahcesi alani (dis sinir; harem blogu icinde kalir, cikarilmali)",
+   "tur": "bahce",
+   "poligon": [
+    [
+     -81.85,
+     -16.62
+    ],
+    [
+     -81.99,
+     28.61
+    ],
+    [
+     -150.86,
+     28.34
+    ],
+    [
+     -153.77,
+     27.55
+    ],
+    [
+     -155.36,
+     24.37
+    ],
+    [
+     -154.7,
+     21.72
+    ],
+    [
+     -152.85,
+     17.75
+    ],
+    [
+     -146.89,
+     4.5
+    ],
+    [
+     -140.13,
+     -8.74
+    ],
+    [
+     -133.38,
+     -21.99
+    ],
+    [
+     -126.09,
+     -36.56
+    ],
+    [
+     -124.11,
+     -39.47
+    ],
+    [
+     -120.4,
+     -39.87
+    ],
+    [
+     -81.85,
+     -38.94
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 73.51,
+    "kg_m": 68.48,
+    "alan_m2": 4039.5
+   },
+   "guven": "orta",
+   "not": "KVMGM no.18 GARDEN; TDV planinda \"BAHCE SAHASI\". Harem blogunu da kapsayan dis sinir."
+  },
+  {
+   "id": "cumle_kapisi_kutlesi",
+   "ad": "Cumle kapisi (ana tackapi) kutlesi",
+   "tur": "kapi_kutlesi",
+   "poligon": [
+    [
+     0,
+     -5.25
+    ],
+    [
+     0,
+     5.25
+    ],
+    [
+     -5.2,
+     5.25
+    ],
+    [
+     -5.2,
+     -5.25
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 5.2,
+    "kg_m": 10.5,
+    "alan_m2": 54.6
+   },
+   "kaynak_olcu_varsa": {
+    "genislik_m": "10,6 (Bingol 1982:48) / 10,3 (Akok Lev. XLVII) - burada 10,5",
+    "derinlik_m": "4,8 (Bingol) / 5,2 (Akok Lev. XLVII) - burada 5,2 (dis yuzden avlu yuzune)",
+    "cikinti_m": "bu plan: guney cepheden 1,13, kuzey cepheden 2,58; Lev. XLVII: 1,0 / 2,3"
+   },
+   "guven": "orta",
+   "not": "Vaziyet planinda kapi ~11 m genis ve cozunurluk yetersiz; govde Lev. XLVII planindan (300 dpi, 122,1 px/m) sadelestirildi. \"4,8-5,2 m cikinti\" degerleri kutlenin TUM derinligi (dis yuz->avlu yuzu), cepheden tasma degil."
+  },
+  {
+   "id": "cumle_kapisi_gecidi",
+   "ad": "Cumle kapisi eyvani + kapi + tonozlu gecit (kutleden cikarilacak bosluk)",
+   "tur": "kapi_acikligi",
+   "poligon": [
+    [
+     0,
+     2.85
+    ],
+    [
+     -1.0,
+     2.3
+    ],
+    [
+     -2.8,
+     2.3
+    ],
+    [
+     -2.8,
+     1.75
+    ],
+    [
+     -3.1,
+     1.75
+    ],
+    [
+     -3.1,
+     1.9
+    ],
+    [
+     -5.2,
+     1.9
+    ],
+    [
+     -5.2,
+     -1.9
+    ],
+    [
+     -3.1,
+     -1.9
+    ],
+    [
+     -3.1,
+     -1.75
+    ],
+    [
+     -2.8,
+     -1.75
+    ],
+    [
+     -2.8,
+     -2.3
+    ],
+    [
+     -1.0,
+     -2.3
+    ],
+    [
+     0,
+     -2.85
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 5.2,
+    "kg_m": 5.7,
+    "alan_m2": 22.5
+   },
+   "kaynak_olcu_varsa": {
+    "kapi_acikligi_bugun_m": "2,4-2,5 x 3,3-3,45 (foto 072; Akok 1957: ~3,2-3,4 genis basik kemer)",
+    "dis_sivri_kemer_acikligi_m": "6,3-6,5"
+   },
+   "guven": "orta",
+   "not": "Lev. XLVII planindan: eyvan agzi ~5,7 m, 1 m iceride 4,6 m; kapi duzlemi ~2,8 m iceride, kapi acikligi 3,5 m (Akok); arkadaki tonozlu gecit ~3,8 m. Bugunku kapi daha dar (2,4-2,5 m, sonradan oturtulmus)."
+  },
+  {
+   "id": "dogu_kalin_duvar",
+   "ad": "Dogu cephe kuzey kalin duvari (ic yuzunde cesme nisi?)",
+   "tur": "duvar",
+   "poligon": [
+    [
+     -2.58,
+     30.07
+    ],
+    [
+     -5.63,
+     30.07
+    ],
+    [
+     -5.63,
+     5.25
+    ],
+    [
+     -2.58,
+     5.25
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.05,
+    "kg_m": 24.82,
+    "alan_m2": 75.7
+   },
+   "guven": "orta",
+   "not": "Planda tarali, ~3,0 m kalin. Akok Lev. XLVII: kapinin kuzeyinde duvar icinde nisli bir yapi (cesme?) var; KVMGM no.2 CESME de girisin kuzeyinde. WIT 2011 s.76 cesmeyi \"girisin solunda\" (iceri girerken guney) veriyor - celiskili."
+  },
+  {
+   "id": "avlu_1",
+   "ad": "1. avlu (On avlu) - acik alan",
+   "tur": "avlu",
+   "poligon": [
+    [
+     -5.96,
+     10.79
+    ],
+    [
+     -16.29,
+     10.79
+    ],
+    [
+     -16.29,
+     13.77
+    ],
+    [
+     -34.04,
+     13.77
+    ],
+    [
+     -34.04,
+     -13.11
+    ],
+    [
+     -5.96,
+     -13.11
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 28.08,
+    "kg_m": 26.88,
+    "alan_m2": 724.0
+   },
+   "kaynak_olcu_varsa": {
+    "TDV_s543": "kare planli",
+    "Bingol_plani_W50": "28,5 x 29 + guneyde 6,2 m harap serit",
+    "OSM_way_1552243788": "30,2 x 34,7",
+    "KVMGM": "~26 x 35"
+   },
+   "guven": "orta",
+   "not": "Bu planda D-B 28,1 m (dogu sinir: kapi kutlesinin ic yuzu), K-G 26,9 m (guneyde kesikli cizgi y=-13,1; kuzeyde oda dizisi onu y=+13,9). Guney serit dahil ~34,9 m - OSM K-G 34,7 ile ayni."
+  },
+  {
+   "id": "avlu1_guney_kanat",
+   "ad": "1. avlu guney kanadi (ahir + araba evi; girisin guneyinde 3 muhafiz odasi) - harap",
+   "tur": "bolum_harap",
+   "poligon": [
+    [
+     -1.13,
+     -5.25
+    ],
+    [
+     -7.55,
+     -5.25
+    ],
+    [
+     -7.55,
+     -13.11
+    ],
+    [
+     -34.04,
+     -13.11
+    ],
+    [
+     -34.04,
+     -22.05
+    ],
+    [
+     -32.05,
+     -20.86
+    ],
+    [
+     -1.13,
+     -20.86
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 32.91,
+    "kg_m": 16.8,
+    "alan_m2": 306.7
+   },
+   "kaynak_olcu_varsa": {
+    "WIT_2011_s76": "ahirlar ve araba evi guney kanatta; girisin guneyinde 3 muhafiz odasi",
+    "KVMGM_no6": "CART HOUSE AND STABLE SECTIONS",
+    "Bingol": "6,2 m kesikli serit"
+   },
+   "guven": "dusuk",
+   "not": "Planda yalniz kesikli cizgiler (yikik): y=-17,9 ve -13,1 de iki D-B cizgi, x=-2,3/-5,7 de bolme izleri. Dis guney duvari ince tek cizgi."
+  },
+  {
+   "id": "avlu1_kademeli_yapi",
+   "ad": "1. avlu KD kosesinde ic ice L cizgili yapi (mahzen/zindan inisi? basamak?)",
+   "tur": "bolum",
+   "poligon": [
+    [
+     -5.7,
+     17.75
+    ],
+    [
+     -16.29,
+     17.75
+    ],
+    [
+     -16.29,
+     10.79
+    ],
+    [
+     -5.7,
+     10.79
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 10.59,
+    "kg_m": 6.96,
+    "alan_m2": 73.7
+   },
+   "kaynak_olcu_varsa": {
+    "Gundogdu_1986_s19": "\"Girise gore sagdaki (kuzey) bolumlerin onunde bodrumlara inilen merdivensiz kuyu gibi mahzenler\" - hapishane"
+   },
+   "guven": "dusuk",
+   "not": "Planda 3-4 ic ice L cizgi; islevi plandan okunamiyor."
+  },
+  {
+   "id": "avlu1_kuzey_oda_1",
+   "ad": "1. avlu kuzey kanadi oda 1 (muhafiz kogusu?)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -16.29,
+     17.75
+    ],
+    [
+     -19.21,
+     17.75
+    ],
+    [
+     -19.21,
+     14.57
+    ],
+    [
+     -16.29,
+     14.57
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 2.92,
+    "kg_m": 3.18,
+    "alan_m2": 9.3
+   },
+   "kat_sayisi": 1,
+   "kat_sayisi_kaynak": "WIT 2011 s.76: muhafiz kogusu, altinda 6 hucreli zindan (bodrum)",
+   "guven": "orta",
+   "not": "Altinda zindan hucreleri (WIT: 6 hucre, K-G yonlu) - planda gorunmuyor."
+  },
+  {
+   "id": "avlu1_kuzey_oda_2",
+   "ad": "1. avlu kuzey kanadi oda 2 (muhafiz kogusu?)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -19.74,
+     17.75
+    ],
+    [
+     -25.56,
+     17.75
+    ],
+    [
+     -25.56,
+     14.57
+    ],
+    [
+     -19.74,
+     14.57
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 5.82,
+    "kg_m": 3.18,
+    "alan_m2": 18.5
+   },
+   "kat_sayisi": 1,
+   "kat_sayisi_kaynak": "WIT 2011 s.76: muhafiz kogusu, altinda 6 hucreli zindan (bodrum)",
+   "guven": "orta",
+   "not": "Altinda zindan hucreleri (WIT: 6 hucre, K-G yonlu) - planda gorunmuyor."
+  },
+  {
+   "id": "avlu1_kuzey_oda_3",
+   "ad": "1. avlu kuzey kanadi oda 3 (muhafiz kogusu?)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -26.09,
+     17.75
+    ],
+    [
+     -34.04,
+     17.75
+    ],
+    [
+     -34.04,
+     14.57
+    ],
+    [
+     -26.09,
+     14.57
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 7.95,
+    "kg_m": 3.18,
+    "alan_m2": 25.3
+   },
+   "kat_sayisi": 1,
+   "kat_sayisi_kaynak": "WIT 2011 s.76: muhafiz kogusu, altinda 6 hucreli zindan (bodrum)",
+   "guven": "orta",
+   "not": "Altinda zindan hucreleri (WIT: 6 hucre, K-G yonlu) - planda gorunmuyor."
+  },
+  {
+   "id": "avlu1_kuzey_koridor",
+   "ad": "1. avlu kuzey kanadi koridoru",
+   "tur": "koridor",
+   "poligon": [
+    [
+     -5.63,
+     19.34
+    ],
+    [
+     -34.04,
+     19.34
+    ],
+    [
+     -34.04,
+     17.75
+    ],
+    [
+     -5.63,
+     17.75
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 28.41,
+    "kg_m": 1.59,
+    "alan_m2": 45.2
+   },
+   "guven": "orta"
+  },
+  {
+   "id": "avlu1_kuzey_salon",
+   "ad": "1. avlu kuzey kanadi uzun salonu (kuzey cephe boyunca)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -5.63,
+     27.95
+    ],
+    [
+     -34.04,
+     27.95
+    ],
+    [
+     -34.04,
+     19.34
+    ],
+    [
+     -5.63,
+     19.34
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 28.41,
+    "kg_m": 8.61,
+    "alan_m2": 244.6
+   },
+   "guven": "orta",
+   "not": "x=-19,3 civarinda iki yandan ayak (paye) cikintisi; tek salon ya da genis acikli iki oda."
+  },
+  {
+   "id": "ara_blok_guney",
+   "ad": "Ara blok guney kismi (3 muhafiz odasi + kabul salonu? - harap)",
+   "tur": "bolum_harap",
+   "poligon": [
+    [
+     -34.04,
+     -0.4
+    ],
+    [
+     -46.23,
+     -0.4
+    ],
+    [
+     -46.23,
+     -11.92
+    ],
+    [
+     -34.04,
+     -11.92
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 12.19,
+    "kg_m": 11.52,
+    "alan_m2": 140.4
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.20 (gerideki iki katli plan; ust kat izi yok)",
+   "kaynak_olcu_varsa": {
+    "WIT_2011_s76": "kapinin guneyinde 3 muhafiz odasi ve bir kabul (presentation) salonu; kuzeyinde muhafiz odasi, ustte kabul salonunun galerisi"
+   },
+   "guven": "dusuk",
+   "not": "Planda ic bolmeler kesikli."
+  },
+  {
+   "id": "orta_kapi_gecidi",
+   "ad": "2. tackapi (Orta avluya gecit) - besik tonozlu gecit",
+   "tur": "kapi_acikligi",
+   "poligon": [
+    [
+     -34.04,
+     3.18
+    ],
+    [
+     -46.23,
+     3.18
+    ],
+    [
+     -46.23,
+     0.79
+    ],
+    [
+     -34.04,
+     0.79
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 12.19,
+    "kg_m": 2.39,
+    "alan_m2": 29.1
+   },
+   "kaynak_olcu_varsa": {
+    "gecit_derinligi_m": "10 (Gundogdu 1986 s.20) / 11 (Bulat 2013, Basgelen 1993:55); blok 12-13",
+    "dis_sivri_kemer_m": "4,66 genis / 10,6 tepe (Akok Lev. XLIX)"
+   },
+   "guven": "orta",
+   "not": "Bu planda blok derinligi 12,2 m, gecit genisligi ~2,4 m. GECIT ANA EKSENDEN ~2 m KUZEYDE (A-A kesit cizgisi x=-9 da kirilarak bu gecide geciyor). OSM yaya yolu ise v=-0,5 veriyor - celiski.",
+   "kapi_dis_orta_noktasi": [
+    -34.04,
+    1.99
+   ]
+  },
+  {
+   "id": "avlu_2",
+   "ad": "2. avlu (Orta avlu) - acik alan",
+   "tur": "avlu",
+   "poligon": [
+    [
+     -46.23,
+     8.48
+    ],
+    [
+     -80.53,
+     8.48
+    ],
+    [
+     -80.53,
+     -11.92
+    ],
+    [
+     -46.23,
+     -11.92
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 34.3,
+    "kg_m": 20.4,
+    "alan_m2": 699.7
+   },
+   "kaynak_olcu_varsa": {
+    "OSM_way_95822728": "33,0 x 15,5",
+    "Bingol_W50": "31,4 x 19,0",
+    "Akok_TDV_OSM_olcegi": "~35 x 17"
+   },
+   "guven": "orta",
+   "not": "Bu planda 34,3 x 20,4 m. Guney siniri kesikli (harap) cizgi; kuzey siniri revak/paye dizisi ve cami guney yuzu. Turbe ve iki sanduka avlu icinde."
+  },
+  {
+   "id": "selamlik_salonu",
+   "ad": "Selamlik salonu (avluya revakli; L planli)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -35.63,
+     17.75
+    ],
+    [
+     -55.5,
+     17.75
+    ],
+    [
+     -55.5,
+     9.8
+    ],
+    [
+     -43.97,
+     9.8
+    ],
+    [
+     -43.97,
+     4.11
+    ],
+    [
+     -35.63,
+     4.11
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 19.87,
+    "kg_m": 13.64,
+    "alan_m2": 205.4
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21: selamlik \"hem avluya hem disariya acilan iki katli\"",
+   "kaynak_olcu_varsa": {
+    "KVMGM_no8": "CEREMONIAL HALL"
+   },
+   "guven": "orta",
+   "not": "Planda \"SELAMLIK\"; Gundogdu Sekil 9 (Akok) \"Salon\". Kuzey ucu ara blokun kuzeyine (y=+4..+8,6) uzaniyor."
+  },
+  {
+   "id": "selamlik_revak",
+   "ad": "Selamlik salonu onu paye dizisi (revak)",
+   "tur": "revak",
+   "poligon": [
+    [
+     -42.91,
+     9.8
+    ],
+    [
+     -55.5,
+     9.8
+    ],
+    [
+     -55.5,
+     8.48
+    ],
+    [
+     -42.91,
+     8.48
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 12.59,
+    "kg_m": 1.32,
+    "alan_m2": 16.6
+   },
+   "guven": "dusuk"
+  },
+  {
+   "id": "selamlik_tackapisi",
+   "ad": "Selamlik tackapisi (giris eyvani)",
+   "tur": "kapi_kutlesi",
+   "poligon": [
+    [
+     -55.5,
+     11.13
+    ],
+    [
+     -61.19,
+     11.13
+    ],
+    [
+     -61.19,
+     8.48
+    ],
+    [
+     -55.5,
+     8.48
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 5.69,
+    "kg_m": 2.65,
+    "alan_m2": 15.1
+   },
+   "kaynak_olcu_varsa": {
+    "eyvan_dis_kemeri_m": "4,62 x 7,34 (Akok Lev. L)"
+   },
+   "guven": "orta",
+   "kapi_dis_orta_noktasi": [
+    -58.41,
+    8.48
+   ]
+  },
+  {
+   "id": "selamlik_hol_1",
+   "ad": "Selamlik Hol 1 (merdivenli giris holu)",
+   "tur": "koridor",
+   "poligon": [
+    [
+     -56.29,
+     19.34
+    ],
+    [
+     -60.26,
+     19.34
+    ],
+    [
+     -60.26,
+     11.13
+    ],
+    [
+     -56.29,
+     11.13
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.97,
+    "kg_m": 8.21,
+    "alan_m2": 32.6
+   },
+   "guven": "orta",
+   "not": "Gundogdu Sekil 9: \"Hol 1\", merdiven bu holde."
+  },
+  {
+   "id": "selamlik_hol_2",
+   "ad": "Selamlik Hol 2 (camiye giden koridor)",
+   "tur": "koridor",
+   "poligon": [
+    [
+     -60.26,
+     19.34
+    ],
+    [
+     -69.8,
+     19.34
+    ],
+    [
+     -69.8,
+     16.42
+    ],
+    [
+     -60.26,
+     16.42
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 9.54,
+    "kg_m": 2.92,
+    "alan_m2": 27.9
+   },
+   "guven": "orta",
+   "not": "Dogu-bati koridor; bati ucunda \"Cami girisi\" (Gundogdu Sekil 9). WIT: Divan salonu karsisinda.",
+   "cami_girisi_noktasi": [
+    -69.8,
+    17.88
+   ]
+  },
+  {
+   "id": "selamlik_oda_1",
+   "ad": "Selamlik odasi 1",
+   "tur": "oda",
+   "poligon": [
+    [
+     -61.32,
+     14.83
+    ],
+    [
+     -65.17,
+     14.83
+    ],
+    [
+     -65.17,
+     10.46
+    ],
+    [
+     -61.32,
+     10.46
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.85,
+    "kg_m": 4.37,
+    "alan_m2": 16.8
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_oda_2",
+   "ad": "Selamlik odasi 2",
+   "tur": "oda",
+   "poligon": [
+    [
+     -66.36,
+     16.42
+    ],
+    [
+     -69.54,
+     16.42
+    ],
+    [
+     -69.54,
+     10.46
+    ],
+    [
+     -66.36,
+     10.46
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.18,
+    "kg_m": 5.96,
+    "alan_m2": 19.0
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_oda_3",
+   "ad": "Selamlik odasi 3",
+   "tur": "oda",
+   "poligon": [
+    [
+     -56.29,
+     28.34
+    ],
+    [
+     -60.53,
+     28.34
+    ],
+    [
+     -60.53,
+     20.4
+    ],
+    [
+     -56.29,
+     20.4
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 4.24,
+    "kg_m": 7.94,
+    "alan_m2": 33.7
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_oda_4",
+   "ad": "Selamlik odasi 4",
+   "tur": "oda",
+   "poligon": [
+    [
+     -61.32,
+     28.34
+    ],
+    [
+     -65.56,
+     28.34
+    ],
+    [
+     -65.56,
+     19.34
+    ],
+    [
+     -61.32,
+     19.34
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 4.24,
+    "kg_m": 9.0,
+    "alan_m2": 38.2
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_oda_5",
+   "ad": "Selamlik odasi 5",
+   "tur": "oda",
+   "poligon": [
+    [
+     -66.23,
+     28.34
+    ],
+    [
+     -69.54,
+     28.34
+    ],
+    [
+     -69.54,
+     19.34
+    ],
+    [
+     -66.23,
+     19.34
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.31,
+    "kg_m": 9.0,
+    "alan_m2": 29.8
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_oda_6",
+   "ad": "Selamlik odasi 6",
+   "tur": "oda",
+   "poligon": [
+    [
+     -37.22,
+     28.34
+    ],
+    [
+     -40.93,
+     28.34
+    ],
+    [
+     -40.93,
+     19.34
+    ],
+    [
+     -37.22,
+     19.34
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.71,
+    "kg_m": 9.0,
+    "alan_m2": 33.4
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_oda_7",
+   "ad": "Selamlik odasi 7",
+   "tur": "oda",
+   "poligon": [
+    [
+     -41.99,
+     28.34
+    ],
+    [
+     -45.83,
+     28.34
+    ],
+    [
+     -45.83,
+     19.34
+    ],
+    [
+     -41.99,
+     19.34
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.84,
+    "kg_m": 9.0,
+    "alan_m2": 34.6
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_oda_8",
+   "ad": "Selamlik odasi 8",
+   "tur": "oda",
+   "poligon": [
+    [
+     -46.75,
+     28.34
+    ],
+    [
+     -50.33,
+     28.34
+    ],
+    [
+     -50.33,
+     19.34
+    ],
+    [
+     -46.75,
+     19.34
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.58,
+    "kg_m": 9.0,
+    "alan_m2": 32.2
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_oda_9",
+   "ad": "Selamlik odasi 9",
+   "tur": "oda",
+   "poligon": [
+    [
+     -51.39,
+     28.34
+    ],
+    [
+     -54.97,
+     28.34
+    ],
+    [
+     -54.97,
+     19.34
+    ],
+    [
+     -51.39,
+     19.34
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.58,
+    "kg_m": 9.0,
+    "alan_m2": 32.2
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21",
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_dar_gecit",
+   "ad": "Selamlik dogu ucunda dar gecit",
+   "tur": "koridor",
+   "poligon": [
+    [
+     -34.97,
+     28.34
+    ],
+    [
+     -36.69,
+     28.34
+    ],
+    [
+     -36.69,
+     19.34
+    ],
+    [
+     -34.97,
+     19.34
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 1.72,
+    "kg_m": 9.0,
+    "alan_m2": 15.5
+   },
+   "guven": "dusuk"
+  },
+  {
+   "id": "selamlik_koridor",
+   "ad": "Selamlik salonu ile kuzey odalar arasi koridor",
+   "tur": "koridor",
+   "poligon": [
+    [
+     -35.63,
+     19.34
+    ],
+    [
+     -55.23,
+     19.34
+    ],
+    [
+     -55.23,
+     17.75
+    ],
+    [
+     -35.63,
+     17.75
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 19.6,
+    "kg_m": 1.59,
+    "alan_m2": 31.2
+   },
+   "guven": "orta"
+  },
+  {
+   "id": "selamlik_kuzey_balkonu",
+   "ad": "Selamlik kuzey balkonu / cikma (bugun yok)",
+   "tur": "cikma",
+   "poligon": [
+    [
+     -51.13,
+     30.33
+    ],
+    [
+     -54.57,
+     30.33
+    ],
+    [
+     -54.57,
+     27.95
+    ],
+    [
+     -51.13,
+     27.95
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.44,
+    "kg_m": 2.38,
+    "alan_m2": 8.2
+   },
+   "kaynak_olcu_varsa": {
+    "konsollar": "4 sira x 3 ahsap figurlu konsol (Gundogdu s.23, WIT s.79)"
+   },
+   "guven": "dusuk",
+   "not": "Planda kuzey cepheden ~1 m tasan dikdortgen; WIT: balkon bugun yok, konsollar duruyor."
+  },
+  {
+   "id": "cami_blogu",
+   "ad": "Cami blogu (harim + kuzey bolum) dis hatti",
+   "tur": "cami",
+   "poligon": [
+    [
+     -69.8,
+     29.27
+    ],
+    [
+     -81.99,
+     29.27
+    ],
+    [
+     -81.99,
+     8.48
+    ],
+    [
+     -69.8,
+     8.48
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 12.19,
+    "kg_m": 20.79,
+    "alan_m2": 253.4
+   },
+   "kat_sayisi": 1,
+   "kat_sayisi_kaynak": "Gundogdu s.31: mihrap cephesinde iki katli pencere siralari; icte galeri-balkon (tek yuksek kat)",
+   "kaynak_olcu_varsa": {
+    "harim_dis_DB_m": "12,4 (Akok Lev. XXXIX 1/25)",
+    "OSM_way_1552243794": "9,4 x 10,6 (kaba)",
+    "KG_toplam_m": "~20,1 (Akok Lev. XL A-A kesitinden bu calismada okundu)"
+   },
+   "guven": "orta-yuksek",
+   "not": "Bu planda D-B 12,2 m, K-G 20,8 m. K-G Lev. XL okumasindan %3-7 buyuk (okuma belirsiz). Bati duvari harem ile ortak."
+  },
+  {
+   "id": "cami_harim",
+   "ad": "Cami harimi (kubbeli mihrap bolumu, ic)",
+   "tur": "cami_ic",
+   "poligon": [
+    [
+     -71.79,
+     17.09
+    ],
+    [
+     -80.4,
+     17.09
+    ],
+    [
+     -80.4,
+     10.46
+    ],
+    [
+     -71.79,
+     10.46
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 8.61,
+    "kg_m": 6.63,
+    "alan_m2": 57.1
+   },
+   "kaynak_olcu_varsa": {
+    "harim_ic_DB_m": "8,77 (Lev. XXXIX)",
+    "duvar_m": "1,86",
+    "mihraba_kadar_kubbe_ic_acikligi_KG_m": "~8,0 (Lev. XL)"
+   },
+   "guven": "orta",
+   "not": "Planda kuzey siniri 4 kucuk sutun dizisi (duvar degil). Ic D-B 8,6 m."
+  },
+  {
+   "id": "cami_kuzey_bolum",
+   "ad": "Caminin kuzey bolumu (son cemaat yeri - Akok/Gundogdu; \"medrese\" - WIT)",
+   "tur": "cami_ic",
+   "poligon": [
+    [
+     -71.79,
+     27.95
+    ],
+    [
+     -80.4,
+     27.95
+    ],
+    [
+     -80.4,
+     17.09
+    ],
+    [
+     -71.79,
+     17.09
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 8.61,
+    "kg_m": 10.86,
+    "alan_m2": 93.5
+   },
+   "guven": "orta",
+   "not": "Ayaklar y=+18,5..+20,4 dizisinde; WIT 2011 s.76-77 bu bolumu \"madrasah\" olarak aniyor - adlandirma celiskili."
+  },
+  {
+   "id": "cami_kubbesi",
+   "ad": "Cami kubbesi (dis kasnak dairesi)",
+   "tur": "kubbe",
+   "poligon": [
+    [
+     -70.24,
+     14.24
+    ],
+    [
+     -70.35,
+     15.38
+    ],
+    [
+     -70.69,
+     16.48
+    ],
+    [
+     -71.23,
+     17.49
+    ],
+    [
+     -71.95,
+     18.38
+    ],
+    [
+     -72.84,
+     19.1
+    ],
+    [
+     -73.85,
+     19.64
+    ],
+    [
+     -74.95,
+     19.98
+    ],
+    [
+     -76.09,
+     20.09
+    ],
+    [
+     -77.23,
+     19.98
+    ],
+    [
+     -78.33,
+     19.64
+    ],
+    [
+     -79.34,
+     19.1
+    ],
+    [
+     -80.23,
+     18.38
+    ],
+    [
+     -80.95,
+     17.49
+    ],
+    [
+     -81.49,
+     16.48
+    ],
+    [
+     -81.83,
+     15.38
+    ],
+    [
+     -81.94,
+     14.24
+    ],
+    [
+     -81.83,
+     13.1
+    ],
+    [
+     -81.49,
+     12.0
+    ],
+    [
+     -80.95,
+     10.99
+    ],
+    [
+     -80.23,
+     10.1
+    ],
+    [
+     -79.34,
+     9.38
+    ],
+    [
+     -78.33,
+     8.84
+    ],
+    [
+     -77.23,
+     8.5
+    ],
+    [
+     -76.09,
+     8.39
+    ],
+    [
+     -74.95,
+     8.5
+    ],
+    [
+     -73.85,
+     8.84
+    ],
+    [
+     -72.84,
+     9.38
+    ],
+    [
+     -71.95,
+     10.1
+    ],
+    [
+     -71.23,
+     10.99
+    ],
+    [
+     -70.69,
+     12.0
+    ],
+    [
+     -70.35,
+     13.1
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 11.7,
+    "kg_m": 11.7,
+    "alan_m2": 106.8
+   },
+   "kaynak_olcu_varsa": {
+    "dis_cap_m": "11,7 (Lev. XXXIX 1/25)",
+    "ic_cap_m": "8,2-8,3",
+    "yukselim_cap_orani": "~0,6",
+    "tepe_yuksekligi_m": "~23 (2. avlu zemininden)"
+   },
+   "guven": "orta",
+   "not": "Merkez: harim ic D-B ortasi; K-G konumu Lev. XL kesitinden (guney dis yuzden ~5,8 m). Vaziyet planinda kubbe kesikli yay ile isaretli, merkez ~ +-0,5 m.",
+   "merkez": [
+    -76.09,
+    14.24
+   ],
+   "cap_dis_m": 11.7,
+   "cap_ic_m": 8.2,
+   "ic_daire": [
+    [
+     -71.99,
+     14.24
+    ],
+    [
+     -72.07,
+     15.04
+    ],
+    [
+     -72.3,
+     15.81
+    ],
+    [
+     -72.68,
+     16.52
+    ],
+    [
+     -73.19,
+     17.14
+    ],
+    [
+     -73.81,
+     17.65
+    ],
+    [
+     -74.52,
+     18.03
+    ],
+    [
+     -75.29,
+     18.26
+    ],
+    [
+     -76.09,
+     18.34
+    ],
+    [
+     -76.89,
+     18.26
+    ],
+    [
+     -77.66,
+     18.03
+    ],
+    [
+     -78.37,
+     17.65
+    ],
+    [
+     -78.99,
+     17.14
+    ],
+    [
+     -79.5,
+     16.52
+    ],
+    [
+     -79.88,
+     15.81
+    ],
+    [
+     -80.11,
+     15.04
+    ],
+    [
+     -80.19,
+     14.24
+    ],
+    [
+     -80.11,
+     13.44
+    ],
+    [
+     -79.88,
+     12.67
+    ],
+    [
+     -79.5,
+     11.96
+    ],
+    [
+     -78.99,
+     11.34
+    ],
+    [
+     -78.37,
+     10.83
+    ],
+    [
+     -77.66,
+     10.45
+    ],
+    [
+     -76.89,
+     10.22
+    ],
+    [
+     -76.09,
+     10.14
+    ],
+    [
+     -75.29,
+     10.22
+    ],
+    [
+     -74.52,
+     10.45
+    ],
+    [
+     -73.81,
+     10.83
+    ],
+    [
+     -73.19,
+     11.34
+    ],
+    [
+     -72.68,
+     11.96
+    ],
+    [
+     -72.3,
+     12.67
+    ],
+    [
+     -72.07,
+     13.44
+    ]
+   ]
+  },
+  {
+   "id": "minare_tabani",
+   "ad": "Minare tabani (kare kaide) - harimin KB kosesi",
+   "tur": "minare",
+   "poligon": [
+    [
+     -83.24,
+     17.56
+    ],
+    [
+     -79.94,
+     17.56
+    ],
+    [
+     -79.94,
+     20.86
+    ],
+    [
+     -83.24,
+     20.86
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.3,
+    "kg_m": 3.3,
+    "alan_m2": 10.9
+   },
+   "kaynak_olcu_varsa": {
+    "govde_cap_m": "3,1 (Lev. LVII + foto)",
+    "serefe_cap_m": "3,8-3,9",
+    "yukseklik_m": "37,6 alem / 36,0 kulah ucu (2. avlu zemininden; Lev. LVII)",
+    "WIT_2011_s76": "tek minare kubbenin kuzeybatisindan yukselir"
+   },
+   "guven": "dusuk-orta",
+   "not": "Planda cami bati duvari ile harem kuzey cephesinin birlestigi yerde ~2,6 x 2,6 m tarali cikinti; Gundogdu Sekil 10 (Akok cami plani 1/25) kaideyi ~3,3 m genis ve icinde dolama merdivenli gosteriyor. Kaide 3,3 m kabul edildi.",
+   "merkez": [
+    -81.59,
+    19.21
+   ],
+   "govde_dairesi": [
+    [
+     -80.04,
+     19.21
+    ],
+    [
+     -80.09,
+     19.61
+    ],
+    [
+     -80.25,
+     19.98
+    ],
+    [
+     -80.49,
+     20.31
+    ],
+    [
+     -80.81,
+     20.55
+    ],
+    [
+     -81.19,
+     20.71
+    ],
+    [
+     -81.59,
+     20.76
+    ],
+    [
+     -81.99,
+     20.71
+    ],
+    [
+     -82.37,
+     20.55
+    ],
+    [
+     -82.69,
+     20.31
+    ],
+    [
+     -82.93,
+     19.98
+    ],
+    [
+     -83.09,
+     19.61
+    ],
+    [
+     -83.14,
+     19.21
+    ],
+    [
+     -83.09,
+     18.81
+    ],
+    [
+     -82.93,
+     18.44
+    ],
+    [
+     -82.69,
+     18.11
+    ],
+    [
+     -82.37,
+     17.87
+    ],
+    [
+     -81.99,
+     17.71
+    ],
+    [
+     -81.59,
+     17.66
+    ],
+    [
+     -81.19,
+     17.71
+    ],
+    [
+     -80.81,
+     17.87
+    ],
+    [
+     -80.49,
+     18.11
+    ],
+    [
+     -80.25,
+     18.43
+    ],
+    [
+     -80.09,
+     18.81
+    ]
+   ]
+  },
+  {
+   "id": "turbe",
+   "ad": "Turbe (Colak Abdi Pasa / Ishak Pasa) - cami guney duvarina bitisik",
+   "tur": "turbe",
+   "poligon": [
+    [
+     -69.91,
+     7.46
+    ],
+    [
+     -70.82,
+     8.37
+    ],
+    [
+     -72.1,
+     8.37
+    ],
+    [
+     -73.01,
+     7.46
+    ],
+    [
+     -73.01,
+     6.18
+    ],
+    [
+     -72.1,
+     5.27
+    ],
+    [
+     -70.82,
+     5.27
+    ],
+    [
+     -69.91,
+     6.18
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.1,
+    "kg_m": 3.1,
+    "alan_m2": 8.0
+   },
+   "kaynak_olcu_varsa": {
+    "govde_genisligi_m": "~3,0 (Lev. XLII 1/25)",
+    "yukseklik_m": "8,0",
+    "zemin_alti_mezar_odasi_m": "2,1 x 5,0 x 2,3"
+   },
+   "guven": "orta",
+   "not": "Planda 3,3 x 3,0 m kare cerceve icinde oval; Akok Lev. XLII ve Gundogdu Sekil 9 cokgen (sekizgen, yildiz kenarli) govde. Burada 3,1 m sekizgen.",
+   "merkez": [
+    -71.46,
+    6.82
+   ],
+   "plan_cercevesi": [
+    [
+     -69.8,
+     5.17
+    ],
+    [
+     -73.11,
+     5.17
+    ],
+    [
+     -73.11,
+     8.48
+    ],
+    [
+     -69.8,
+     8.48
+    ]
+   ]
+  },
+  {
+   "id": "sanduka_1",
+   "ad": "Avludaki tas sanduka 1",
+   "tur": "mezar",
+   "poligon": [
+    [
+     -73.64,
+     4.77
+    ],
+    [
+     -75.23,
+     4.77
+    ],
+    [
+     -75.23,
+     3.18
+    ],
+    [
+     -73.64,
+     3.18
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 1.59,
+    "kg_m": 1.59,
+    "alan_m2": 2.5
+   },
+   "guven": "orta",
+   "not": "Planda ~1,6 m kare; Gundogdu Sekil 9 da U planli."
+  },
+  {
+   "id": "sanduka_2",
+   "ad": "Avludaki tas sanduka 2",
+   "tur": "mezar",
+   "poligon": [
+    [
+     -76.95,
+     4.77
+    ],
+    [
+     -78.54,
+     4.77
+    ],
+    [
+     -78.54,
+     3.18
+    ],
+    [
+     -76.95,
+     3.18
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 1.59,
+    "kg_m": 1.59,
+    "alan_m2": 2.5
+   },
+   "guven": "orta",
+   "not": "Planda ~1,6 m kare; Gundogdu Sekil 9 da U planli."
+  },
+  {
+   "id": "harem_blogu",
+   "ad": "Harem blogu dis hatti",
+   "tur": "harem",
+   "poligon": [
+    [
+     -80.53,
+     8.48
+    ],
+    [
+     -81.99,
+     8.48
+    ],
+    [
+     -81.99,
+     20.46
+    ],
+    [
+     -123.25,
+     20.46
+    ],
+    [
+     -123.25,
+     -16.62
+    ],
+    [
+     -80.53,
+     -16.62
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 42.72,
+    "kg_m": 37.08,
+    "alan_m2": 1566.6
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (iki katli, duz dam); WIT 2011 s.77 (ust kat(lar) gunumuze ulasmamis)",
+   "kaynak_olcu_varsa": {
+    "DB_x_KG_m": "~44 x 38 (OSM 43,9 x 38,3; Bingol 44,3 x 37,3; Akok Lev. LVII guney cephe 43,7)",
+    "zemin_kotu": "+0,8 m (2. avluya gore; WIT s.77, Lev. LVII +0,77)",
+    "koruma_catisi": "2009, ~3000 m2 ahsap+cam, 2025-26 yerinde"
+   },
+   "guven": "orta-yuksek",
+   "not": "Bu planda 42,7 x 37,1 m: D-B kaynaklardan ~1,3 m (%3) kisa."
+  },
+  {
+   "id": "harem_tackapisi",
+   "ad": "Harem tackapisi (gecit)",
+   "tur": "kapi_acikligi",
+   "poligon": [
+    [
+     -80.53,
+     -1.85
+    ],
+    [
+     -83.31,
+     -1.85
+    ],
+    [
+     -83.31,
+     -4.5
+    ],
+    [
+     -80.53,
+     -4.5
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 2.78,
+    "kg_m": 2.65,
+    "alan_m2": 7.4
+   },
+   "kaynak_olcu_varsa": {
+    "genislik_yukseklik_m": "~4,6 / ~11,0 (Akok Lev. LI)",
+    "merdiven": "3 basamak, yarim daire, kesme bazalt (Bulat 2013 s.35; Lev. LI)"
+   },
+   "guven": "orta",
+   "kapi_dis_orta_noktasi": [
+    -80.53,
+    -3.18
+   ]
+  },
+  {
+   "id": "harem_kapisi_merdiveni",
+   "ad": "Harem kapisi onu yarim daire basamaklar",
+   "tur": "merdiven",
+   "poligon": [
+    [
+     -80.53,
+     -4.78
+    ],
+    [
+     -80.12,
+     -4.73
+    ],
+    [
+     -79.73,
+     -4.57
+    ],
+    [
+     -79.4,
+     -4.31
+    ],
+    [
+     -79.14,
+     -3.98
+    ],
+    [
+     -78.98,
+     -3.59
+    ],
+    [
+     -78.93,
+     -3.18
+    ],
+    [
+     -78.98,
+     -2.77
+    ],
+    [
+     -79.14,
+     -2.38
+    ],
+    [
+     -79.4,
+     -2.05
+    ],
+    [
+     -79.73,
+     -1.79
+    ],
+    [
+     -80.12,
+     -1.63
+    ],
+    [
+     -80.53,
+     -1.58
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 1.6,
+    "kg_m": 3.2,
+    "alan_m2": 4.0
+   },
+   "guven": "dusuk-orta",
+   "not": "Planda ~3,2 m capli yay; Lev. LI de basamaklar avludan ~1,1 m yukseliyor."
+  },
+  {
+   "id": "harem_guney_oda_1",
+   "ad": "Harem guney dizisi oda 1 (dar uzun)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -81.99,
+     -5.43
+    ],
+    [
+     -85.3,
+     -5.43
+    ],
+    [
+     -85.3,
+     -15.63
+    ],
+    [
+     -81.99,
+     -15.63
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.31,
+    "kg_m": 10.2,
+    "alan_m2": 33.8
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_guney_oda_2",
+   "ad": "Harem guney dizisi oda 2",
+   "tur": "oda",
+   "poligon": [
+    [
+     -86.62,
+     -5.43
+    ],
+    [
+     -90.6,
+     -5.43
+    ],
+    [
+     -90.6,
+     -15.63
+    ],
+    [
+     -86.62,
+     -15.63
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.98,
+    "kg_m": 10.2,
+    "alan_m2": 40.6
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_guney_oda_3",
+   "ad": "Harem guney dizisi oda 3 (ic bolmeli)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -91.26,
+     -6.09
+    ],
+    [
+     -95.23,
+     -6.09
+    ],
+    [
+     -95.23,
+     -15.63
+    ],
+    [
+     -91.26,
+     -15.63
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.97,
+    "kg_m": 9.54,
+    "alan_m2": 37.9
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kiler_odalar",
+   "ad": "Mutfagin batisindaki kucuk odalar (kiler? KVMGM no.15 PANTRY)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -105.83,
+     -6.36
+    ],
+    [
+     -112.19,
+     -6.36
+    ],
+    [
+     -112.19,
+     -15.63
+    ],
+    [
+     -105.83,
+     -15.63
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 6.36,
+    "kg_m": 9.27,
+    "alan_m2": 59.0
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_bati_oda_1",
+   "ad": "Harem bati dizisi oda 1",
+   "tur": "oda",
+   "poligon": [
+    [
+     -113.51,
+     -11.39
+    ],
+    [
+     -121.46,
+     -11.39
+    ],
+    [
+     -121.46,
+     -15.36
+    ],
+    [
+     -113.51,
+     -15.36
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 7.95,
+    "kg_m": 3.97,
+    "alan_m2": 31.6
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_bati_oda_2",
+   "ad": "Harem bati dizisi oda 2",
+   "tur": "oda",
+   "poligon": [
+    [
+     -113.51,
+     -6.09
+    ],
+    [
+     -121.46,
+     -6.09
+    ],
+    [
+     -121.46,
+     -9.93
+    ],
+    [
+     -113.51,
+     -9.93
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 7.95,
+    "kg_m": 3.84,
+    "alan_m2": 30.5
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_bati_oda_3",
+   "ad": "Harem bati dizisi oda 3",
+   "tur": "oda",
+   "poligon": [
+    [
+     -113.51,
+     -0.13
+    ],
+    [
+     -121.46,
+     -0.13
+    ],
+    [
+     -121.46,
+     -4.77
+    ],
+    [
+     -113.51,
+     -4.77
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 7.95,
+    "kg_m": 4.64,
+    "alan_m2": 36.9
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_bati_merdiven",
+   "ad": "Harem bati: tarali dar bolum (merdiven?)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -113.77,
+     2.25
+    ],
+    [
+     -121.46,
+     2.25
+    ],
+    [
+     -121.46,
+     0.13
+    ],
+    [
+     -113.77,
+     0.13
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 7.69,
+    "kg_m": 2.12,
+    "alan_m2": 16.3
+   },
+   "guven": "dusuk"
+  },
+  {
+   "id": "harem_bati_oda_4",
+   "ad": "Harem bati dizisi oda 4",
+   "tur": "oda",
+   "poligon": [
+    [
+     -113.51,
+     9.4
+    ],
+    [
+     -121.46,
+     9.4
+    ],
+    [
+     -121.46,
+     4.5
+    ],
+    [
+     -113.51,
+     4.5
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 7.95,
+    "kg_m": 4.9,
+    "alan_m2": 39.0
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kb_oda_1",
+   "ad": "Harem KB oda 1",
+   "tur": "oda",
+   "poligon": [
+    [
+     -111.92,
+     14.3
+    ],
+    [
+     -121.46,
+     14.3
+    ],
+    [
+     -121.46,
+     10.73
+    ],
+    [
+     -111.92,
+     10.73
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 9.54,
+    "kg_m": 3.57,
+    "alan_m2": 34.1
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kb_oda_2",
+   "ad": "Harem KB oda 2 (sogutma havuzlu odalardan biri olabilir - WIT)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -111.92,
+     18.94
+    ],
+    [
+     -121.46,
+     18.94
+    ],
+    [
+     -121.46,
+     15.1
+    ],
+    [
+     -111.92,
+     15.1
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 9.54,
+    "kg_m": 3.84,
+    "alan_m2": 36.6
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_koridor_gecit",
+   "ad": "Harem kapisindan batiya giden gecit/koridor",
+   "tur": "koridor",
+   "poligon": [
+    [
+     -83.31,
+     -1.85
+    ],
+    [
+     -96.56,
+     -1.85
+    ],
+    [
+     -96.56,
+     -4.5
+    ],
+    [
+     -83.31,
+     -4.5
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 13.25,
+    "kg_m": 2.65,
+    "alan_m2": 35.1
+   },
+   "guven": "orta"
+  },
+  {
+   "id": "harem_salon_dogusu_oda",
+   "ad": "Salonun dogusundaki oda (icinde tarali kutle)",
+   "tur": "oda",
+   "poligon": [
+    [
+     -81.99,
+     6.89
+    ],
+    [
+     -90.6,
+     6.89
+    ],
+    [
+     -90.6,
+     -0.53
+    ],
+    [
+     -81.99,
+     -0.53
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 8.61,
+    "kg_m": 7.42,
+    "alan_m2": 63.9
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kuzey_koridor",
+   "ad": "Salonun kuzeyindeki ince koridor (Gundogdu s.32)",
+   "tur": "koridor",
+   "poligon": [
+    [
+     -86.89,
+     10.07
+    ],
+    [
+     -111.79,
+     10.07
+    ],
+    [
+     -111.79,
+     8.08
+    ],
+    [
+     -86.89,
+     8.08
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 24.9,
+    "kg_m": 1.99,
+    "alan_m2": 49.6
+   },
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kuzey_kucuk_oda",
+   "ad": "Kuzey koridorun dogu ucunda kucuk oda",
+   "tur": "oda",
+   "poligon": [
+    [
+     -81.99,
+     10.07
+    ],
+    [
+     -85.96,
+     10.07
+    ],
+    [
+     -85.96,
+     8.08
+    ],
+    [
+     -81.99,
+     8.08
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.97,
+    "kg_m": 1.99,
+    "alan_m2": 7.9
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kuzey_oda_1",
+   "ad": "Harem kuzey dizisi oda 1 (\"HAREM ODALARI\")",
+   "tur": "oda",
+   "poligon": [
+    [
+     -81.99,
+     18.81
+    ],
+    [
+     -85.83,
+     18.81
+    ],
+    [
+     -85.83,
+     11.13
+    ],
+    [
+     -81.99,
+     11.13
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.84,
+    "kg_m": 7.68,
+    "alan_m2": 29.5
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kuzey_oda_2",
+   "ad": "Harem kuzey dizisi oda 2 (\"HAREM ODALARI\")",
+   "tur": "oda",
+   "poligon": [
+    [
+     -86.89,
+     18.81
+    ],
+    [
+     -90.6,
+     18.81
+    ],
+    [
+     -90.6,
+     11.13
+    ],
+    [
+     -86.89,
+     11.13
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.71,
+    "kg_m": 7.68,
+    "alan_m2": 28.5
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kuzey_oda_3",
+   "ad": "Harem kuzey dizisi oda 3 (\"HAREM ODALARI\")",
+   "tur": "oda",
+   "poligon": [
+    [
+     -91.66,
+     18.81
+    ],
+    [
+     -95.5,
+     18.81
+    ],
+    [
+     -95.5,
+     11.13
+    ],
+    [
+     -91.66,
+     11.13
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.84,
+    "kg_m": 7.68,
+    "alan_m2": 29.5
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kuzey_oda_4",
+   "ad": "Harem kuzey dizisi oda 4 (\"HAREM ODALARI\")",
+   "tur": "oda",
+   "poligon": [
+    [
+     -96.56,
+     18.81
+    ],
+    [
+     -100.53,
+     18.81
+    ],
+    [
+     -100.53,
+     11.13
+    ],
+    [
+     -96.56,
+     11.13
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.97,
+    "kg_m": 7.68,
+    "alan_m2": 30.5
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kuzey_oda_5",
+   "ad": "Harem kuzey dizisi oda 5 (\"HAREM ODALARI\")",
+   "tur": "oda",
+   "poligon": [
+    [
+     -101.46,
+     18.81
+    ],
+    [
+     -105.3,
+     18.81
+    ],
+    [
+     -105.3,
+     11.13
+    ],
+    [
+     -101.46,
+     11.13
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.84,
+    "kg_m": 7.68,
+    "alan_m2": 29.5
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "harem_kuzey_oda_6",
+   "ad": "Harem kuzey dizisi oda 6 (\"HAREM ODALARI\")",
+   "tur": "oda",
+   "poligon": [
+    [
+     -106.49,
+     18.81
+    ],
+    [
+     -110.46,
+     18.81
+    ],
+    [
+     -110.46,
+     11.13
+    ],
+    [
+     -106.49,
+     11.13
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.97,
+    "kg_m": 7.68,
+    "alan_m2": 30.5
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.32 (harem iki katli; ust kat yok)",
+   "guven": "orta"
+  },
+  {
+   "id": "mutfak",
+   "ad": "Mutfak (asane) - dis hat",
+   "tur": "mutfak",
+   "poligon": [
+    [
+     -95.23,
+     -5.17
+    ],
+    [
+     -105.83,
+     -5.17
+    ],
+    [
+     -105.83,
+     -16.29
+    ],
+    [
+     -95.23,
+     -16.29
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 10.6,
+    "kg_m": 11.12,
+    "alan_m2": 117.9
+   },
+   "kaynak_olcu_varsa": {
+    "dis_olcu_m": "~10,5 (Akok Lev. XLIV/XLV 10,7; OSM 10,2 x 10,4; TDV s.544 ~100 m2)",
+    "fener_kulah_ucu_m": "17,9 (mutfak zemininden; Lev. XLV)",
+    "dam_m": "10,4"
+   },
+   "guven": "orta-yuksek",
+   "not": "Bu planda dis 10,6 x 11,1 m, ic 7,9 x 8,5 m; ortada 4 ayakli fener (kesikli). Guney duvari dis cepheyle ortak.",
+   "ic_poligon": [
+    [
+     -96.56,
+     -14.7
+    ],
+    [
+     -104.5,
+     -14.7
+    ],
+    [
+     -104.5,
+     -6.23
+    ],
+    [
+     -96.56,
+     -6.23
+    ]
+   ]
+  },
+  {
+   "id": "hamam_1",
+   "ad": "Hamam - soyunmalik/ilik? (kare)",
+   "tur": "hamam",
+   "poligon": [
+    [
+     -97.88,
+     -1.85
+    ],
+    [
+     -100.53,
+     -1.85
+    ],
+    [
+     -100.53,
+     -4.77
+    ],
+    [
+     -97.88,
+     -4.77
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 2.65,
+    "kg_m": 2.92,
+    "alan_m2": 7.7
+   },
+   "kaynak_olcu_varsa": {
+    "KVMGM_no14": "BATH"
+   },
+   "guven": "dusuk",
+   "not": "Planda ikisi daire (kubbe) ile isaretli; islevler tahmin."
+  },
+  {
+   "id": "hamam_2",
+   "ad": "Hamam - kubbeli halvet/sicaklik 1",
+   "tur": "hamam",
+   "poligon": [
+    [
+     -100.93,
+     -1.46
+    ],
+    [
+     -104.24,
+     -1.46
+    ],
+    [
+     -104.24,
+     -4.77
+    ],
+    [
+     -100.93,
+     -4.77
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 3.31,
+    "kg_m": 3.31,
+    "alan_m2": 11.0
+   },
+   "kaynak_olcu_varsa": {
+    "KVMGM_no14": "BATH"
+   },
+   "guven": "orta",
+   "not": "Planda ikisi daire (kubbe) ile isaretli; islevler tahmin."
+  },
+  {
+   "id": "hamam_3",
+   "ad": "Hamam - kubbeli sicaklik 2",
+   "tur": "hamam",
+   "poligon": [
+    [
+     -105.17,
+     -1.19
+    ],
+    [
+     -109.4,
+     -1.19
+    ],
+    [
+     -109.4,
+     -4.77
+    ],
+    [
+     -105.17,
+     -4.77
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 4.23,
+    "kg_m": 3.58,
+    "alan_m2": 15.1
+   },
+   "kaynak_olcu_varsa": {
+    "KVMGM_no14": "BATH"
+   },
+   "guven": "orta",
+   "not": "Planda ikisi daire (kubbe) ile isaretli; islevler tahmin."
+  },
+  {
+   "id": "harem_merasim_salonu",
+   "ad": "Harem merasim/sofa salonu (ic) - \"SALON\"",
+   "tur": "oda",
+   "poligon": [
+    [
+     -91.52,
+     6.49
+    ],
+    [
+     -105.83,
+     6.49
+    ],
+    [
+     -105.83,
+     -0.79
+    ],
+    [
+     -91.52,
+     -0.79
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 14.31,
+    "kg_m": 7.28,
+    "alan_m2": 104.2
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu s.32",
+   "kaynak_olcu_varsa": {
+    "ic_olcu_m": "14,1 x 7,2 (Akok Lev. XLVI 1/25)",
+    "tas_kaplama_yuksekligi_m": "1,28 (WIT s.78)",
+    "KVMGM_no13": "BANQUET HALL"
+   },
+   "guven": "yuksek",
+   "not": "Bu planda ic 14,3 x 7,3 m (+%1,5) - olcegin bagimsiz dogrulamasi. Bati ucunda kesikli sutun dizisi (x=-102,5)."
+  },
+  {
+   "id": "guney_depolar",
+   "ad": "2. avlunun guneyi: depolar / hizmetli odalari (yamuk alan, harap)",
+   "tur": "bolum_harap",
+   "poligon": [
+    [
+     -34.04,
+     -11.92
+    ],
+    [
+     -80.53,
+     -11.92
+    ],
+    [
+     -80.53,
+     -16.62
+    ],
+    [
+     -81.85,
+     -16.62
+    ],
+    [
+     -81.85,
+     -39.21
+    ],
+    [
+     -67.68,
+     -39.21
+    ],
+    [
+     -34.04,
+     -22.05
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 47.81,
+    "kg_m": 27.29,
+    "alan_m2": 1009.9
+   },
+   "kat_sayisi": 2,
+   "kat_sayisi_kaynak": "Gundogdu 1986 s.21 (\"temel kalintilarinin uzerinde eskiden ikinci bir kat sirasi\")",
+   "kaynak_olcu_varsa": {
+    "KVMGM_no12": "STOREHOUSES",
+    "WIT_2011_s76": "servants quarters ... heavily damaged",
+    "OSM_guney_ucu_v": "-37,8 (bu plan -39,2)"
+   },
+   "guven": "dusuk",
+   "not": "Ic duzen kesikli (yikik) K-G uzun hucre dizileri; islev adi kaynaklar arasinda farkli (depo/hizmetli)."
+  },
+  {
+   "id": "guney_egik_yapi",
+   "ad": "Guney depolar icinde egik dikdortgen yapi kalintisi",
+   "tur": "bolum_harap",
+   "poligon": [
+    [
+     -37.09,
+     -13.25
+    ],
+    [
+     -47.28,
+     -16.56
+    ],
+    [
+     -44.64,
+     -25.83
+    ],
+    [
+     -34.57,
+     -21.46
+    ]
+   ],
+   "plan_olcu": {
+    "db_m": 12.71,
+    "kg_m": 12.58,
+    "alan_m2": 98.4
+   },
+   "guven": "dusuk"
+  }
+ ],
+ "noktalar": {
+  "orijin_cumle_kapisi_dis_orta": [
+   0.0,
+   0.0
+  ],
+  "orta_kapi_1avlu_yuzu_orta": [
+   -34.04,
+   1.99
+  ],
+  "selamlik_kapisi_orta": [
+   -58.41,
+   8.48
+  ],
+  "harem_kapisi_orta": [
+   -80.53,
+   -3.18
+  ],
+  "cami_girisi_hol2_ucu": [
+   -69.8,
+   17.88
+  ],
+  "kubbe_merkezi": [
+   -76.09,
+   14.24
+  ],
+  "minare_merkezi": [
+   -81.59,
+   19.21
+  ],
+  "turbe_merkezi": [
+   -71.46,
+   6.82
+  ],
+  "KD_kose": [
+   -2.58,
+   29.27
+  ],
+  "GD_kose": [
+   -1.13,
+   -20.86
+  ],
+  "harem_KB_kose": [
+   -123.25,
+   20.46
+  ],
+  "harem_GB_kose": [
+   -123.25,
+   -16.62
+  ],
+  "cami_KB_kose_basamak": [
+   -81.99,
+   29.27
+  ],
+  "harem_KD_basamak": [
+   -81.99,
+   20.46
+  ],
+  "guney_yamuk_GB_kose": [
+   -81.85,
+   -39.21
+  ],
+  "guney_yamuk_GD_kose": [
+   -67.68,
+   -39.21
+  ]
+ },
+ "cevre_osm": [
+  {
+   "id": "osm_way_304043708",
+   "ad": "Eski Bayezid Camii (OSM; Cetin olcekli cizimi 15,30 x 15,30 m - OSM kaba)",
+   "poligon": [
+    [
+     140.28,
+     207.37
+    ],
+    [
+     147.98,
+     190.88
+    ],
+    [
+     160.01,
+     196.49
+    ],
+    [
+     152.3,
+     212.97
+    ]
+   ],
+   "kaynak": "OSM (ODbL) osm_saray_cevre_yerel.json",
+   "guven": "dusuk-orta"
+  },
+  {
+   "id": "osm_way_361317175",
+   "ad": "Ahmed-i Hani turbesi (OSM)",
+   "poligon": [
+    [
+     391.96,
+     188.04
+    ],
+    [
+     387.45,
+     187.88
+    ],
+    [
+     382.95,
+     187.72
+    ],
+    [
+     382.59,
+     198.66
+    ],
+    [
+     373.29,
+     198.33
+    ],
+    [
+     373.98,
+     177.22
+    ],
+    [
+     392.29,
+     177.87
+    ]
+   ],
+   "kaynak": "OSM (ODbL) osm_saray_cevre_yerel.json",
+   "guven": "dusuk-orta"
+  },
+  {
+   "id": "dogubayazit_kalesi_dugumu",
+   "ad": "Dogubayazit Kalesi (OSM dugumu, yaklasik)",
+   "nokta": [
+    186.3,
+    232.6
+   ],
+   "kaynak": "dogrulanmis olcu: ana giristen 298 m / 64 derece gercek",
+   "guven": "dusuk"
+  }
+ ],
+ "kaynaklar_ek": [
+  "Akok TAD X/2 levhalari: plan/tad/akok1960_levhalar (Lev. XXXIX, XL, XLII, XLIV-XLVII, LI)",
+  "Gundogdu 1986 EFAD 14 (Sekil 9, 10, 12; metin s.19-34)",
+  "WIT 2011 Yildirim s.75-79",
+  "KVMGM brosuru lejanti (1-18)",
+  "OSM osm_saray_cevre_yerel.json"
+ ],
+ "turler": "dis_duvar_halkasi, bahce_duvari (cizgi), bahce, kapi_kutlesi, kapi_acikligi, duvar, avlu, bolum, bolum_harap, oda, koridor, revak, cikma, cami, cami_ic, kubbe, minare, turbe, mezar, harem, merdiven, mutfak, hamam",
+ "guven_olcegi": "yuksek: 1/25 levhayla %2 icinde dogrulandi; orta-yuksek: net cizgi + bagimsiz kaynakla %3 icinde; orta: planda net, bagimsiz dogrulama yok; dusuk-orta / dusuk: kesikli (yikik) cizim, kaba cozunurluk veya yorum"
+}
