@@ -126,45 +126,21 @@
               "yonDerece": 205.854
             }
           ],
-          "kesNot": "1) v0 kütlesinin doğu ucu (birebir kapı ve doğu cephenin ilk ≈8 m’si) çizilmez: kapı dış yüzünden bina-doğusu (ızgara 115,854°, SARAY.md §2.1) yönünde 9 m geriden ötesi. Bütün saray birebir olunca v0 kalkar. 2) Güney şeridi: kapının bina-güneyi (ızgara 205,854°) yönünde 13 m ötesi çizilmez (güney cephe y = −20,86’dan 8 m derin; v0’ın güney yüzü orada çakışıyordu)."
+          "kesNot": "1) v0 kütlesinin doğu ucu (birebir kapı ve doğu cephenin ilk ≈8 m’si) çizilmez: kapı dış yüzünden bina-doğusu (ızgara 115,854°, SARAY.md §2.1) yönünde 9 m geriden ötesi. Bütün saray birebir olunca v0 kalkar. 2) Güney şeridi: kapının bina-güneyi (ızgara 205,854°) yönünde 13 m ötesi çizilmez (güney cephe y = −20,86’dan 8 m derin; v0’ın güney yüzü orada çakışıyordu).",
+          "gizli": true,
+          "gizliNot": "2026-12-11: v0 kaba kütle yerine fotogrametri taraması (saray-tarama) çiziliyor; bu kayıt platform, tetik ve denetimler için duruyor."
         },
         {
-          "id": "saray-cumle-kapisi",
+          "id": "saray-tarama",
           "yerlesim": "giris",
-          "model": "model/saray-kapi.glb",
+          "model": "model/saray-tarama.glb",
           "yonDerece": 205.854,
           "taban": {
-            "en": 10.6,
-            "boy": 5.2,
-            "kaynak": "belgeler/saray/SARAY.md §4.2 (genişlik 10,6 dogrulandi; derinlik 5,2 celiskili)"
+            "en": 69.28,
+            "boy": 123.25,
+            "kaynak": "Funes fotogrametri taraması, OSM relation 1382693 dış halkasına 2B ICP ile hizalı (RMS 0,79 m)"
           },
-          "not": "Saray birebir modelinin 1. adımı: yalnız cümle kapısı (kullanıcı kararı 2026-12-11, adım adım). Konum tetiğin OSM düğümü (kapı dış yüz ortası, SARAY.md §2.1), yön SARAY.md §2.3 (glTF +Z’nin baktığı ızgara yönü 205,854°). v0 kütle modelinin üstüne oturur; bütün saray yeniden modellenince bu kayıt kalkar.",
-          "durum": "taslak"
-        },
-        {
-          "id": "saray-dogu-cephe",
-          "yerlesim": "giris",
-          "model": "model/saray-dogu-cephe.glb",
-          "yonDerece": 205.854,
-          "taban": {
-            "en": 50.13,
-            "boy": 8,
-            "kaynak": "belgeler/saray/SARAY.md §4.1 (doğu cephe 50,13 m plan; derinlik: görünür ilk ≈8 m)"
-          },
-          "not": "Saray birebir modelinin 2. adımı: kapının iki yanındaki doğu cephe (Gemini, blender/saray_dogu_cephe.py). Çerçeve kapıyla aynı (orijin kapı dış yüz ortası).",
-          "durum": "taslak"
-        },
-        {
-          "id": "saray-guney-cephe",
-          "yerlesim": "giris",
-          "model": "model/saray-guney-cephe.glb",
-          "yonDerece": 205.854,
-          "taban": {
-            "en": 114.12,
-            "boy": 8,
-            "kaynak": "belgeler/saray/SARAY.md §4.1, §4.10, §4.11 (doğu cephe güney ucundan harem GB köşesine 114,12 m)"
-          },
-          "not": "Saray birebir modelinin 3. adımı: güney cephe (Gemini, blender/saray_guney_cephe.py). Çerçeve kapıyla aynı.",
+          "not": "Bütün saray, gerçek tarama (Gemini, blender/saray_tarama.py). CC BY-NC 4.0.",
           "durum": "taslak"
         }
       ],
@@ -221,6 +197,48 @@
           "durum": "taslak",
           "zemin": true,
           "neden": "2026-12-11: ayrı ağ olarak arazinin üstünde titreşiyor ve yer yer havada/gömülü duruyordu (kullanıcı videosu). Meydan ve yollar arazinin parçası (düzeltme + yüzey örtüsü) olarak yeniden yapılacak; direk, bordür, baba ayrı kalır."
+        },
+        {
+          "id": "saray-cumle-kapisi",
+          "yerlesim": "giris",
+          "model": "model/saray-kapi.glb",
+          "yonDerece": 205.854,
+          "taban": {
+            "en": 10.6,
+            "boy": 5.2,
+            "kaynak": "belgeler/saray/SARAY.md §4.2 (genişlik 10,6 dogrulandi; derinlik 5,2 celiskili)"
+          },
+          "not": "Saray birebir modelinin 1. adımı: yalnız cümle kapısı (kullanıcı kararı 2026-12-11, adım adım). Konum tetiğin OSM düğümü (kapı dış yüz ortası, SARAY.md §2.1), yön SARAY.md §2.3 (glTF +Z’nin baktığı ızgara yönü 205,854°). v0 kütle modelinin üstüne oturur; bütün saray yeniden modellenince bu kayıt kalkar.",
+          "durum": "taslak",
+          "neden": "2026-12-11: fotogrametri taramasıyla aynı yerde (çift duvar). Yakın ayrıntı için ileride taramanın o kısmı kesilip yeniden kullanılabilir."
+        },
+        {
+          "id": "saray-dogu-cephe",
+          "yerlesim": "giris",
+          "model": "model/saray-dogu-cephe.glb",
+          "yonDerece": 205.854,
+          "taban": {
+            "en": 50.13,
+            "boy": 8,
+            "kaynak": "belgeler/saray/SARAY.md §4.1 (doğu cephe 50,13 m plan; derinlik: görünür ilk ≈8 m)"
+          },
+          "not": "Saray birebir modelinin 2. adımı: kapının iki yanındaki doğu cephe (Gemini, blender/saray_dogu_cephe.py). Çerçeve kapıyla aynı (orijin kapı dış yüz ortası).",
+          "durum": "taslak",
+          "neden": "2026-12-11: fotogrametri taramasıyla aynı yerde (çift duvar). Yakın ayrıntı için ileride taramanın o kısmı kesilip yeniden kullanılabilir."
+        },
+        {
+          "id": "saray-guney-cephe",
+          "yerlesim": "giris",
+          "model": "model/saray-guney-cephe.glb",
+          "yonDerece": 205.854,
+          "taban": {
+            "en": 114.12,
+            "boy": 8,
+            "kaynak": "belgeler/saray/SARAY.md §4.1, §4.10, §4.11 (doğu cephe güney ucundan harem GB köşesine 114,12 m)"
+          },
+          "not": "Saray birebir modelinin 3. adımı: güney cephe (Gemini, blender/saray_guney_cephe.py). Çerçeve kapıyla aynı.",
+          "durum": "taslak",
+          "neden": "2026-12-11: fotogrametri taramasıyla aynı yerde (çift duvar). Yakın ayrıntı için ileride taramanın o kısmı kesilip yeniden kullanılabilir."
         }
       ]
     }

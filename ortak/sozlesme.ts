@@ -52,6 +52,8 @@ export interface YapiYerlesimi {
   /** Zemin örtüsü (meydan, yol): görünür ağlar da yürünebilir üçgen çarpıştırıcı olur ve arazinin önünde çizilir
    *  (derinlik kaydırma; araziyle titreşmez). */
   zemin?: boolean;
+  /** Çizilmez ve çarpışmaz (yerini başka bir model aldı; kayıt ölçü ve denetimler için durur) */
+  gizli?: boolean;
 }
 export interface Duzeltme { id: string; aciklama: string; kaynak: string; durum: 'dogrulandi' | 'tahmin' }
 

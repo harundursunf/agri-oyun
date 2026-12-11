@@ -16,6 +16,7 @@ export async function icerikKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: Ara
   // Yapı kesme düzlemleri (yapilar.ts) yerel kırpma ister
   if (b.bolge.yapilar.some((y) => y.kes?.length)) b.renderer.localClippingEnabled = true;
   for (const y of b.bolge.yapilar) {
+    if (y.gizli) continue;
     const zemin = arazi.yukseklik(y.konum.e, y.konum.n) ?? y.konum.h;
     if (YAPI_MODELLERI.includes(y.model)) {
       try {
