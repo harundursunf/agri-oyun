@@ -56,7 +56,12 @@ export function kameraKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSist
     kamera.position.add(fark);
   });
 
-  /** Merkez ışını ve iki yan ışın; en yakını ve zemin mi (yukarı bakan yüzey) duvar mı */
+  /**
+   * Merkez ışını ve iki yan ışın. Merkez ışını karakteri görmeyi belirler: neye çarparsa çarpsın kol anında kısalır
+   * (yoksa bir tümsek karakterin bacaklarını örter, "araziye gömülmüş" görünür). Yan ışınlar yalnız kameranın
+   * duvara sürtmemesi içindir: duvara çarparlarsa anında, zemine (tümsek) çarparlarsa yumuşak kısalır (dönerken
+   * zıplama olmasın).
+   */
   const engelSonucu = { mesafe: 0, zemin: false };
   function engel(): typeof engelSonucu | null {
     let bulundu = false;
@@ -66,7 +71,7 @@ export function kameraKur(b: DunyaBaglami, fizik: FizikDunyasi, arazi: AraziSist
       const v = fizik.isin(bas, geri, ust);
       if (v && (!bulundu || v.mesafe < engelSonucu.mesafe)) {
         engelSonucu.mesafe = v.mesafe;
-        engelSonucu.zemin = v.normal.y > KAMERA.zeminNormalY;
+        engelSonucu.zemin = k !== 0 && v.normal.y > KAMERA.zeminNormalY;
         bulundu = true;
       }
     }
