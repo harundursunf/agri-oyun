@@ -22,7 +22,8 @@ export interface BolgeKaydi {
   tetikler: { id: string; tur: 'yer'; yer: string; kaynak: string; enlem: number; boylam: number; yaricap: number; istem: string }[];
   yapilar: { id: string; osm: string; model: string; durum: YapiYerlesimi['durum']; taban: { kaynak: string } }[];
   testKameralari: Record<string, KameraKaydi>;
-  olcumYolu: { adimM: number };
+  /** yolBoyuM: ölçüm yolunun ana girişten geriye uzunluğu; verilmezse başlangıçtan başlar */
+  olcumYolu: { adimM: number; yolBoyuM?: number };
 }
 
 export type KameraKaydi =
@@ -143,10 +144,13 @@ export function bolgeKur(g: BolgeGirdisi): { bolge: BolgeTanimi; rapor: BolgeRap
   const basYon = azimut(bq, orijin);
   const baslangic = { ...nokta(bq.e, bq.n, g.zemin(bq.e, bq.n)), yon: Math.round(basYon * 1e6) / 1e6 };
 
-  // Ölçüm yolu: başlangıçtan yol boyunca saray ucuna (giriş bağlantısıyla ana girişe), sonra gerekirse tetik merkezine
+  // Ölçüm yolu: yol boyunca (olcumYolu.yolBoyuM geriden; verilmezse başlangıçtan) saray ucuna (giriş bağlantısıyla
+  // ana girişe), sonra gerekirse tetik merkezine. Başlangıç sarayın önündeyken de ölçüm yürüyüşü uzun kalır.
   const adim = k.olcumYolu.adimM;
+  const sOlcum = k.olcumYolu.yolBoyuM ?? sBas;
+  if (!(sOlcum > 0 && sOlcum < L)) throw new Error(`saray yolu ${L.toFixed(0)} m; ölçüm yolu ${sOlcum} m geriden başlayamaz`);
   const olcumYolu: UtmNokta[] = [];
-  for (let s = sBas; s > 0; s -= adim) {
+  for (let s = sOlcum; s > 0; s -= adim) {
     const q = parcaNoktasi(yol, s);
     olcumYolu.push(nokta(q.e, q.n, g.zemin(q.e, q.n)));
   }

@@ -121,10 +121,18 @@ test('dogubayazit.json: test kameraları ve ölçüm yolu', () => {
   const z = utmye(39.701944, 44.298333);
   const k = b.testKameralari['dogubayazit-300m'];
   assert.ok(Math.hypot(k.hedef.e - z.e, k.hedef.n - z.n) < 1 && k.hedef.h > 5100);
-  // Ölçüm yolu başlangıçtan başlar ve tetikte biter
-  const ilk = b.olcumYolu[0];
+  // Ölçüm yolu saray yolunda başlar ve tetikte biter; başlangıç aynı yolun üstündedir (bir parçasına ≤ 0,5 m)
   const son = b.olcumYolu[b.olcumYolu.length - 1];
-  assert.ok(Math.hypot(ilk.e - b.baslangic.e, ilk.n - b.baslangic.n) < 0.01);
+  let enYakin = Infinity;
+  for (let i = 1; i < b.olcumYolu.length; i++) {
+    const a = b.olcumYolu[i - 1];
+    const c = b.olcumYolu[i];
+    const dx = c.e - a.e;
+    const dy = c.n - a.n;
+    const u = Math.max(0, Math.min(1, ((b.baslangic.e - a.e) * dx + (b.baslangic.n - a.n) * dy) / (dx * dx + dy * dy || 1)));
+    enYakin = Math.min(enYakin, Math.hypot(b.baslangic.e - (a.e + u * dx), b.baslangic.n - (a.n + u * dy)));
+  }
+  assert.ok(enYakin < 0.5, `başlangıç ölçüm yoluna ${enYakin.toFixed(2)} m`);
   const t = b.tetikler[0].alan;
   if (t.tur === 'daire') assert.ok(Math.hypot(son.e - t.e, son.n - t.n) < 0.01);
   for (let i = 1; i < b.olcumYolu.length; i++) {

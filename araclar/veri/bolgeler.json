@@ -78,11 +78,11 @@
         "not": "h = saray platformunun yüksekliği; P2 düzeltmeden (MIMARI.md §5.3) sonra yazar. e ve n bu değerde kalır (platform merkezine, yani OSM dış halkasının ağırlık merkezine ≈ 2 m; en küçük dikdörtgeninin merkezine 5 m)."
       },
       "baslangic": {
-        "tarif": "saray yolu üzerinde, ana girişe yol boyunca ≈ 600 m",
+        "tarif": "saray yolu üzerinde, ana girişin 45 m önü (kullanıcı kararı 2026-12-11: oyun sarayın orada başlasın)",
         "yol": "saray-yolu",
-        "yolBoyuM": 600,
+        "yolBoyuM": 45,
         "yon": "saraya-dogru",
-        "kaynak": "oyun kararı (MIMARI.md §4.3, §15-7; kullanıcı kararı açık); nokta OSM \"İshak Paşa Sarayı yolu\"ndan (ref 04-28): yolun saray ucundan geriye 600 m yürünen nokta. Yol, OSM'deki ucundan ana girişe (node 14122206741) düz bir bağlantıyla uzatılır (duzeltmeler.geojson girisBaglantisi); 600 m girişten ölçülür. Kuş uçuşu 600 m alınsaydı yol, saray altındaki kıvrım yüzünden 1,6 km olurdu (araclar/arazi/README.md). Yön saray merkezine (orijin) bakar.",
+        "kaynak": "kullanıcı kararı 2026-12-11 (\"oyun sarayın orda başlasın\"): ana girişten yol boyunca 45 m geride, tetiğin (12 m) dışında, cephe karşıda. Önceki değer 600 m idi; aşağıdaki açıklama o seçimden kalma ve ölçüm yolu için hâlâ geçerli (olcumYolu.yolBoyuM). Nokta OSM \"İshak Paşa Sarayı yolu\"ndan (ref 04-28): yolun saray ucundan geriye 600 m yürünen nokta. Yol, OSM'deki ucundan ana girişe (node 14122206741) düz bir bağlantıyla uzatılır (duzeltmeler.geojson girisBaglantisi); 600 m girişten ölçülür. Kuş uçuşu 600 m alınsaydı yol, saray altındaki kıvrım yüzünden 1,6 km olurdu (araclar/arazi/README.md). Yön saray merkezine (orijin) bakar.",
         "durum": "tahmin"
       },
       "gorusYaricapi": {
@@ -152,7 +152,8 @@
         }
       },
       "olcumYolu": {
-        "tarif": "başlangıçtan saray yolu boyunca ana girişe (tetik merkezi); yol tetikte bitmiyorsa oradan tetik merkezine düz",
+        "tarif": "saray yolunda ana girişten yol boyunca 600 m geriden ana girişe (tetik merkezi); yol tetikte bitmiyorsa oradan tetik merkezine düz. Oyuncu başlangıcından bağımsız: başlangıç sarayın önüne alındı, ölçüm yürüyüşü 600 m kaldı",
+        "yolBoyuM": 600,
         "adimM": 25
       }
     }
