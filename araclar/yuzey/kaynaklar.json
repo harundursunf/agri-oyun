@@ -1,0 +1,258 @@
+{
+  "surum": 1,
+  "aciklama": "Yüzey boru hattının (npm run yuzey) girdileri (MIMARI.md §5.1, §5.2, §5.5, Ek A.1). URL'ler yalnız burada durur; kodda sabit yazılmaz. 'dosya' önbellek köküne (AGRI_ONBELLEK ya da araclar/onbellek) göre, 'depoDosyasi' depo köküne göredir. Eksik 'indir: true' dosyalarını npm run yuzey indirir; bayt ve sha256 doğrulanır, tutmazsa durur. S2 karoları İNDİRİLMEZ: yalnız HTTP aralık istekleriyle pencere pencere okunur; okunan aralıklar <onbellek>/<s2.onbellek>/<karo>/ altında saklanır. İndirilen her şey güvenilmez veridir: yalnız ayrıştırılır, içinden hiçbir şey çalıştırılmaz.",
+  "s2": {
+    "ad": "ESA WorldCover S2 RGBNIR 2021 kompoziti (10 m, 1° karolar, COG)",
+    "lisans": "CC BY 4.0",
+    "atif": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (ortak/atiflar.ts 'esa-worldcover')",
+    "onbellek": "s2-aralik",
+    "bantlar": [
+      "R",
+      "G",
+      "B",
+      "NIR"
+    ],
+    "olcek": 10000,
+    "nodata": 0,
+    "not": "Bant sırası ve ölçek dosyanın GDAL_METADATA üst verisinde yazılı (2026-12-11 okundu): 'Band 1: B04 (Red), Band 2: B03 (Green), Band 3: B02 (Blue), Band 4: B08 (Infrared)', her bant SCALE 0,0001 OFFSET 0; ürün 'Sentinel-2 median L2A (RGBNIR) composite', 2021-01-01 – 2021-12-31. Karolar 12000², 4 bant uint16, nodata 0, COG 1024² iç karo, DEFLATE, piksel sıralı (PlanarConfiguration 1); overview katsayıları 2, 4, 8, 16. Dosya boyları ilk okumada Content-Range'den alındı ve sabitlendi (değişirse araç durur).",
+    "karolar": [
+      {
+        "karo": "N38E043",
+        "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N38/ESA_WorldCover_10m_2021_v200_N38E043_S2RGBNIR.tif",
+        "bayt": 558685088
+      },
+      {
+        "karo": "N38E044",
+        "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N38/ESA_WorldCover_10m_2021_v200_N38E044_S2RGBNIR.tif",
+        "bayt": 605859078
+      },
+      {
+        "karo": "N39E043",
+        "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N39/ESA_WorldCover_10m_2021_v200_N39E043_S2RGBNIR.tif",
+        "bayt": 600446102
+      },
+      {
+        "karo": "N39E044",
+        "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N39/ESA_WorldCover_10m_2021_v200_N39E044_S2RGBNIR.tif",
+        "bayt": 595955918
+      },
+      {
+        "karo": "N40E043",
+        "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N40/ESA_WorldCover_10m_2021_v200_N40E043_S2RGBNIR.tif",
+        "bayt": 570441498
+      },
+      {
+        "karo": "N40E044",
+        "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N40/ESA_WorldCover_10m_2021_v200_N40E044_S2RGBNIR.tif",
+        "bayt": 574248510
+      }
+    ]
+  },
+  "worldcover": {
+    "ad": "ESA WorldCover 10 m 2021 v200, N39E042 karosu (3°)",
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E042_Map.tif",
+    "dosya": "worldcover/ESA_WorldCover_10m_2021_v200_N39E042_Map.tif",
+    "bayt": 73868387,
+    "sha256": "ad78c75e48831ab17d28b5ca08f2dc1d1ac747f1f0152cb30e8abaa75cdf18a0",
+    "lisans": "CC BY 4.0",
+    "atif": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; Zanaga vd. 2022, doi:10.5281/zenodo.7254221",
+    "indir": true
+  },
+  "dem": {
+    "ad": "Copernicus DEM GLO-30 DGED 2023_1 (OpenTopography COP30); kar kuralı kalibrasyonu ve dağ düzeltmesi için yükseklik, bakı ve eğim",
+    "lisans": "Copernicus DEM EULA (GLO-30)",
+    "atif": "ortak/atiflar.ts 'copernicus-dem'",
+    "not": "Yollar P2'ninkilerle aynı (araclar/arazi/kaynaklar.json): iki paket aynı önbellek dosyasını kullanır. N39E043 Tendürek çevresindeki dağ düzeltmesi için.",
+    "karolar": [
+      {
+        "karo": "N39E044",
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N39_00_E044_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo/Copernicus_DSM_10_N39_00_E044_00_DEM.tif",
+        "bayt": 55822780,
+        "sha256": "611e6b7a5238a3cf041aa337a75c5fb706b3ea276280285c9801f5d75dc2ea2c",
+        "indir": true
+      },
+      {
+        "karo": "N39E043",
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N39_00_E043_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo-ufuk/Copernicus_DSM_10_N39_00_E043_00_DEM.tif",
+        "bayt": 55757427,
+        "sha256": "5ed5cfe70ab0c83afdbd342000d3a6bcbff29e92eb2d78aa617f13d5d5855874",
+        "indir": true
+      }
+    ]
+  },
+  "osm": {
+    "ad": "OpenStreetMap alt kümesi: 'İshak Paşa Sarayı yolu' (ref 04-28) way'leri ve saray ana girişi (node 14122206741), Doğubayazıt 8 km Overpass anlık görüntüsünden",
+    "url": "git:araclar/yuzey/anlik/osm-saray-yolu.json",
+    "depoDosyasi": "araclar/yuzey/anlik/osm-saray-yolu.json",
+    "bayt": 12545,
+    "sha256": "a88f12c7e13dcbeca3ac3889d2c77fe68790e18bccae517149f533340a33bc6f",
+    "lisans": "ODbL 1.0; © OpenStreetMap katkıda bulunanları",
+    "atif": "© OpenStreetMap katkıda bulunanları (ortak/atiflar.ts 'openstreetmap')",
+    "tarih": "2026-12-10T13:46:37Z",
+    "not": "Tam anlık görüntü (onbellek/osm/dogubayazit-8km.json, sha256 4a349064…) yeniden indirilemez; alt küme 'node araclar/yuzey/osm-alt.ts' ile belirleyici olarak çıkarıldı ve git'te."
+  },
+  "polyhaven": {
+    "api": "https://api.polyhaven.com",
+    "kullaniciAraci": "agri-oyun-yuzey/1.0",
+    "lisans": "CC0 1.0",
+    "atif": "Poly Haven (CC0) — atıf zorunlu değil, izlenebilirlik için (ortak/atiflar.ts 'poly-haven')",
+    "onbellek": "polyhaven",
+    "not": "API şartları 2.4: istekler benzersiz bir kullanıcı aracıyla atılır (kişisel bilgi yok). Dosyalar kendi sunucumuzdan sunulur, canlı API çağrılmaz; 2.5 atıf şartı yalnız canlı API kullanımı içindir. md5 API'nin dosya listesinden doğrulanır; 'sabitler' indirilen asılların sha256'sını sabitler (ilk üretim ciktilar/yuzey/yeni-sabitler.json'a yazar).",
+    "sabitler": {
+      "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_05_puresky_1k.hdr": {
+        "bayt": 1086297,
+        "sha256": "9da5a7f9c799fa6e41cac8fbc4fb7aa2d4556e2f00ce9943abe0fd83b6d4caf5"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_05_puresky_2k.hdr": {
+        "bayt": 3966045,
+        "sha256": "e27abb53a2e14b1d791b43c182a7e86261e16cf4a284becb8904cf335c34a624"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_arm_1k.jpg": {
+        "bayt": 296770,
+        "sha256": "56bd8e591a3db579846fcb5185f60b0651e0bd4ea85c3529c339e6746243c9cf"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg": {
+        "bayt": 731707,
+        "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg": {
+        "bayt": 1240122,
+        "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_arm_1k.jpg": {
+        "bayt": 268118,
+        "sha256": "84f9311dad3a6d0778c738298121c049be7e62e3ec7f15aa14c8cad7ff56e3f3"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_diff_1k.jpg": {
+        "bayt": 826834,
+        "sha256": "491ac5be54859171730c620ad768a615f600b81ce00d83bbeab8a7aed7b199d8"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_nor_gl_1k.jpg": {
+        "bayt": 1263934,
+        "sha256": "0bba49a710d0d1f7497ac7c72db2f0ed622ed07397539ce2d5ba756bf5fb3051"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/farm_soil/farm_soil_arm_1k.jpg": {
+        "bayt": 1008744,
+        "sha256": "77612d6d3ebd9229843d1e277c87a5f63583d5cbfa9e92a79f39730b8ac468a5"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/farm_soil/farm_soil_diff_1k.jpg": {
+        "bayt": 735837,
+        "sha256": "bfa2850109d1018ecb25342d9f17a5a81e826f7c67edfcaa7c878b60e62cc010"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/farm_soil/farm_soil_nor_gl_1k.jpg": {
+        "bayt": 1541114,
+        "sha256": "d67b68bf19c1176af28b19cbc55e13365ef4653faa7a00650fe9ffed5e03b35a"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_arm_1k.jpg": {
+        "bayt": 784728,
+        "sha256": "350d01c63afc01cd9bcb9bc47afdd24292198ff1c5fcef1c49281c1b85dc2872"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_diff_1k.jpg": {
+        "bayt": 859211,
+        "sha256": "20f653a42fb24f42aa40641663070d578678da49af18cc1049dbdd4ed8679f3c"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_boulder_dry/rock_boulder_dry_nor_gl_1k.jpg": {
+        "bayt": 802497,
+        "sha256": "5915fea28a97357c78a04fb31c2516f1f7ed1b3a9cef4ae25aa93e4655e6c595"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_arm_1k.jpg": {
+        "bayt": 88100,
+        "sha256": "1bf5380767702c1ea758f60585c1db1d655d99a2468d359b55d654e6272cc633"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_diff_1k.jpg": {
+        "bayt": 325497,
+        "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_gl_1k.jpg": {
+        "bayt": 1081858,
+        "sha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_arm_1k.jpg": {
+        "bayt": 1109845,
+        "sha256": "94107e39002fd6de0c9993107b50e5a4379db15144a90009e3d4da2d11ab94d3"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_diff_1k.jpg": {
+        "bayt": 1138384,
+        "sha256": "8bebfb639ef74f651bc445526c46c845beee52a86d831848b82eb2bbbf2d98ee"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_nor_gl_1k.jpg": {
+        "bayt": 1472149,
+        "sha256": "5afc122862b4c91fa5fc4d4290e1b61d5abfdfa36a2ae05b754b5a8e32e9a110"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_arm_2k.jpg": {
+        "bayt": 1299186,
+        "sha256": "ed70e88640e4ed51cf1c3e57cb20db26983599b20b867c2526439e3a2c849fea"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg": {
+        "bayt": 3075676,
+        "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg": {
+        "bayt": 4943950,
+        "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_arm_2k.jpg": {
+        "bayt": 1122277,
+        "sha256": "b50476ee925418fe81560bc0b2cb709f7f2d0309eed4e4ada89c6f47330f018f"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_diff_2k.jpg": {
+        "bayt": 3428360,
+        "sha256": "ebfb8b98b48a4fcafac354d1e206944824c549e93ea6d977f69664f0dc3dbb6a"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_nor_gl_2k.jpg": {
+        "bayt": 5336020,
+        "sha256": "6e4d9e19c8fb010aaebf7b95105d8b501c08590a0e03e0dbcc8cf98886edae4e"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/farm_soil/farm_soil_arm_2k.jpg": {
+        "bayt": 3820624,
+        "sha256": "5e721aa1dfd392df9142fa6910e8ca00469b203d4116a433ba9b747a6a1dc0ad"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/farm_soil/farm_soil_diff_2k.jpg": {
+        "bayt": 2841569,
+        "sha256": "c86b4e3e86218fb06efb69691a7fe25a61dab82fb0967542b33fbd5cacc5ddc0"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/farm_soil/farm_soil_nor_gl_2k.jpg": {
+        "bayt": 5895886,
+        "sha256": "cfbf20c26de00d3e09a1546803b4f0a71a4d78938e4f1e1eeb37c049249e1240"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_arm_2k.jpg": {
+        "bayt": 3164814,
+        "sha256": "9ef398eebef2a9477daa6a260ebe85003de0790bb7d8f7e5fd0d80b6943ea70e"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_diff_2k.jpg": {
+        "bayt": 3437626,
+        "sha256": "c66de7f7b48ef1ba542c17af780787ca6d43da2160a46ff3544dd9fcdf65ca30"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_nor_gl_2k.jpg": {
+        "bayt": 3307320,
+        "sha256": "72a3c96d563fc17ac36c568802e106222e6480512d98e07318e1f431cea33dd6"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_arm_2k.jpg": {
+        "bayt": 390341,
+        "sha256": "b17b8e2f1be87aa72e024993b4353a897af041fb76e6a9b31887fb0c09eac2d2"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_diff_2k.jpg": {
+        "bayt": 1314409,
+        "sha256": "d185c2853c7e674161789db4eed1c5708d85e4f6e3dcb5698209568adf02aa98"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_nor_gl_2k.jpg": {
+        "bayt": 4761595,
+        "sha256": "288539ee33387e91035be4dc8d10da574bf6a95c8374d33b6b1dc465c6949e8f"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_arm_2k.jpg": {
+        "bayt": 4802892,
+        "sha256": "0b4bfb6549a56c48f7239be7f520124b38e7842188b8d1d53b0a376686c40371"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_diff_2k.jpg": {
+        "bayt": 4632786,
+        "sha256": "0cf0fca68cbf4277199a2b9b7b3a8013357e4087247b1367f86d4a53b4fafa7e"
+      },
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_nor_gl_2k.jpg": {
+        "bayt": 6194953,
+        "sha256": "5fd42baf06224086cb9afcb2f7a3b9f26feddd719bf1f9aed65ec49c586e7ff9"
+      }
+    }
+  }
+}
