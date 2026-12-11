@@ -48,6 +48,8 @@ const ONYUKLEME_M = 1000;
 /** Geomorph başlangıcı, bitiş uzaklığının oranı [oyun ayarı] */
 const MORF_BASLANGIC = 0.7;
 /** ?morf=0: titreşim tanısı için yumuşak geçiş kapalı */
+/** ?onyukle=0: tanı için önyükleme kapalı */
+const ONYUKLEME_KAPALI = typeof location !== 'undefined' && new URLSearchParams(location.search).get('onyukle') === '0';
 const MORF_KAPALI = typeof location !== 'undefined' && new URLSearchParams(location.search).get('morf') === '0';
 /** Yuvaların bu oranı doluysa önyükleme yapılmaz: görünen arazinin yeri hiç daralmasın */
 const ONYUKLEME_YUVA_ORANI = 0.7;
@@ -734,7 +736,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
 
   /** Önyükleme: kameraya yatayda ONYUKLEME_M’den yakın kutular, görüş konisi dışında da yüklenir (lod.ts yakin) */
   function yakinlikKur(kamera: PerspectiveCamera): LodAyari['yakin'] {
-    if (yuvalar.length - bosYuvalar.length > yuvaSiniri * ONYUKLEME_YUVA_ORANI) return null;
+    if (ONYUKLEME_KAPALI || yuvalar.length - bosYuvalar.length > yuvaSiniri * ONYUKLEME_YUVA_ORANI) return null;
     const o = b.orijin.orijin;
     const ke = o.e + kamera.position.x, kn = o.n - kamera.position.z;
     const r2 = ONYUKLEME_M * ONYUKLEME_M;
