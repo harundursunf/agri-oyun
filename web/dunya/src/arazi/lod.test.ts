@@ -196,3 +196,25 @@ test('LOD: oyuncunun zorunlu zincirinin kardeşleri, görünmeseler ve uzak olsa
     assert.ok(istenen.has(sayiAnahtari(7, kx, ky)), `7/${kx}/${ky} istenmedi`);
   }
 });
+
+test('LOD kısmi çizim: bir çocuk hazır değilse hazır kardeşler çizilir, ebeveyn yalnız eksik çeyrekte (maske)', () => {
+  const M = ORNEK_BOLGE.orijin;
+  const e = M.e, n = M.n;
+  const zb = zorunluBolge(e, n);
+  // Zorunlu bölgenin z=6 atasının bir kardeşi hazır değil
+  const ax = zb.x0 >> 4, ay = zb.y0 >> 4;
+  const eksik = sayiAnahtari(6, ax ^ 1, ay);
+  const hazir = (z: number, x: number, y: number) => sayiAnahtari(z, x, y) !== eksik;
+  const sec = lodSec(ayar(3, hazir, e, n), e, n, M.h + 2, bosSecim());
+  const ciz = new Set(sec.ciz);
+  // Oyuncunun altındaki ince düğümler çiziliyor (eskiden kaba ebeveyn çiziliyordu)
+  for (let y = zb.y0; y <= zb.y1; y++) for (let x = zb.x0; x <= zb.x1; x++) {
+    assert.ok(ciz.has(sayiAnahtari(INCE_Z, x, y)), `zorunlu 10/${x}/${y} çizilmiyor`);
+  }
+  // Eksik çocuğun ebeveyni maskeyle çiziliyor; maske eksik çocuğun bitini içermiyor
+  const ebeveyn = sayiAnahtari(5, ax >> 1, ay >> 1);
+  assert.ok(ciz.has(ebeveyn), 'ebeveyn çizilmiyor');
+  const m = sec.maske.get(ebeveyn) ?? -1;
+  const eksikBit = 1 << (((ax ^ 1) & 1) + ((ay & 1) << 1));
+  assert.ok(m >= 0 && (m & eksikBit) === 0 && m !== 0, `maske ${m}`);
+});

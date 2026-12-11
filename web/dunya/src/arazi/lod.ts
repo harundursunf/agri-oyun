@@ -78,10 +78,16 @@ export interface LodSecimi {
   tut: number[];
   /** Kurulması istenen düğümler; oncelik küçük olan önce */
   iste: LodIstegi[];
+  /**
+   * Kısmi çizilen düğümler: anahtar → çeyrek maskesi (bit c = 1: c. çocuk kendi alt ağacıyla çiziliyor, ebeveyn
+   * o çeyreği çizmez). Bazı çocukları hazır olmayan düğüm yalnız eksik çeyreklerde çizilir; hazır çocuklar
+   * beklemeden çizilir (tek eksik kardeş yüzünden koca bir kaba alan çizilmesin).
+   */
+  maske: Map<number, number>;
 }
 
 export function bosSecim(): LodSecimi {
-  return { ciz: [], tut: [], iste: [] };
+  return { ciz: [], tut: [], iste: [], maske: new Map() };
 }
 
 /** Kameranın (UTM) kutuya uzaklığı (m); içindeyse 0 */
@@ -102,6 +108,7 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
   cikti.ciz.length = 0;
   cikti.tut.length = 0;
   cikti.iste.length = 0;
+  cikti.maske.clear();
   const K = a.lodKatsayisi;
   const sinirlar: Sinir[] = [];
   for (let z = 0; z <= INCE_Z + 1; z++) sinirlar.push({ hMin: 0, hMax: 0 });
@@ -186,8 +193,21 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
           hazirCocuk |= 1 << c;
         }
       }
+      if (!hepsiHazir && a.hazir(z, x, y)) {
+        // Kısmi: hazır çocuklar kendi alt ağaçlarıyla çizilir, bu düğüm yalnız eksik çeyreklerde (maske)
+        const kopya: Sinir = { hMin: s.hMin, hMax: s.hMax };
+        for (let c = 0; c < 4; c++) if (hazirCocuk & (1 << c)) dolas(cz, x * 2 + (c & 1), y * 2 + (c >> 1), kopya, zorunlu);
+        const anahtar = sayiAnahtari(z, x, y);
+        if (gorunur) {
+          cikti.ciz.push(anahtar);
+          cikti.maske.set(anahtar, hazirCocuk);
+        } else {
+          cikti.tut.push(anahtar);
+        }
+        return;
+      }
       if (!hepsiHazir) {
-        // Hazır olan kardeşler, öbürleri gelene dek tutulur (yoksa yer darlığında çıkarılıp yeniden istenirdi)
+        // Bu düğüm de hazır değil: hazır çocuklar ve alt ağaçları atılmasın diye tutulur (ata çizilir)
         for (let c = 0; c < 4; c++) {
           if (!(hazirCocuk & (1 << c))) continue;
           cikti.tut.push(sayiAnahtari(cz, x * 2 + (c & 1), y * 2 + (c >> 1)));
