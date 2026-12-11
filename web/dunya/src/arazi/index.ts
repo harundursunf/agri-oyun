@@ -836,7 +836,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
         sistem.oyuncuKonumu(merkez);
         // Kökler ve zorunlu bölge zinciri (LOD katsayısı 0: yalnız zorunlu bölünme); görüş konisinin istediği
         // geri kalanı ilk karelerde gelir, hazır olma (bosta) onu da bekler
-        const ayar: LodAyari = { ...lodAyari, lodKatsayisi: 0, gorunur: null, zorunlu };
+        const ayar: LodAyari = { ...lodAyari, lodKatsayisi: 0, gorunur: null, yakin: null, zorunlu };
         await secimiTamamla(ayar, merkez.e, merkez.n, merkez.h + 2, ilerleme);
         sabitlenen.clear();
         ilerleme?.(1);
@@ -1012,7 +1012,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
         if (Math.hypot(ex, nx) > enCok) return false;
         return enCokA >= amin && enAz <= amax;
       };
-      const ayar: LodAyari = { ...lodAyari, gorunur: dilim, zorunlu };
+      const ayar: LodAyari = { ...lodAyari, gorunur: dilim, yakin: null, zorunlu };
       const t0 = performance.now();
       let kullanilan: number[];
       try {
