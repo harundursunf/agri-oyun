@@ -61,16 +61,11 @@ class YukseklikHaritasi:
 
 
 def meydan_z(yh, x, y):
-    """Kapı önü meydan ve otopark kotu: kapı önünde düz (~0,03 m), dışa doğru araziyi izler (+4 cm)."""
-    zh = yh.z(x, y) + 0.04
-    # Kapı eşiği önünde (x: -4..14, y: -26..+24) düzlük sağla
-    if x <= 14.0 and -28.0 <= y <= 26.0:
-        return max(0.03, min(zh, 0.25))
-    if x <= 26.0 and -45.0 <= y <= 28.0:
-        t = max(0.0, min(1.0, (x - 14.0) / 12.0))
-        d = max(0.03, min(zh, 0.35))
-        return d * (1.0 - t) + zh * t
-    return zh
+    """Kapı önü meydan ve otopark kotu: kapı önünde düz (~0,04 m), dışa doğru araziyi izler (+10 cm)."""
+    zh = yh.z(x, y) + 0.10
+    if x <= 11.0 and -24.0 <= y <= 24.0:
+        return max(0.04, zh)
+    return max(0.04, zh)
 
 
 # OSM yolları (kapı yerel çerçevesinde metre)
@@ -102,18 +97,18 @@ YOL_SERVIS_DOGU = [
 ]
 
 
-def serit_yol_ekle(g, yh, noktalar, genislik, m_yol, etek_der=0.65, bordur=True, z_fn=None):
+def serit_yol_ekle(g, yh, noktalar, genislik, m_yol, etek_der=1.60, bordur=True, z_fn=None):
     """Poligon çizgisi boyunca yüzey + bordür + kenar eteği üretir."""
     if len(noktalar) < 2:
         return
     hw = genislik * 0.5
-    zf = z_fn or (lambda x, y: yh.z(x, y) + 0.04)
+    zf = z_fn or (lambda x, y: yh.z(x, y) + 0.10)
 
-    # Uzun segmentleri <= 6 m adımlarla böl (araziye oturma)
+    # Uzun segmentleri <= 3 m adımlarla böl (araziye oturma)
     ara = [noktalar[0]]
     for a, b in zip(noktalar, noktalar[1:]):
         L = math.hypot(b[0] - a[0], b[1] - a[1])
-        n = max(1, int(math.ceil(L / 6.0)))
+        n = max(1, int(math.ceil(L / 3.0)))
         for i in range(1, n + 1):
             t = i / n
             ara.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
@@ -234,11 +229,11 @@ def cevre_meydan_kur(kok):
 
     # ─── 1. Kapı Önü Ana Meydan & Otopark (parke taşı) ───
     # Kapı önü + güney otopark cepleri (x: -4..26, y: -44..-16)
-    meydan_izgara_ekle(g, yh, -4.0, 26.0, -44.0, -16.0, adim=3.0, etek_der=0.75, m_zemin='parke_tasi')
+    meydan_izgara_ekle(g, yh, -4.0, 26.0, -44.0, -16.0, adim=2.5, etek_der=1.80, m_zemin='parke_tasi')
     # Kapı önü dar geçit (x: 0..11, y: -16..+14 — kayalık tepeyi sıyırır)
-    meydan_izgara_ekle(g, yh, 0.0, 11.0, -16.0, 14.0, adim=2.5, etek_der=0.75, m_zemin='parke_tasi')
+    meydan_izgara_ekle(g, yh, 0.0, 11.0, -16.0, 14.0, adim=2.0, etek_der=1.80, m_zemin='parke_tasi')
     # Kuzeydoğu terası (x: -2..13, y: +14..+29, 079 ve 016'da sağ taraf)
-    meydan_izgara_ekle(g, yh, -2.0, 13.0, 14.0, 29.0, adim=2.5, etek_der=0.75, m_zemin='parke_tasi')
+    meydan_izgara_ekle(g, yh, -2.0, 13.0, 14.0, 29.0, adim=2.0, etek_der=1.80, m_zemin='parke_tasi')
 
     # Güney otopark dış kenar bordürü + beton babalar (027, 079)
     for k in range(12):
@@ -255,12 +250,12 @@ def cevre_meydan_kur(kok):
     g.kutu('metal_koyu', (0.42, -5.40, 0.01), (0.92, 5.40, 0.06), 0.8)
 
     # ─── 2. Yol Ağı (OSM) ───
-    serit_yol_ekle(g, yh, YOL_04_28, 7.0, 'parke_tasi', etek_der=0.70, bordur=True)
-    serit_yol_ekle(g, yh, YOL_MEYDAN_HALKA, 5.6, 'parke_tasi', etek_der=0.70, bordur=True,
-                   z_fn=lambda x, y: meydan_z(yh, x, y) + 0.01)
-    serit_yol_ekle(g, yh, YOL_KD, 5.8, 'asfalt_yol', etek_der=0.70, bordur=True)
-    serit_yol_ekle(g, yh, YOL_SERVIS_GUNEY, 5.0, 'asfalt_yol', etek_der=0.70, bordur=True)
-    serit_yol_ekle(g, yh, YOL_SERVIS_DOGU, 5.0, 'asfalt_yol', etek_der=0.70, bordur=True)
+    serit_yol_ekle(g, yh, YOL_04_28, 7.0, 'parke_tasi', etek_der=1.60, bordur=True)
+    serit_yol_ekle(g, yh, YOL_MEYDAN_HALKA[4:], 5.6, 'parke_tasi', etek_der=1.60, bordur=False,
+                   z_fn=lambda x, y: yh.z(x, y) + 0.12)
+    serit_yol_ekle(g, yh, YOL_KD, 5.8, 'asfalt_yol', etek_der=1.60, bordur=True)
+    serit_yol_ekle(g, yh, YOL_SERVIS_GUNEY, 5.0, 'asfalt_yol', etek_der=1.60, bordur=True)
+    serit_yol_ekle(g, yh, YOL_SERVIS_DOGU, 5.0, 'asfalt_yol', etek_der=1.60, bordur=True)
 
     # ─── 3. Aydınlatma Direkleri, Trafo Direği ve Bilgi Tabelası ───
     direk_konumlar = [
@@ -340,7 +335,7 @@ def blender_calistir():
     malzemeler['beton_bordur'] = duz_malzeme(bpy, 'beton_bordur', '#aba69e', 0.88)
     malzemeler['lamba_cam'] = duz_malzeme(bpy, 'lamba_cam', '#f2ebd9', 0.20)
     malzemeler['tabela_yuz'] = duz_malzeme(bpy, 'tabela_yuz', '#3b5949', 0.55)
-    malzemeler['arazi_toprak'] = duz_malzeme(bpy, 'arazi_toprak', '#b8a58e', 0.96)
+    malzemeler['arazi_toprak'] = duz_malzeme(bpy, 'arazi_toprak', '#8c7a64', 0.96)
     malzemeler['cati_koyu'] = duz_malzeme(bpy, 'cati_koyu', '#2f3338', 0.58, metalik=0.35)
     malzemeler['cam_koruma'] = duz_malzeme(bpy, 'cam_koruma', '#5a636d', 0.12, metalik=0.10)
 
