@@ -373,10 +373,10 @@ def duz_malzeme(bpy, ad, hex_renk, puruzluluk, metalik=0.0):
     return m
 
 
-def cephe_tas_malzeme(bpy, doku_kok):
-    """079, 027 ve 032'deki doygun toprak-oker ve alt yarı koyu lekeli cephe malzemesi (kapıdan ayrı)."""
+def cephe_tas_malzeme(bpy, doku_kok, ad='tas_cephe', ekstra_nor=None, ekstra_ao=None):
+    """079, 027 ve 032'deki doygun toprak-oker ve alt yarı koyu lekeli cephe taşı malzemesi."""
     diff_yol, nor_yol = polyhaven_hazirla('red_sandstone_wall', doku_kok)
-    m = bpy.data.materials.new('tas_cephe')
+    m = bpy.data.materials.new(ad)
     try:
         m.use_nodes = True
     except Exception:
@@ -447,13 +447,25 @@ def cephe_tas_malzeme(bpy, doku_kok):
     nt.links.new(mix_v.outputs[2], mix_leke.inputs[6])
     nt.links.new(ramp.outputs['Color'], mix_leke.inputs[7])
 
-    nt.links.new(mix_leke.outputs[2], p.inputs['Base Color'])
+    son_renk = mix_leke.outputs[2]
+    if ekstra_ao:
+        tex_ao = nt.nodes.new('ShaderNodeTexImage')
+        tex_ao.image = bpy.data.images.load(ekstra_ao)
+        mix_ao = nt.nodes.new('ShaderNodeMix')
+        mix_ao.data_type = 'RGBA'
+        mix_ao.blend_type = 'MULTIPLY'
+        mix_ao.inputs['Factor'].default_value = 0.90
+        nt.links.new(son_renk, mix_ao.inputs[6])
+        nt.links.new(tex_ao.outputs['Color'], mix_ao.inputs[7])
+        son_renk = mix_ao.outputs[2]
+
+    nt.links.new(son_renk, p.inputs['Base Color'])
 
     tex_n = nt.nodes.new('ShaderNodeTexImage')
-    tex_n.image = bpy.data.images.load(nor_yol)
+    tex_n.image = bpy.data.images.load(ekstra_nor or nor_yol)
     tex_n.image.colorspace_settings.name = 'Non-Color'
     nm = nt.nodes.new('ShaderNodeNormalMap')
-    nm.inputs['Strength'].default_value = 1.1
+    nm.inputs['Strength'].default_value = 2.6 if ekstra_nor else 1.1
     nt.links.new(tex_n.outputs['Color'], nm.inputs['Color'])
     nt.links.new(nm.outputs['Normal'], p.inputs['Normal'])
 
