@@ -3,7 +3,7 @@
 Ağrı ili üzerine bir oyun. Depoda iki şey var:
 
 - **2B harita prototipi** (`/`): Oyun açılınca kısa bir anlatım geliyor, ardından dedenin haritası kâğıda mürekkeple çiziliyormuş gibi beliriyor; en son dedenin kırmızı mürekkeple çizdiği halkalar çıkıyor. İlçeler seçilip içine girilebiliyor. Doğubayazıt'ta dedenin üç işareti var; 1. işaretin (İshak Paşa Sarayı) sahnesi oynanabiliyor. Prototip şimdilik olduğu gibi kalıyor; içeriği değiştirilmiyor (MIMARI.md §0).
-- **3B açık dünya** (`/dunya/`): Gerçek yükselti verisinden gelen arazide, üçüncü şahıs kamerayla yürünen bir dünya. İlk dilim "Doğubayazıt v0": yürüyerek İshak Paşa Sarayı'na çıkmak. Şu an yalnız iskelet var (analitik test yüzeyi, kapsül oyuncu); paketler sırayla gerçek parçaları yazıyor.
+- **3B açık dünya** (`/dunya/`): Gerçek yükselti verisinden gelen arazide, üçüncü şahıs kamerayla yürünen bir dünya. İlk dilim "Doğubayazıt v0": yürüyerek İshak Paşa Sarayı'na çıkmak. Çekirdek, ışık ve atmosfer (P1) yazıldı: [web/dunya/src/cekirdek/README.md](web/dunya/src/cekirdek/README.md). Arazi, oyuncu ve içerik henüz iskelet (analitik test yüzeyi, kapsül oyuncu); paketler sırayla gerçek parçaları yazıyor.
 
 Mimari, kararlar ve nedenleri: [MIMARI.md](MIMARI.md). Nasıl katkı verilir, kim neye dokunur: [KATKI.md](KATKI.md). Görsel kararlar: [TASARIM.md](TASARIM.md).
 
@@ -14,7 +14,7 @@ Gerekli: Node.js 24 veya üstü. Görüntü ve senaryo araçları için kurulu M
 ```
 npm ci              # bağımlılıklar (postinstall three'den statik/basis/ kopyalar)
 npm run dev         # geliştirme sunucusu (Vite; adresi konsola yazar)
-npm run build       # dist/ (dört sayfa)
+npm run build       # dist/ (üç sayfa: 2B, 3B dünya, model önizleme)
 npm start           # dist/'i sunar: http://localhost:3000  (önce npm run build)
 ```
 
@@ -31,6 +31,10 @@ Geliştirirken işe yarayan adresler:
 | `/dunya/?test&veri=ornek` | 3B: test kipi; `<html data-durum>` ve `window.__agriTest` açılır |
 | `/dunya/?veri=ornek&kalite=dusuk` | 3B: kalite kademesi (`dusuk`, `orta`, `yuksek`) |
 | `/dunya/?veri=ornek&kamera=ust` | 3B: bölgenin test kamerasından sabit bakış |
+| `/dunya/?veri=ornek&derinlik=log` | 3B: derinlik kipi (`ters-f32` varsayılan, `log`, `standart`) |
+| `/dunya/?veri=ornek&ton=agx` | 3B: ton eşleme karşılaştırması (`aces` varsayılan, `agx`, `notr`) |
+| `/test/gorsel.html` | Işık ve atmosfer denemesi: analitik yüzeyde saraydan uzak dağa bakış (yalnız `npm run dev`) |
+| `/test/renderer.html` | WebGL / WebGPU çizici ölçümü (yalnız `npm run dev`) |
 | `/dunya/` | 3B: gerçek veri (`statik/dunya/v1/`); veri üretilmeden açılmaz, hata iletisi `?veri=ornek`'i önerir |
 
 Bütün URL parametreleri: MIMARI.md §6.9.
@@ -48,7 +52,9 @@ Bütün URL parametreleri: MIMARI.md §6.9.
 | `npm run sentetik` | analitik yüzeyden sentetik karolar | saplama (P4) |
 | `npm run arazi`, `npm run denetle:arazi` | yükseklik verisi | saplama (P2) |
 | `npm run yuzey`, `npm run denetle:yuzey` | renk, örtü, doku, gök | saplama (P3) |
-| `npm run olcum` | kare süresi ve bütçe ölçümü | saplama (P1) |
+| `npm run olcum -- --kademe orta --sure 30` | betikli yürüyüşte CPU/GPU kare süresi, çağrı, üçgen, inen bayt; `araclar/dogrula/butce.json`'ı aşarsa 1 ile çıkar | çalışıyor |
+| `npm run boyut` | derlenmiş 3B sayfanın JS'i (gzip), Rapier ayrı; 300 KB'ı aşarsa, Rapier ilk yüklemeye girerse ya da bir parça 500 kB'ı aşarsa 1 | çalışıyor |
+| `npm run senaryo -- cekirdek` | derinlik testi, duraklatma, kalite seçimi, bağlam kaybı, veri yok iletisi, güneş yönü (fiziksel gök ve sentetik HDRI), doku dizisi, 2B farkı (platformun tabanıyla; Linux'ta `--gpu yazilim`) | çalışıyor |
 | `npm run model:yer-tutucu` | UAL mankeninden geçici oyuncu | saplama (P5) |
 | `npm run model:sikistir`, `npm run model:denetle`, `npm run bulut` | bulut modelleri | saplama (P7) |
 
@@ -61,13 +67,13 @@ web/                      Vite kökü
   index.html, css/, js/, fonts/   2B prototip (değişmez)
   dunya/                  3B dünya: index.html, dunya.css, src/ (modüller, MIMARI.md §6)
   deneme/model.html       model önizleme (P7)
-  test/renderer.html      çizici ölçümü (P1)
+  test/                   çizici ölçümü ve ışık denemesi (P1; yalnız geliştirme sunucusunda)
 ortak/                    tarayıcıda ve Node'da çalışan saf TypeScript: veri sözleşmesi, ızgara, UTM, .karo biçimi, atıflar
 statik/                   olduğu gibi kopyalanan dosyalar: veri/harita.json, lisanslar/OFL.txt; üretilen dünya verisi (git dışı)
 araclar/                  Node araçları: veri boru hatları, doğrulama (dogrula/), 2B harita üretimi
   veri/                   elle yazılan veri: agri-ham.json, bolgeler.json, saray-olculer.json
   _arastirma/             araştırmadan kurtarılan betikler ve görüntüler (salt referans)
-.github/workflows/        bulut iş akışları (karakter, saray; elle tetiklenir)
+.github/workflows/        dogrula.yml (main'e push, PR, elle: tip, test, derleme); karakter, saray (elle)
 server.js                 dist/'i sunan statik sunucu; /api bugün 404 (backend sonra)
 ```
 

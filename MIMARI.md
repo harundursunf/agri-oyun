@@ -104,14 +104,15 @@ c:\agrioyun                          origin: harundursunf/agri-oyun (gizli, main
 ├─ web/                              Vite kökü (eski public/, git mv ile; geçmiş korunur)
 │  ├─ index.html, css/, js/, fonts/  2B prototip: DEĞİŞMEZ
 │  ├─ deneme/model.html (+ model.ts) [S0 saplama→P7] model önizleme
-│  ├─ test/renderer.html (+ .ts)     [S0 saplama→P1] WebGL/WebGPU karşılaştırma ölçümü
+│  ├─ test/renderer.html (+ .ts)     [P1] WebGL/WebGPU karşılaştırma ölçümü (yalnız geliştirme sunucusunda)
+│  ├─ test/gorsel.html (+ .ts)       [P1] ışık ve atmosfer denemesi, analitik yüzey (yalnız geliştirme sunucusunda)
 │  └─ dunya/
 │     ├─ index.html, dunya.css       [S0 saplama→P1]
 │     └─ src/
 │        ├─ ana.ts                   [S0 saplama→P1] modülleri bağlar, kare döngüsü
 │        ├─ cekirdek/arayuzler.ts    [S0] çalışma zamanı sözleşmesi (§6.4)
 │        ├─ cekirdek/kayanOrijin.ts  [S0]
-│        ├─ cekirdek/*               [S0 saplama→P1] dongu, kalite, kareButcesi, testKancasi, adres; [P1] guc, derinlik
+│        ├─ cekirdek/*               [S0 saplama→P1] dongu, kalite, kareButcesi, testKancasi, adres; [P1] guc, derinlik, olcumYuruyusu, istatistik, README.md (P1 belgesi)
 │        ├─ varlik/  gorsel/  ses/   [S0 saplama→P1]
 │        ├─ arazi/                   [S0 saplama→P4]
 │        ├─ fizik/ oyuncu/ kamera/ girdi/   [S0 saplama→P5]
@@ -119,7 +120,7 @@ c:\agrioyun                          origin: harundursunf/agri-oyun (gizli, main
 ├─ statik/                           Vite publicDir; dosya adları hash'lenmez
 │  ├─ veri/harita.json               2B (web/veri'den taşınır, git'te)
 │  ├─ lisanslar/OFL.txt              (taşınır; Vite referanssız dosyayı dist'e kopyalamaz)
-│  ├─ basis/                         git dışı; postinstall three'den kopyalar [P1]
+│  ├─ basis/                         git dışı; postinstall three'den kopyalar [P1]. r187'de KTX2Loader dönüştürücüyü kendisi paketletiyor (assets/, hash'li); 3B dünya bunu kullanır, bu kopya yalnız yolu elle veren sayfalar için
 │  ├─ model/                         git'te: yer-tutucu.* [P5]; oyuncu.*, saray.*, deneme/* [P7]
 │  └─ dunya/                         git dışı, üretilir
 │     ├─ sentetik/                   [P4] npm run sentetik (analitik yüzeyden)
@@ -142,8 +143,10 @@ c:\agrioyun                          origin: harundursunf/agri-oyun (gizli, main
 │  ├─ kopyala-basis.ts               [S0→P1]
 │  ├─ yollar.ts                      [S0→P1] araçların ortak yolları; önbellek kökü AGRI_ONBELLEK ortam değişkeninden
 │  ├─ dogrula/goruntu.ts, senaryo.ts, tipler.ts, tarayici.ts   [S0→P1]
-│  ├─ dogrula/olcum.ts, karsilastir.ts, boyut.ts, butce.json   [P1] (S0: olcum saplaması, karsilastir ilk sürümü)
-│  ├─ dogrula/taban/*.png            [S0] taşımadan önce alınmış 2B görüntüleri (git'te)
+│  ├─ dogrula/olcum.ts, karsilastir.ts, boyut.ts, butce.json   [P1]
+│  ├─ dogrula/senaryolar/cekirdek.ts [P1]
+│  ├─ dogrula/taban/*.png            [S0] taşımadan önce alınmış 2B görüntüleri (git'te; Windows)
+│  ├─ dogrula/taban/linux/*.png, taban.ts   [P1] Linux/SwiftShader tabanı (CI, uzak koşu) ve platforma göre seçim
 │  ├─ dogrula/senaryolar/<paket>.ts  [ilgili paket]
 │  ├─ _arastirma/                    [S0] geçici klasörden kurtarılan araştırma betikleri, salt referans
 │  └─ onbellek/                      ham indirmeler (git dışı; zaten var)
@@ -224,7 +227,8 @@ Hepsi `npm view` ile doğrulandı ve tam numarayla sabitlenir (`^` yok).
 - `build.outDir`: `resolve(import.meta.dirname, 'dist')`, `emptyOutDir: true`, `target: 'es2022'`
 - `worker.format: 'es'`
 - `server.proxy: { '/api': 'http://localhost:3000' }`
-- **Çok sayfa:** `input` en üst düzeyde (Vite 8.4.2; araştırmada çalıştı). Dört sayfa: `harita: web/index.html`, `dunya: web/dunya/index.html`, `model: web/deneme/model.html`, `renderer: web/test/renderer.html`. Yollar `resolve(import.meta.dirname, ...)` ile mutlak verilir.
+- **Çok sayfa:** `input` en üst düzeyde (Vite 8.4.2; araştırmada çalıştı). Derlenen üç sayfa: `harita: web/index.html`, `dunya: web/dunya/index.html`, `model: web/deneme/model.html`. Yollar `resolve(import.meta.dirname, ...)` ile mutlak verilir. `web/test/*.html` yalnız geliştirme sunucusunda açılır: `three/webgpu` aynı derlemeye girince ortak three.core parçası WebGPU'nun kullandıklarıyla şişiyor (dunya'nın ilk yüklemesi 58,8 → 102,6 KB gz [ölçüldü]) (P1).
+- **Parçalar** (`build.rolldownOptions.output.codeSplitting.groups`, P1): `rapier` (@dimforge, yalnız dinamik), `three-core`, `three` (three.module); öncelik sırasıyla. Hiçbir oyun parçası 500 kB'ı aşmaz; Rapier'in wasm'ı JS'e gömülü olduğu için onun parçası (4,3 MB) bilinen istisnadır: `build.chunkSizeWarningLimit` yalnız onun için 4.600 kB. Bütçe, Rapier dışı parçaların 500 kB sınırı ve Rapier'in ilk yüklemeye girmemesi `araclar/dogrula/boyut.ts`'te denetlenir (bozulursa çıkış 1).
 - **İşçi:** `new Worker(new URL('./isci.ts', import.meta.url), { type: 'module' })`.
 
 **`package.json`:**
@@ -238,13 +242,13 @@ Hepsi `npm view` ile doğrulandı ve tam numarayla sabitlenir (`^` yok).
 | `build` | `vite build` |
 | `start` | `node server.js` |
 | `tip` | `tsc -p tsconfig.json && tsc -p tsconfig.node.json` |
-| `test` | `node --test "ortak/**/*.test.ts" "araclar/**/*.test.ts" "web/dunya/**/*.test.ts"` |
+| `test` | `node --test "ortak/**/*.test.ts" "araclar/*.test.ts" "araclar/!(onbellek|_arastirma)/**/*.test.ts" "web/dunya/**/*.test.ts"`. `araclar/onbellek/**` (indirilmiş, güvenilmez veri) ve `araclar/_arastirma/**` çalıştırılmaz [P1] |
 | `postinstall` | `node araclar/kopyala-basis.ts` |
 | `harita` | `node araclar/harita-uret.mjs` |
 | `arazi`, `denetle:arazi` | `node araclar/arazi/uret.ts`, `node araclar/arazi/denetle.ts` |
 | `yuzey`, `denetle:yuzey` | `node araclar/yuzey/uret.ts`, `node araclar/yuzey/denetle.ts` |
 | `sentetik` | `node araclar/sentetik.ts` |
-| `goruntu`, `senaryo`, `olcum` | `node araclar/dogrula/{goruntu,senaryo,olcum}.ts` |
+| `goruntu`, `senaryo`, `olcum`, `boyut` | `node araclar/dogrula/{goruntu,senaryo,olcum,boyut}.ts` (`boyut` P1 ekledi) |
 | `model:yer-tutucu` | `node araclar/model/ual-yer-tutucu.ts` |
 | `model:sikistir`, `model:denetle` | `node araclar/model/{sikistir,denetle}.ts` |
 | `bulut` | `node araclar/bulut.mjs` |
@@ -338,7 +342,9 @@ near 0,2–0,3 m, far 70 km ise oran 3,5 × 10⁵ olur. Bu makinede varsayılan 
 
 **Varsayılan:** EXT_clip_control varsa `ters-f32`, yoksa `log`. Seçilen kip ölçüm çıktısına yazılır.
 
-Float derinlik hedefinin three r187'de ters Z ile çalıştığı **[doğrulanmadı]**; P1'in derinlik testi bunu doğrular (§11).
+Float derinlik hedefinin three r187'de ters Z ile çalıştığı P1'in derinlik testiyle doğrulandı **[ölçüldü]**: 25 km'de 20 m aralıklı iki düzlemde öndekinin rengi `ters-f32` ve `log`'da piksellerin %100'ünde, `standart`'ta (near 0,5 m) %0'ında görünüyor (`npm run senaryo -- cekirdek`).
+
+**Çizim hattı (P1):** Float renk hedefi varsa üç kip de sahneyi HalfFloat bir hedefe (orta ve yüksekte 4 örnek MSAA) çizer; çıkış geçişi ton eşleme + sRGB + titreşim uygular. three sisi ton eşlemeden sonra uyguladığı için ekrana doğrudan çizimde sis rengi ekran uzayında kalıyordu; hedefe çizimde sis ve ışık aynı doğrusal HDR uzayında karışır, görünüm kipten bağımsızdır. Ekran tuvali bu durumda derinliksiz ve MSAA'sız açılır. Float renk hedefi yoksa sahne ekrana doğrudan çizilir ve kip `log` olur.
 
 ### 4.6 "Küçültülmüş Ağrı": üç seçenek
 
@@ -879,10 +885,14 @@ export interface TestKancasi {
 
 ### 6.6 Görsel (P1)
 
-- **HDRI:** Arka plan ve PMREM ortam ışığı olarak kullanılır. `scene.backgroundRotation` ve `environmentRotation` ile HDRI'nin güneşi istenen azimuta döndürülür; öğle için ızgara azimutu 180,55°.
-- **SunLight:** Yönü HDRI güneşiyle aynı. Gölge orta kademede 2 × 1024², yüksekte 2 × 2048². Düşükte karakterin altında koyu bir leke.
-- **Sis:** `FogExp2`, rengi HDRI ufkundan alınır; yoğunluğu kademenin görüş mesafesinden hesaplanır.
-- **Ton eşleme:** AgX ya da Neutral; ikisi görsel kıyasla seçilir.
+Ayrıntı ve ölçümler: `web/dunya/src/cekirdek/README.md`.
+
+- **HDRI (`veri=v1`):** P3'ün `gok/gok.json` + `qwantani_noon_puresky` HDRI'si; arka plan ve PMREM ortam ışığı. HDRI "unclipped" yayımlandığı için güneş/gök oranı fotoğraftan ölçülür: en parlak pikselden güneş yönü; 3°'lik diskteki fazlalık güneşin aydınlığına aktarılır ve piksel çevre halkasının düzeyine indirilir (güneş ortam ışığında iki kez sayılmaz, SunLight olarak gelir). Ufkun altı Lambert zeminle değiştirilir. `scene.backgroundRotation` ve `environmentRotation` HDRI'nin güneşini öğle azimutuna (ızgarada 180,55°) döndürür; yükseklik HDRI'nin kendisi (bu HDRI'de 49,7° [ölçüldü]; Ağrı'da yaz öğlesi 72° [hesap]). `gok.json`'ın biçimi sözleşmede yok; dosya adı hoşgörülü aranır.
+- **Fiziksel gök (HDRI yokken: `ornek`, `sentetik`):** parlaklık dağılımı CIE standart açık gök tip 12 (CIE S 011/E:2003), düzeyler IES gün ışığı modeli (açık gök; doğrudan dik ≈ 104 klx, gökten yatay ≈ 16 klx [hesap]), renk sisle aynı sabitli tek saçılımlı atmosfer (Nishita vd. 1993; Bruneton ve Neyret 2008). Güneş 15 Temmuz öğlesinde sarayın enleminde: 72,0° [hesap, Cooper 1969].
+- **SunLight:** Yönü gökteki güneşle aynı (`gunesTesti`, `senaryo cekirdek`'te her koşuda: fiziksel gökte 0,27°, güneşi bilinen sentetik HDRI'de 0,03° [ölçüldü, uzak, SwiftShader]; sınır 0,5°. HDRI işlemesi ayrıca `gorsel/hdri.test.ts`'te). Gölge orta kademede 2 × 1024², yüksekte 2 × 2048², 150/300 m'ye kadar [tahmin]; düşükte karakterin altında koyu bir leke (P5).
+- **Atmosfer:** `FogExp2` yerine yüksekliğe bağlı Beer–Lambert sönümü: Rayleigh (kanala bağlı, ölçek yüksekliği 8 km) + aerosol (1,2 km), sabitler Bruneton ve Neyret (2008). Aerosol düzeyi kademenin görüşünden Koschmieder bağıntısıyla seçilir (ovada yatay görüş = `gorusM`); görüşün %85'inden sonra çizim sınırı örtülür. Sis rengi ufuk gökyüzünün parlaklığı. three'nin sis parçacıkları (`ShaderChunk.fog_*`) değiştirildiği için arazi malzemesi dahil her standart malzeme aynı sisi kullanır. Neden: `FogExp2` yükseklikten bağımsız; 25 km'deki 5.000 m'lik zirve de eteği kadar puslanırdı.
+- **Pozlama:** gelen ışık ölçümü: güneşteki yatay %18 gri kart orta griye düşer (π / E_yatay).
+- **Ton eşleme:** ACES Filmic (varsayılan) ya da `?ton=agx|notr`. Üçü aynı sahnede karşılaştırıldı: AgX soluk ve düşük karşıtlıklı, Neutral zemini koyulaştırıyor (kullanıcının "ACES ya da AgX" isteği, 2026-12-10).
 - **Kaçınılanlar:** Hazır bloom, lens parlaması, renk boyaması yok. Renk veriden gelir (TASARIM.md).
 
 ### 6.7 Fizik, oyuncu, kamera, girdi (P5)
@@ -960,8 +970,10 @@ export interface TestKancasi {
 | `?kamera=<ad>` | `testKameralari`'ndan sabit bakış |
 | `?kalite=dusuk\|orta\|yuksek` | kademe seçimi |
 | `?derinlik=ters-f32\|log\|standart` | derinlik kipi |
-| `?olcum=<yol>` | `olcumYolu` boyunca betikli yürüyüş |
-| `?catlak` | test kipinde arka plan saf magenta, sis kapalı |
+| `?olcum` | `olcumYolu` boyunca betikli yürüyüş: ilk noktaya ışınlanır, hızlı koşar, takılırsa sıradaki noktaya ışınlanır (P1) |
+| `?catlak` | test kipinde arka plan saf magenta, sis ve ton eşleme kapalı |
+| `?ton=aces\|agx\|notr` | ton eşleme karşılaştırması (P1) |
+| `?hdri=<site yolu>` | geliştirme: belirli bir `.hdr` ile gök (P1) |
 | `?sifirla` | `agri-dunya-1`'i siler |
 
 Hazır olma sözleşmesi: `data-durum="hazir"`, ilk görünür halkanın yüklendiği, `arazi.bosta()` sonucunun doğru olduğu ve 3 karenin çizildiği an atanır. Sayfa başlığı kullanılmaz, çünkü kullanıcıya görünür.
@@ -973,7 +985,7 @@ Hazır olma sözleşmesi: `data-durum="hazir"`, ilk görünür halkanın yüklen
 - **`powerPreference`:** düşük kademede `'default'`, yüksekte `'high-performance'`.
 - **Bağlam kaybı:** `webglcontextlost` olunca konum kaydedilir ve sayfa güvenle yeniden yüklenir. Mobilde jetsam ve bağlam kaybı riski var.
 - **Kademe seçimi:** `?kalite=` > kayıtlı seçim (`agri-ayarlar-1`) > sezgi. Sezgi: `pointer: coarse` ya da `deviceMemory ≤ 4` ise düşük, değilse orta. İlk 10 s'deki ölçüme göre düzeltilir.
-- **Dinamik çözünürlük:** Son 5 s'de kare süresinin 95. yüzdeliği bütçeyi aşarsa önce piksel oranı adım adım 0,6'ya kadar düşer, sonra kademe düşer.
+- **Dinamik çözünürlük:** Son 5 s'de kare süresinin 95. yüzdeliği bütçeyi aşarsa önce piksel oranı adım adım 0,6'ya kadar düşer, sonra kademe düşer. Kare süresi GPU'nunkidir: zaman sorgusu varsa GPU kare süresi (bütçe etkin kare aralığının %80'i [tahmin]), yoksa gerçek kare aralığı (RAF). CPU kare süresi karar vermez; darboğaz CPU ise çözünürlük değişmez, kademe düşürme önerilir (P1, `cekirdek/kalite.ts`).
 
 ---
 
@@ -1169,12 +1181,13 @@ Tavanlar **gölge geçişleri dahil** toplamdır. Ölçü `renderer.info.render.
 - **Bekleme:** `html[data-durum="hazir"]` beklenir. Tek bir konsol hatası ya da `pageerror` çıkış kodunu 1 yapar.
 - **GPU:**
   - Yerelde gerçek iGPU.
-  - CI'da `--use-angle=swiftshader --enable-unsafe-swiftshader`. Ubuntu'da **[doğrulanmadı]**; önce `continue-on-error` ile çalışır.
+  - CI'da `--use-angle=swiftshader --enable-unsafe-swiftshader` (`--gpu yazilim`). Ubuntu'da (ubuntu-latest, Edge 158) uzak koşularda çalıştı [ölçüldü, 2026-12-10, `araclar/uzak.mjs`]; yazılımla çizilen 3B görüntü yereldekiyle piksel piksel aynı. GPU'suz sunucuda kare süresi ölçümü anlamsızdır (yalnız bilgi amaçlı).
   - WebGPU denemesi: `--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`. `--use-angle=swiftshader` ile birlikte verilmez.
 - **Senaryolar:** `npm run senaryo -- <paket> [--veri sentetik|v1] [--kademe …] [--yavaslat 4]`. Paketin kendi `senaryolar/<paket>.ts` dosyası, `window.__agriTest` üzerinden sahneyi sürer.
 - **2B gerilemesi:**
   - Taşımadan önce eski `server.js` ile şu adreslerin görüntüsü alınır: `/?atla`, `/?atla&ilce=dogubayazit`, `/?atla&ilce=dogubayazit&sahne=ishak-pasa-sarayi` → `araclar/dogrula/taban/`.
   - Sonraki her değişiklikte piksel farkı **0** olmalı (sharp ile karşılaştırılır): `npm run senaryo -- 2b`.
+  - Yazı tipi taraması platforma bağlı: aynı kod Linux/SwiftShader'da Windows tabanından ≈ 400 bin piksel farklı. Bu yüzden Linux'un ayrı tabanı var: `araclar/dogrula/taban/linux/` (S0 koduyla, ubuntu-latest + Edge 158 + `--gpu yazilim`, P1). `araclar/dogrula/taban.ts` platforma göre seçer ve 2B'yi tabanın alındığı koşulda (yeni tarayıcı; Windows GPU, Linux SwiftShader) karşılaştırır; `senaryo cekirdek` bunu kullanır. Ölçüt: Windows'ta tam 0 (asıl kabul). Linux'ta 0 ya da yalnız tarama gürültüsü (en büyük kanal farkı ≤ 2 düzey ve ≤ %0,5 piksel): sahne sayfası kimi makine ve oturumlarda tek satırda (y = 701) ±1–2 düzey farklı taranıyor, 1.236 piksel [ölçüldü, uzak koşular; 2B dosyalarına dokunulamaz]. Ölçütü geçemeyen sayfa yeni tarayıcıda en çok 3 kez yeniden alınır (soğuk Vite sunucusunda atla'nın üst döşeme satırı ±14 düzeyle farklı taranabiliyor [ölçüldü]). ubuntu-latest'in Edge'i ya da yazı tipleri değişirse Linux tabanı S0 koduyla yeniden alınır.
   - Araç sayfaya CSS geçişlerini ve animasyonlarını kapatan bir `<style>` ekler. Geçişler açıkken Edge 2B yazılarını kimi çalıştırmada ~0,2 px kaymış tarıyordu; aynı eski sunucuyla taze sayfaların yaklaşık yarısında 715 piksel fark çıktı [ölçüldü]. Taban görüntüleri bu kipte, taşımadan önceki kodla (commit 0950cbc, eski `server.js`) alındı; kipte 3 sayfanın her biri 5/5 çalıştırmada birebir aynı.
 - **Mobil vekili:** CDP `Emulation.setCPUThrottlingRate({ rate: 4 })`. Gerçek telefonla ölçüm ayrıca yapılır (`npm run dev:ag` ve Chrome uzaktan hata ayıklama).
 
@@ -1205,8 +1218,9 @@ Tavanlar **gölge geçişleri dahil** toplamdır. Ölçü `renderer.info.render.
 
 ### 10.5 CI (`dogrula.yml`)
 
-- **Ne zaman:** `main`'e push, PR ve elle tetikleme. `paths-ignore: ['**.md']`.
-- **Adımlar:** `npm ci` → `npm run tip` → `npm test` → `npm run sentetik` → `npm run build`. Ekran görüntüsü SwiftShader ile isteğe bağlı.
+- **Ne zaman:** `main`'e push, PR ve elle tetikleme. `paths-ignore: ['**.md']`. Aynı dalda yeni koşu eskisini iptal eder.
+- **Adımlar:** `npm ci` → `npm run tip` → `npm test` → `npm run sentetik` → `npm run build` → `node araclar/dogrula/boyut.ts`. Tarayıcı adımları push ve PR'da çalışmaz (dakika); yalnız elle tetiklenince girdiyle: `goruntu` (SwiftShader görüntüsü, `continue-on-error`) ve `senaryo` (`senaryo cekirdek --gpu yazilim`, 2B Linux tabanıyla).
+- `workflow_dispatch` ancak dosya `main`'deyken görünür; ilk koşu bütünleştirmeden sonra.
 - **Süre:** ≈ 3 dk [tahmin].
 - Gerçek veri CI'a girmez.
 
@@ -1323,7 +1337,7 @@ Metinler `ortak/atiflar.ts`'te birebir durur. Künye ekranı bunları ve modelle
 | 1 | Saray ölçüleri eksik ve çelişkili: minare, kubbe ve kat yükseklikleri yok; 115 × 50 ≠ 7.600 m²; avlu ölçüsü çelişiyor | v0 açıkça "taslak"; ölçüler `durum` alanlı; Akok 1961'e erişim (§15-4) |
 | 2 | Copernicus bir DSM: kasabadaki binalar arazide kabarıklık olarak duruyor; S2 rengiyle birlikte tuhaf görünebilir | Saray platformu düzeltiliyor; kasaba kabarıklığı ölçülüp raporlanıyor; açma işlemi sonraki dilimde |
 | 3 | Görüntü ile fizik arasında sapma (köşegen, satır yönü) | `HUCRE_KOSEGENI` sözleşmede; ışın testi < 1 cm |
-| 4 | Float derinlik hedefi + ters Z, three r187'de denenmedi; çıkış geçişi her kareye maliyet ekler | P1'in derinlik testi; yedek kip `log`; maliyet ölçülür |
+| 4 | Float derinlik hedefi + ters Z, three r187'de denenmedi; çıkış geçişi her kareye maliyet ekler | Çözüldü: P1'in derinlik testi geçti; GPU kare süresi iskelet sahnesinde `ters-f32` 3,2 ms, `standart` 3,1 ms (p50) [ölçüldü]; yedek kip `log` |
 | 5 | Ağrı Dağı'nın saraydan ya da başlangıç noktasından görünüp görünmediği doğrulanmadı | P4 ufuk açısını raporlar; gerekirse başlangıç değişir |
 | 6 | KTX2 aracı bu makinede yok; WebP GPU'da 4–8 kat fazla yer tutuyor | KTX2 CI'da üretilir; telefonda düşük kademe 512/256 dokular |
 | 7 | S2 bant sırası ve ölçeği gözlemden çıkarıldı; görüntü 2021 tarihli; dağda kar ve dikiş izleri var | Görsel kalibrasyon; dağ rengi düzeltmesi; kar kuralı |
@@ -1433,6 +1447,11 @@ Her kararın yanında önerilen varsayılan var. Hiçbiri S0'ı bekletmez.
 - **Rapier:** init 103 ms; 64² yükseklik alanı ekleme 1,16 ms, 256² 2,98 ms; KCC + adım 0,122 ms/kare; wasm 1,18 MB gz / 0,85 MB br; compat paketi 1,64 MB gz / 1,20 MB br.
 - **Skinning ve uzaklık** (orijine göre piksel farkı): 5 km %0,37; 20 km %1,85; 75 km %6,96; 150 km %12,56.
 - **miro.glb sıkıştırması:** 19,85 MB → 2,18 MB (OPAQUE/MASK + meshopt + WebP 1024); 9 çizim çağrısı.
+- **P1 ölçümleri (2026-12-10, başsız Edge 158, 1280 × 720):** kare süreleri bu makinede (Vega iGPU) tek seferlik ölçüldü, bağımsız doğrulanmadı: GPU'suz uzak sunucuda (SwiftShader) kare süresi anlamsız (orada GPU p50 ≈ 1.050 ms). Bütünleştirmede yerelde GPU ile yinelenecek.
+  - `test/renderer.html`, render() başına CPU: WebGLRenderer N=100/500/1000 → 0,34/1,65/3,62 ms; WebGPURenderer (WebGPU arka ucu) → 1,55/4,24/7,63 ms.
+  - Derinlik kipleri (iskelet sahnesi, orta): CPU p50 1,3/1,3/1,0 ms, GPU p50 3,2/3,4/3,1 ms (`ters-f32`/`log`/`standart`).
+  - `npm run olcum -- --veri ornek --kademe orta --sure 30` (iskelet sahnesi): CPU p50 0,7–1,0 ms, p95 1,3–2,2 ms; GPU p50 2,2 ms; 8 çağrı (gölge dahil).
+  - JS: dunya 227,3 KB gz Rapier hariç (ilk 165,2 + ertelenen 62,0); Rapier parçası 1.643 KB gz.
 
 ### A.5 Karakter boru hattı
 

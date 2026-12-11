@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ağrı · ışık ve atmosfer denemesi</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1b19; }
+    #tuval { display: block; width: 100vw; height: 100vh; }
+    #not { position: fixed; left: 12px; bottom: 10px; margin: 0; font: 12px/1.4 system-ui, sans-serif; color: #ece7df; background: #1c1b19; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+  <!-- P1: gorsel/ modülünün (gök, güneş, gölge, atmosfer, ton eşleme) büyük ölçekli denemesi. Arazi analitik
+       yüzeydir (ortak/test/analitik-arazi.ts), gerçek veri DEĞİL. ?azimut=36.3&egim=3&kalite=orta&ton=aces&hdri=… -->
+  <canvas id="tuval"></canvas>
+  <p id="not">Analitik deneme yüzeyi (gerçek arazi değil): saraydan Ağrı Dağı yönüne</p>
+  <script type="module" src="./gorsel.ts"></script>
+</body>
+</html>

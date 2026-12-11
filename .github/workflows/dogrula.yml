@@ -1,0 +1,76 @@
+# P1. Tip, birim testi, sentetik veri ve derleme denetimi (MIMARI.md §10.5).
+# Depo gizli: Actions ayda 2.000 dakika (MIMARI.md Ek A.5). Dakika az harcansın diye:
+#   - yalnız main'e push, PR ve elle tetiklenir; yalnız .md değişikliğinde çalışmaz,
+#   - aynı dalda yeni koşu eskisini iptal eder,
+#   - gerçek veri (statik/dunya/v1) CI'a girmez,
+#   - tarayıcı adımları (SwiftShader görüntüsü, senaryo cekirdek) push ve PR'da çalışmaz; yalnız elle
+#     tetiklenince ve girdiyle seçilirse: gh workflow run dogrula.yml -f goruntu=true -f senaryo=true
+# Yerelde aynı sıra: npm ci && npm run tip && npm test && npm run sentetik && npm run build && node araclar/dogrula/boyut.ts
+name: dogrula
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      goruntu:
+        description: 'SwiftShader ekran görüntüsü (isteğe bağlı, en çok 4 dk; başarısızlığı işi düşürmez)'
+        type: boolean
+        default: false
+      senaryo:
+        description: 'npm run senaryo -- cekirdek --gpu yazilim (2B Linux tabanıyla; ≈ 5 dk)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dogrula-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dogrula:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Bağımlılıklar
+        run: npm ci
+      - name: Tip denetimi
+        run: npm run tip
+      - name: Birim testleri
+        run: npm test
+      - name: Sentetik veri
+        run: npm run sentetik
+      - name: Derleme
+        run: npm run build
+      - name: JS bütçesi (dunya ≤ 300 KB gz, Rapier hariç ve yalnız dinamik; parça ≤ 500 kB)
+        run: node araclar/dogrula/boyut.ts
+      # SwiftShader bayrakları (MIMARI.md §10.2): uzak koşularda denendi (araclar/uzak.mjs, --gpu yazilim).
+      - name: Ekran görüntüsü (SwiftShader, isteğe bağlı)
+        if: github.event_name == 'workflow_dispatch' && inputs.goruntu
+        continue-on-error: true
+        timeout-minutes: 4
+        run: npm run goruntu -- --sayfa "dunya/?test&veri=ornek&kalite=dusuk" --gpu yazilim --cikti ciktilar/ci/dunya.png
+      - name: Senaryo cekirdek (SwiftShader, isteğe bağlı)
+        if: github.event_name == 'workflow_dispatch' && inputs.senaryo
+        timeout-minutes: 8
+        run: npm run senaryo -- cekirdek --gpu yazilim
+      - name: Tarayıcı çıktıları
+        if: always() && github.event_name == 'workflow_dispatch' && (inputs.goruntu || inputs.senaryo)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dogrula-ciktilar
+          path: |
+            ciktilar/ci/
+            ciktilar/senaryo/
+          retention-days: 3
+          if-no-files-found: ignore

@@ -1,5 +1,8 @@
-// postinstall: three'nin KTX2 (Basis) dönüştürücüsünü statik/basis/ altına kopyalar (git dışı).
-// KTX2Loader.setTranscoderPath('basis/') bu klasörü kullanır. S0 → P1.
+// postinstall: three'nin KTX2 (Basis) dönüştürücüsünü statik/basis/ altına kopyalar (git dışı). S0 → P1.
+// Not (P1, three r187): KTX2Loader dönüştürücüyü kendisi new URL(…, import.meta.url) ile gösteriyor; Vite onu
+// hash'li adla assets/'e paketliyor ve 3B dünya (web/dunya/src/varlik/) yol VERMEDEN onu kullanıyor. Bu kopya
+// yalnız setTranscoderPath('…/basis/') ile yolu elle veren sayfalar için durur; bütünleştirmede kimse
+// kullanmıyorsa kaldırılabilir (MIMARI.md §3).
 //   node araclar/kopyala-basis.ts
 
 import fs from 'node:fs';
