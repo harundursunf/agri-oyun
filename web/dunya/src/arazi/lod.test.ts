@@ -180,3 +180,19 @@ test('LOD: bir kaba kardeş hazır değilken oyuncunun altındaki hazır ince d�
     assert.ok(korunan.has(sayiAnahtari(INCE_Z, x, y)), `zorunlu 10/${x}/${y} ne çiziliyor ne tutuluyor`);
   }
 });
+
+test('LOD: oyuncunun zorunlu zincirinin kardeşleri, görünmeseler ve uzak olsalar da önyüklenir', () => {
+  const M = ORNEK_BOLGE.orijin;
+  const e = M.e, n = M.n;
+  const zb = zorunluBolge(e, n);
+  // Hiçbir şey görünmüyor (kamera boşluğa bakıyor), önyükleme yarıçapı yok; yalnız z ≤ 9 hazır
+  const sec = lodSec({ ...ayar(3, (z) => z <= 6, e, n, () => false), yakin: null }, e, n, M.h + 2, bosSecim());
+  const istenen = new Set(sec.iste.map((i) => sayiAnahtari(i.z, i.x, i.y)));
+  // z=7 atasının üç kardeşi de istenmeli
+  const ax = zb.x0 >> 3, ay = zb.y0 >> 3;
+  for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) {
+    const kx = (ax & ~1) + (((ax & 1) + dx) & 1), ky = (ay & ~1) + (((ay & 1) + dy) & 1);
+    if (kx === ax && ky === ay) continue;
+    assert.ok(istenen.has(sayiAnahtari(7, kx, ky)), `7/${kx}/${ky} istenmedi`);
+  }
+});

@@ -146,7 +146,9 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
     }
   };
 
-  const dolas = (z: number, x: number, y: number, ust: Readonly<Sinir>): void => {
+  // ustZorunlu: ebeveyn oyuncunun zorunlu zincirinde. Bu zincirin kardeşleri uzaklıktan bağımsız önyüklenir:
+  // kamera onlara dönünce hazır olmazlarsa ebeveyn (kaba) oyuncunun üstüne çizilirdi.
+  const dolas = (z: number, x: number, y: number, ust: Readonly<Sinir>, ustZorunlu = false): void => {
     const k = IZGARA.kokBoyut / 2 ** z;
     const e0 = IZGARA.kokE + x * k;
     const n0 = IZGARA.kokN + y * k;
@@ -154,7 +156,7 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
     a.sinir(z, x, y, ust, s);
     const zorunlu = zorunluyuKeser(a.zorunlu, z, x, y);
     const gorunur = a.gorunur === null || a.gorunur(e0, n0, e0 + k, n0 + k, s.hMin, s.hMax);
-    const yakin = !gorunur && !zorunlu && (a.yakin?.(e0, n0, e0 + k, n0 + k) ?? false);
+    const yakin = !gorunur && !zorunlu && (ustZorunlu || (a.yakin?.(e0, n0, e0 + k, n0 + k) ?? false));
     if (!gorunur && !zorunlu && !yakin) return;
     const d = kutuUzakligi(ke, kn, kh, e0, n0, e0 + k, n0 + k, s.hMin, s.hMax);
     // Zorunlu bölgedeki işler önce; sonra kameraya yakın olan; görünmeyen önyüklemeler en son
@@ -174,7 +176,7 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
         const cn0 = IZGARA.kokN + cy * ck;
         const czor = zorunluyuKeser(a.zorunlu, cz, cx, cy);
         const cgor = a.gorunur === null || a.gorunur(ce0, cn0, ce0 + ck, cn0 + ck, cs.hMin, cs.hMax);
-        const cyakin = !cgor && !czor && (a.yakin?.(ce0, cn0, ce0 + ck, cn0 + ck) ?? false);
+        const cyakin = !cgor && !czor && (zorunlu || (a.yakin?.(ce0, cn0, ce0 + ck, cn0 + ck) ?? false));
         if (!cgor && !czor && !cyakin) continue;
         if (!a.hazir(cz, cx, cy)) {
           hepsiHazir = false;
@@ -195,7 +197,7 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
       if (hepsiHazir) {
         // Sınır nesneleri seviye başına tek; çocuğa inerken bu düğümünkü kopyalanır
         const kopya: Sinir = { hMin: s.hMin, hMax: s.hMax };
-        for (let c = 0; c < 4; c++) dolas(cz, x * 2 + (c & 1), y * 2 + (c >> 1), kopya);
+        for (let c = 0; c < 4; c++) dolas(cz, x * 2 + (c & 1), y * 2 + (c >> 1), kopya, zorunlu);
         return;
       }
     }
