@@ -287,7 +287,7 @@ async function renkAdimi(k: Kaynaklar, wc: DosyaGirdisi, dem: DosyaGirdisi[], ku
   const analizKutu = { eMin: IZGARA.kokE + b.ufukKutusu.xMin * kn3, nMin: IZGARA.kokN + b.ufukKutusu.yMin * kn3, eMax: IZGARA.kokE + (b.ufukKutusu.xMax + 1) * kn3, nMax: IZGARA.kokN + (b.ufukKutusu.yMax + 1) * kn3 };
   const analizGeo = utmKutusuCografi(analizKutu.eMin, analizKutu.nMin, analizKutu.eMax, analizKutu.nMax);
   const { tablo: dag, izgara: dagIzgara } = await dagIzgarasiKur(kesisenler(s2.girdiler, analizGeo).map((g) => g.raster), wc.raster, dem.map((d) => d.raster), analizKutu, esikKutu, kural);
-  gunluk('dağ düzeltmesi:', { doymaEsigi: dag.doymaEsigi, maviEsigi: dag.maviEsigi, temizEsigi: dag.temizEsigi, karUcu: dag.karUcu, istatistik: dag.istatistik }, `tepe bellek ${tepeBellekMB()} MB`);
+  gunluk('dağ düzeltmesi:', { doymaEsigi: dag.doymaEsigi, maviEsigi: dag.maviEsigi, temizEsigi: dag.temizEsigi, maviOranEsigi: dag.maviOranEsigi, karUcu: dag.karUcu, istatistik: dag.istatistik }, `tepe bellek ${tepeBellekMB()} MB`);
 
   const seviyeler: RenkSeviyesi[] = [
     { z: 3, katsayi: 0, altOrnek: 3, kapsam: 'ufuk kutusu (bolgeler.json ufukKutusu)', karolar: aralikKarolari(3, b.ufukKutusu.xMin, b.ufukKutusu.xMax, b.ufukKutusu.yMin, b.ufukKutusu.yMax) },

@@ -14,8 +14,8 @@ test('kar oranı: kar, karışım, parlak kaya, gri kaya', () => {
   assert.ok(Math.abs(f(karisim(0.1)) - 0.1) < 1e-9);
   // gölgedeki kar (yarı parlaklık) hâlâ belirgin
   assert.ok(f(KAR.map((v) => v * 0.5)) > 0.3);
-  // %30 daha parlak kaya ve aynı parlaklıkta gri kaya kar sayılmaz (fA = 0,04 altında ya da çok yakın)
-  assert.ok(f(KAYA.map((v) => v * 1.3)) < 0.06);
+  // %30 daha parlak kaya (renk kayması yok) ve aynı parlaklıkta gri kaya kar sayılmaz (fA altında)
+  assert.ok(f(KAYA.map((v) => v * 1.3)) < DAG_AYAR.fA);
   assert.ok(f([1200, 1150, 1100]) < DAG_AYAR.fA);
   // koyu kaya negatif
   assert.ok(f(KAYA.map((v) => v * 0.7)) < 0);

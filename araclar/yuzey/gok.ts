@@ -8,10 +8,11 @@
 //
 // Güneşsiz sürüm: güneş diski, çevresindeki parlama ve lens ışınları (güneşten açısal uzaklığı θ_maske'den küçük
 // pikseller) silinir ve çevredeki gökten itme-çekmeyle (suzgec.ts itCek) doldurulur. θ_maske halka istatistiğiyle
-// seçilir: güneşten 0,5°'lik halkalarda en büyük / medyan parlaklık oranı 1,5'in altına inip bir daha çıkmadığı
-// açı + 1° (en az 2°, en çok 15°: daha uzaktaki yüksek oranlar güneşten değil buluttan gelir); maske kenarında 3°'lik
-// yumuşak geçiş (dolgu ile özgün arasında). Doğrudan güneş ışığını sahnedeki SunLight verir; güneşsiz sürüm hem arka plan hem
-// ortam ışığı (IBL) için kullanılırsa güneş iki kez sayılmaz ve gökte ikinci bir güneş görünmez.
+// seçilir: taban = güneşten 15–20° halkasının medyan parlaklığı; 0,5°'lik halkalardan en büyük parlaklığı tabanın
+// 2 katını aşan son halka + 1° (en az 2°, en çok 15°). Böylece disk, parlama halesi ve lens ışınları birlikte silinir;
+// 15°'den uzaktaki parlak pikseller güneşten değil buluttandır. Maske kenarında 3°'lik yumuşak geçiş (dolgu ile özgün
+// arasında). Doğrudan güneş ışığını sahnedeki SunLight verir; güneşsiz sürüm hem arka plan hem ortam ışığı (IBL) için
+// kullanılırsa güneş iki kez sayılmaz ve gökte ikinci bir güneş görünmez.
 //
 // Çerçeve: eşdikdörtgen görüntü, x sağa, y aşağı; u = (x + 0,5) / W, v = (y + 0,5) / H.
 //   yükseklik = 90° − v · 180°
@@ -201,27 +202,32 @@ function gunesUzakligi(g: Readonly<HdrGoruntusu>, gunes: readonly number[]): Flo
   return a;
 }
 
-export const GUNES_MASKESI = { halkaDerece: 0.5, oran: 1.5, payDerece: 1, enAzDerece: 2, enCokDerece: 15, gecisDerece: 3 } as const;
+export const GUNES_MASKESI = { halkaDerece: 0.5, oran: 2, payDerece: 1, enAzDerece: 2, enCokDerece: 15, gecisDerece: 3, tabanDerece: [15, 20] } as const;
 
-/** θ_maske (gok.ts başındaki tanım): halka başına en büyük/medyan parlaklık oranı */
-export function gunesMaskesiAcisi(g: Readonly<HdrGoruntusu>, gunes: readonly number[]): { aciDerece: number; halkalar: number[] } {
+/** θ_maske (gok.ts başındaki tanım): halka başına en büyük parlaklık / taban */
+export function gunesMaskesiAcisi(g: Readonly<HdrGoruntusu>, gunes: readonly number[]): { aciDerece: number; halkalar: number[]; taban: number } {
   const a = gunesUzakligi(g, gunes);
   const M = GUNES_MASKESI;
   const n = Math.ceil(M.enCokDerece / M.halkaDerece);
-  const halka: number[][] = Array.from({ length: n }, () => []);
+  const enBuyuk = new Float64Array(n);
+  const sayi = new Uint32Array(n);
+  const tabanL: number[] = [];
   for (let i = 0; i < a.length; i++) {
+    const L = parlaklik(g.veri[i * 3], g.veri[i * 3 + 1], g.veri[i * 3 + 2]);
     const k = Math.floor(a[i] / M.halkaDerece);
-    if (k < n) halka[k].push(parlaklik(g.veri[i * 3], g.veri[i * 3 + 1], g.veri[i * 3 + 2]));
+    if (k < n) {
+      if (L > enBuyuk[k]) enBuyuk[k] = L;
+      sayi[k]++;
+    } else if (a[i] >= M.tabanDerece[0] && a[i] < M.tabanDerece[1]) tabanL.push(L);
   }
-  const oranlar = halka.map((l) => {
-    if (l.length < 3) return Infinity; // diskin içi (çok az piksel): maskede
-    l.sort((x, y) => x - y);
-    return l[l.length - 1] / Math.max(1e-9, l[Math.floor(l.length / 2)]);
-  });
+  tabanL.sort((x, y) => x - y);
+  const taban = tabanL.length ? tabanL[Math.floor(tabanL.length / 2)] : 0;
+  // çok az pikselli halkalar (diskin içi) maskede sayılır
+  const oranlar = Array.from(enBuyuk, (m, k) => (sayi[k] < 3 ? Infinity : m / Math.max(1e-9, taban)));
   let son = -1;
   for (let k = 0; k < n; k++) if (oranlar[k] >= M.oran) son = k;
   const aci = Math.min(M.enCokDerece, Math.max(M.enAzDerece, (son + 1) * M.halkaDerece + M.payDerece));
-  return { aciDerece: aci, halkalar: oranlar.map((o) => (Number.isFinite(o) ? Math.round(o * 100) / 100 : -1)) };
+  return { aciDerece: aci, halkalar: oranlar.map((o) => (Number.isFinite(o) ? Math.round(o * 100) / 100 : -1)), taban: Math.round(taban * 1000) / 1000 };
 }
 
 /**
@@ -371,7 +377,8 @@ export async function gokUret(k: Kaynaklar) {
       dosyalar: gunessiz,
       maskeAciDerece: maske.aciDerece,
       halkaOranlari: maske.halkalar,
-      tanim: 'güneşten açısal uzaklığı maskeAciDerece\'den küçük pikseller silinip çevredeki gökten itme-çekmeyle doldurulur (araclar/yuzey/gok.ts); maske açısı: 0,5°\'lik halkalarda en büyük/medyan parlaklık oranının son kez 1,5\'i aştığı halka + 1° (2–15°); kenarda 3°\'lik yumuşak geçiş',
+      taban: maske.taban,
+      tanim: 'güneşten açısal uzaklığı maskeAciDerece\'den küçük pikseller silinip çevredeki gökten itme-çekmeyle doldurulur (araclar/yuzey/gok.ts); maske açısı: taban = güneşten 15–20° halkasının medyan parlaklığı; 0,5°\'lik halkalarda en büyük parlaklığın tabanın 2 katını son kez aştığı halka + 1° (2–15°); kenarda 3°\'lik yumuşak geçiş',
       kullanim: 'Öneri (karar P1\'de): arka plan ve ortam ışığı (PMREM) için güneşsiz sürüm, doğrudan ışık için SunLight (hedef yönde). Böylece güneş iki kez sayılmaz, HDRI\'deki lens ışınları görünmez; gökte güneş diski isteniyorsa SunLight yönünde ayrıca çizilir. Özgün (güneşli) dosya arka planda kullanılırsa güneşi 74,5°\'de, SunLight\'ın Temmuz öğlesi yönüne 2,4° yakın (azimut backgroundRotation ile).',
     },
     gunes: {

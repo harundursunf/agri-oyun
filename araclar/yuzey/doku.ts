@@ -8,8 +8,8 @@
 //   sığsın diye. 2k ve 1k kendi asıllarından, 512 1k aslından küçültülür. Normal ve ARM verisi renk değil veridir:
 //   ICC profili yok sayılır, renk altörneklemesi yapılmaz (4:4:4).
 // - Koyu iz temizleme (yalnız KOYU_IZ.katmanlar; snow_02'de diff ve nor'da 2 m'de bir tekrarlanacak koyu kıvrık izler
-//   var): diff parlaklığının dikişsiz (sarmal) kapanışı (en büyük sonra en küçük süzgeç, yarıçap W·yaricapOran) ile
-//   farkı esik'i aşan pikseller iz sayılır; tek tük kar tanesi açmayla (en küçük sonra en büyük süzgeç) atılır, maske
+//   var): diff parlaklığı kar tanesi dokusunu bastırmak için dikişsiz (sarmal) Gauss'la (σ = W·onSigmaOran) yumuşatılır;
+//   bunun sarmal kapanışı (en büyük sonra en küçük süzgeç, yarıçap W·yaricapOran) ile farkı esik'i aşan pikseller iz sayılır; tek tük kar tanesi açmayla (en küçük sonra en büyük süzgeç) atılır, maske
 //   izin nor'daki kabartısını da kapsayacak kadar genişletilir; diff, nor ve arm'da maskeli pikseller
 //   çevreden itme-çekmeyle doldurulur (nor yeniden birim yapılır). Kenara değen izde dolgu yalnız iç komşulardan gelir.
 // - doku.json: katman başına ölçü (m), kaynak URL, asıl dosyaların ve çıktıların sha256'sı, lisans, diff'in doğrusal
@@ -52,7 +52,7 @@ export const KODLAMA = {
 } as const;
 
 /** Koyu iz temizleme ayarları [seçim]: izler 2k'de ≈ 10–20 piksel genişliğinde (doku-pano gözlemi) */
-export const KOYU_IZ = { katmanlar: ['kar'], yaricapOran: 12 / 2048, esik: 0.12, acmaOran: 2 / 2048, genisletOran: 20 / 2048 } as const;
+export const KOYU_IZ = { katmanlar: ['kar'], onSigmaOran: 3 / 2048, yaricapOran: 16 / 2048, esik: 0.05, acmaOran: 2 / 2048, genisletOran: 20 / 2048 } as const;
 
 interface ApiDosyasi { url: string; md5: string; size: number }
 type ApiDosyalari = Record<string, Record<string, Record<string, ApiDosyasi>>>;
@@ -102,14 +102,41 @@ function sarmalSuzgec(d: Float32Array, w: number, h: number, r: number, enBuyuk:
   return c;
 }
 
+/** Sarmal (dikişsiz) Gauss bulanıklığı */
+function sarmalGauss(d: Float32Array, w: number, h: number, sigma: number): Float32Array {
+  const r = Math.ceil(3 * sigma);
+  const c = new Float64Array(2 * r + 1);
+  let t = 0;
+  for (let i = -r; i <= r; i++) t += c[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma));
+  for (let i = 0; i < c.length; i++) c[i] /= t;
+  const ara = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let k = -r; k <= r; k++) v += c[k + r] * d[y * w + (((x + k) % w) + w) % w];
+      ara[y * w + x] = v;
+    }
+  }
+  const o = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let k = -r; k <= r; k++) v += c[k + r] * ara[((((y + k) % h) + h) % h) * w + x];
+      o[y * w + x] = v;
+    }
+  }
+  return o;
+}
+
 /** Diff'teki koyu izlerin maskesi (1 = iz) ve iz oranı */
 export function koyuIzMaskesi(rgb: Uint8Array, w: number, h: number): { maske: Float32Array; oran: number } {
   const L = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) L[i] = (0.2126 * rgb[i * 3] + 0.7152 * rgb[i * 3 + 1] + 0.0722 * rgb[i * 3 + 2]) / 255;
+  const Ly = sarmalGauss(L, w, h, Math.max(0.5, KOYU_IZ.onSigmaOran * w));
   const r = Math.max(1, Math.round(KOYU_IZ.yaricapOran * w));
-  const kapanis = sarmalSuzgec(sarmalSuzgec(L, w, h, r, true), w, h, r, false);
+  const kapanis = sarmalSuzgec(sarmalSuzgec(Ly, w, h, r, true), w, h, r, false);
   const m0 = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) m0[i] = kapanis[i] - L[i] > KOYU_IZ.esik ? 1 : 0;
+  for (let i = 0; i < w * h; i++) m0[i] = kapanis[i] - Ly[i] > KOYU_IZ.esik ? 1 : 0;
   const ra = Math.max(1, Math.round(KOYU_IZ.acmaOran * w));
   const maske = sarmalSuzgec(sarmalSuzgec(m0, w, h, ra, false), w, h, ra + Math.max(1, Math.round(KOYU_IZ.genisletOran * w)), true);
   let say = 0;
