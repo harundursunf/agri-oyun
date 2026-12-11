@@ -36,8 +36,8 @@ def egik_duvar_ekle(g, p0, p1, derinlik, z0, z1, m_ust='tas_cephe', m_alt='tas_k
     """p0=(x0,y0) -> p1=(x1,y1) doğrultusunda derinlik m kalınlıklı eğik duvar + pencereler kurar."""
     dx, dy = p1[0] - p0[0], p1[1] - p0[1]
     L = math.hypot(dx, dy)
-    ux, uy = dx / L, dy / L          # duvar boyunca birim vektör
-    nx, ny = -uy, ux                 # içeriye (kuzey/iç) bakan birim normal
+    ux, uy = dx / L, dy / L          # duvar boyunca birim vektör (doğudan batıya)
+    nx, ny = uy, -ux                 # içeriye (kuzey-batıya / avluya) bakan birim normal
 
     # Çekirdek duvar prizması (alt koyu beden + üst krem/oker duvar)
     def prizma(m, za, zb, col=(0.45, 0.38, 0.34, 1.0)):
@@ -49,38 +49,49 @@ def egik_duvar_ekle(g, p0, p1, derinlik, z0, z1, m_ust='tas_cephe', m_alt='tas_k
         B0 = (p1[0], p1[1], zb)
         B1 = (p1[0] + nx * derinlik, p1[1] + ny * derinlik, zb)
         A1 = (p0[0] + nx * derinlik, p0[1] + ny * derinlik, zb)
-        g.dortgen(m, a0, b0, B0, A0, 1.6, col=col)   # dış yüz
-        g.dortgen(m, b1, a1, A1, B1, 1.6, col=col)   # iç yüz
+        g.dortgen(m, b0, a0, A0, B0, 1.6, col=col)   # dış yüz (-nx, -ny yönüne bakar)
+        g.dortgen(m, a1, b1, B1, A1, 1.6, col=col)   # iç yüz (+nx, +ny yönüne bakar)
         g.dortgen(m, A0, B0, B1, A1, 1.6, col=col)   # üst yüz
-        g.dortgen(m, a1, a0, A0, A1, 1.6, col=col)   # baş kapak
-        g.dortgen(m, b0, b1, B1, B0, 1.6, col=col)   # son kapak
+        g.dortgen(m, a0, a1, A1, A0, 1.6, col=col)   # baş kapak
+        g.dortgen(m, b1, b0, B0, B1, 1.6, col=col)   # son kapak
 
     prizma(m_alt, z0, z_koyu_ust, col=(0.75, 0.70, 0.65, 1.0))
     prizma(m_ust, z_koyu_ust, z1, col=(0.95, 0.90, 0.85, 1.0))
 
-    # Dış yüzeye hafif blok ton farkı panelleri (taş sırası hissi, düşük üçgen maliyeti)
+    # Dış yüzeye taş sırası blokları (bloklu_duvar_yan ile aynı dil)
     rng = random.Random(seed)
-    n_seg = max(6, int(L / 2.2))
-    ds = L / n_seg
-    for i in range(n_seg):
-        s0, s1 = i * ds + 0.02, (i + 1) * ds - 0.02
-        q0x, q0y = p0[0] + ux * s0 - nx * 0.02, p0[1] + uy * s0 - ny * 0.02
-        q1x, q1y = p0[0] + ux * s1 - nx * 0.02, p0[1] + uy * s1 - ny * 0.02
-        for z_a, z_b in ((z_koyu_ust + 0.02, 0.5 * (z_koyu_ust + z1) - 0.02),
-                         (0.5 * (z_koyu_ust + z1) + 0.02, z1 - 0.02)):
+    sira_h = 0.42
+    n_sira = max(1, int((z1 - z_koyu_ust) / sira_h))
+    dz = (z1 - z_koyu_ust) / n_sira
+    for r in range(n_sira):
+        za = z_koyu_ust + r * dz + 0.008
+        zb = z_koyu_ust + (r + 1) * dz - 0.008
+        s = 0.0
+        if r % 2 == 1:
+            s_ilk = min(L, 0.55)
+            q0x, q0y = p0[0] - nx * 0.02, p0[1] - ny * 0.02
+            q1x, q1y = p0[0] + ux * s_ilk - nx * 0.02, p0[1] + uy * s_ilk - ny * 0.02
             baz = rng.uniform(0.84, 1.08)
             col = (min(1.0, baz * 1.03), min(1.0, baz * 0.92), min(1.0, baz * 0.84), 1.0)
-            g.dortgen(m_ust, (q0x, q0y, z_a), (q1x, q1y, z_a), (q1x, q1y, z_b), (q0x, q0y, z_b), 1.5, col=col)
+            g.dortgen(m_ust, (q1x, q1y, za), (q0x, q0y, za), (q0x, q0y, zb), (q1x, q1y, zb), 1.5, col=col)
+            s = s_ilk + 0.015
+        while s < L - 0.15:
+            bw = min(rng.uniform(0.95, 1.65), L - s)
+            q0x, q0y = p0[0] + ux * s - nx * 0.02, p0[1] + uy * s - ny * 0.02
+            q1x, q1y = p0[0] + ux * (s + bw) - nx * 0.02, p0[1] + uy * (s + bw) - ny * 0.02
+            baz = rng.uniform(0.82, 1.10)
+            col = (min(1.0, baz * 1.03), min(1.0, baz * 0.92), min(1.0, baz * 0.84), 1.0)
+            g.dortgen(m_ust, (q1x, q1y, za), (q0x, q0y, za), (q0x, q0y, zb), (q1x, q1y, zb), 1.5, col=col)
+            s += bw + 0.015
 
-    # Pencereler: (s_merkez, w, z_alt, h)
+    # Pencereler: (s_merkez, w, z_alt, h) -> dış yüzde (-nx, -ny)
     if pencereler:
         for s_m, pw, pz0, ph in pencereler:
             sa, sb = s_m - pw * 0.5, s_m + pw * 0.5
-            ax, ay = p0[0] + ux * sa - nx * 0.04, p0[1] + uy * sa - ny * 0.04
-            bx, by = p0[0] + ux * sb - nx * 0.04, p0[1] + uy * sb - ny * 0.04
-            # Koyu pencere oyuğu + taş çerçeve
-            g.dortgen('tas_golge', (ax, ay, pz0), (bx, by, pz0), (bx, by, pz0 + ph), (ax, ay, pz0 + ph),
-                      1.0, col=(0.18, 0.16, 0.15, 1.0))
+            ax, ay = p0[0] + ux * sa - nx * 0.045, p0[1] + uy * sa - ny * 0.045
+            bx, by = p0[0] + ux * sb - nx * 0.045, p0[1] + uy * sb - ny * 0.045
+            g.dortgen('tas_golge', (bx, by, pz0), (ax, ay, pz0), (ax, ay, pz0 + ph), (bx, by, pz0 + ph),
+                      1.0, col=(0.14, 0.12, 0.11, 1.0))
 
 
 def pencere_dizi_y(g, y_yuz, x0, x1, z_alt, h, w, merkezler, yon_sgn=-1.0):
@@ -134,9 +145,9 @@ def guney_cephe_kur():
     bloklu_duvar_yan(g, 'tas_cephe', -39.21, -81.81, -67.72, 3.20, Z_DEPOLAR_UST, yon_sgn=-1.0, sira_h=0.41, seed=623)
     pencere_dizi_y(g, -39.21, -81.85, -67.68, 5.15, 1.15, 0.85, [-79.2, -76.2, -73.2, -70.2], yon_sgn=-1.0)
 
-    # Batı dönüşü (x = -81,85, y: -39,21 .. -16,62, ilk ~8 m derinlik x: -81,85 .. -73,85)
-    g.kutu('tas_koyu_set', (-81.85, -39.21, -9.50), (-73.85, -16.62, 3.20), 1.3, col=(0.75, 0.70, 0.65, 1.0))
-    g.kutu('tas_cephe', (-81.85, -39.21, 3.20), (-73.85, -16.62, Z_DEPOLAR_UST), 1.8, col=(0.45, 0.38, 0.34, 1.0))
+    # Batı dönüşü (x = -81,85, y: -31,21 .. -16,62, ilk ~8 m derinlik; GB uçla Z-fighting önlenir)
+    g.kutu('tas_koyu_set', (-81.85, -31.21, -9.50), (-73.85, -16.62, 3.20), 1.3, col=(0.75, 0.70, 0.65, 1.0))
+    g.kutu('tas_cephe', (-81.85, -31.21, 3.20), (-73.85, -16.62, Z_DEPOLAR_UST), 1.8, col=(0.45, 0.38, 0.34, 1.0))
     for ym in (-35.5, -31.5, -27.5, -23.5):
         g.dortgen('tas_golge', (-81.89, ym - 0.42, 5.15), (-81.89, ym + 0.42, 5.15),
                   (-81.89, ym + 0.42, 6.30), (-81.89, ym - 0.42, 6.30), 1.0, col=(0.18, 0.16, 0.15, 1.0))
@@ -155,10 +166,10 @@ def guney_cephe_kur():
     koruma_catisi_ekle(g, -122.5, -82.5, -16.20, -8.80, Z_HAREM_UST, Z_HAREM_UST + 1.55, dogu_alnlk=True)
 
     # ─── 5. Render Bağlamı (GLB'ye GİRMEZ: doğu meydan + güney yamaç zemini) ───
-    baglam.dortgen('zemin_dis', (-36.0, -45.0, 0.22), (45.0, -45.0, 0.22),
-                   (45.0, 35.0, 0.22), (-36.0, 35.0, 0.22), 3.0)
-    baglam.dortgen('zemin_dis', (-140.0, -60.0, -9.50), (-36.0, -60.0, -1.50),
-                   (-36.0, -20.0, -0.50), (-140.0, -15.0, -8.50), 3.0)
+    baglam.dortgen('zemin_dis', (-36.0, -110.0, 0.22), (65.0, -110.0, 0.22),
+                   (65.0, 35.0, 0.22), (-36.0, 35.0, 0.22), 3.0)
+    baglam.dortgen('zemin_dis', (-145.0, -110.0, -9.50), (-36.0, -110.0, -1.50),
+                   (-36.0, -15.0, -0.50), (-145.0, -15.0, -8.50), 3.0)
 
     # ─── 6. Çarpışma Kutuları (carp_*, 8 adet ≤ 10) ───
     carp = [
