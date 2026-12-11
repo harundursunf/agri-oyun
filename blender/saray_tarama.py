@@ -380,19 +380,19 @@ def blender_calistir():
 
     import numpy as np
     arr = np.array(img_d.pixels[:], dtype=np.float32).reshape(4096, 4096, 4)
-    # 1024x1024 üzerinde hızlı kar maskesi ve komşu difüzyonu (inpainting)
-    small = arr[::4, ::4, :3].copy()
-    L = 0.2126 * small[:, :, 0] + 0.7152 * small[:, :, 1] + 0.0722 * small[:, :, 2]
-    mx = np.maximum(np.maximum(small[:, :, 0], small[:, :, 1]), small[:, :, 2])
-    mn = np.minimum(np.minimum(small[:, :, 0], small[:, :, 1]), small[:, :, 2])
+    # 512x512 üzerinde hızlı sRGB kar maskesi ve komşu difüzyonu (inpainting)
+    small = arr[::8, ::8, :3].copy()
+    srgb_s = np.power(np.clip(small, 0.0, 1.0), 1.0 / 2.2)
+    L = 0.2126 * srgb_s[:, :, 0] + 0.7152 * srgb_s[:, :, 1] + 0.0722 * srgb_s[:, :, 2]
+    mx = np.maximum(np.maximum(srgb_s[:, :, 0], srgb_s[:, :, 1]), srgb_s[:, :, 2])
+    mn = np.minimum(np.minimum(srgb_s[:, :, 0], srgb_s[:, :, 1]), srgb_s[:, :, 2])
     sat = np.where(mx > 1e-4, (mx - mn) / np.maximum(mx, 1e-4), 0.0)
-    kar_mask_s = (L > 0.75) & (sat < 0.14)
+    kar_mask_s = (L > 0.58) & (sat < 0.22) & (srgb_s[:, :, 2] >= srgb_s[:, :, 0] * 0.94)
     kar_yuzde = float(np.mean(kar_mask_s) * 100.0)
-    yaz(f'Kar maskesi (L>0.75, sat<0.14): %{kar_yuzde:.2f}')
+    yaz(f'Kar maskesi (sRGB L>0.58, sat<0.22, B>=0.94R): %{kar_yuzde:.2f}')
 
-    # Öncesi/sonrası küçük doku önizlemesi kaydet
-    oncesi = bpy.data.images.new('kar_oncesi', 1024, 1024)
-    o_rgba = np.ones((1024, 1024, 4), dtype=np.float32)
+    oncesi = bpy.data.images.new('kar_oncesi', 512, 512)
+    o_rgba = np.ones((512, 512, 4), dtype=np.float32)
     o_rgba[:, :, :3] = small
     oncesi.pixels.foreach_set(o_rgba.ravel())
     oncesi.filepath_raw = os.path.join(GORSEL, 'kar_doku_oncesi.png')
@@ -401,10 +401,9 @@ def blender_calistir():
 
     dolgu = small.copy()
     bilinen = ~kar_mask_s
-    for _ in range(48):
+    for _ in range(160):
         if np.all(bilinen):
             break
-        # 4-komşudan bilinen pikselleri yay
         acc = np.zeros_like(dolgu)
         w = np.zeros(kar_mask_s.shape, dtype=np.float32)
         for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
@@ -415,13 +414,14 @@ def blender_calistir():
         guncelle = (~bilinen) & (w > 0)
         dolgu[guncelle] = acc[guncelle] / w[guncelle, None]
         bilinen[guncelle] = True
-    # Kar bölgelerini komşu taş/çatı ortalamasıyla yumuşat
-    for _ in range(8):
+    # Kalan çok geniş kar adaları varsa ortam taş ortalamasıyla doldur
+    dolgu[~bilinen] = np.array([0.34, 0.24, 0.16], dtype=np.float32)
+    for _ in range(10):
         avg = (np.roll(dolgu, 1, 0) + np.roll(dolgu, -1, 0) + np.roll(dolgu, 1, 1) + np.roll(dolgu, -1, 1)) * 0.25
         dolgu[kar_mask_s] = avg[kar_mask_s]
 
-    sonrasi = bpy.data.images.new('kar_sonrasi', 1024, 1024)
-    s_rgba = np.ones((1024, 1024, 4), dtype=np.float32)
+    sonrasi = bpy.data.images.new('kar_sonrasi', 512, 512)
+    s_rgba = np.ones((512, 512, 4), dtype=np.float32)
     s_rgba[:, :, :3] = dolgu
     sonrasi.pixels.foreach_set(s_rgba.ravel())
     sonrasi.filepath_raw = os.path.join(GORSEL, 'kar_doku_sonrasi.png')
@@ -429,12 +429,13 @@ def blender_calistir():
     sonrasi.save()
 
     # 4096x4096 tam dokuya uygula
-    L4 = 0.2126 * arr[:, :, 0] + 0.7152 * arr[:, :, 1] + 0.0722 * arr[:, :, 2]
-    mx4 = np.maximum(np.maximum(arr[:, :, 0], arr[:, :, 1]), arr[:, :, 2])
-    mn4 = np.minimum(np.minimum(arr[:, :, 0], arr[:, :, 1]), arr[:, :, 2])
+    srgb4 = np.power(np.clip(arr[:, :, :3], 0.0, 1.0), 1.0 / 2.2)
+    L4 = 0.2126 * srgb4[:, :, 0] + 0.7152 * srgb4[:, :, 1] + 0.0722 * srgb4[:, :, 2]
+    mx4 = np.maximum(np.maximum(srgb4[:, :, 0], srgb4[:, :, 1]), srgb4[:, :, 2])
+    mn4 = np.minimum(np.minimum(srgb4[:, :, 0], srgb4[:, :, 1]), srgb4[:, :, 2])
     sat4 = np.where(mx4 > 1e-4, (mx4 - mn4) / np.maximum(mx4, 1e-4), 0.0)
-    mask4 = (L4 > 0.75) & (sat4 < 0.14)
-    dolgu4 = np.repeat(np.repeat(dolgu, 4, axis=0), 4, axis=1)
+    mask4 = (L4 > 0.58) & (sat4 < 0.22) & (srgb4[:, :, 2] >= srgb4[:, :, 0] * 0.94)
+    dolgu4 = np.repeat(np.repeat(dolgu, 8, axis=0), 8, axis=1)
     arr[mask4, :3] = dolgu4[mask4]
     img_d.pixels.foreach_set(arr.ravel())
     img_d.filepath_raw = temiz_diff
@@ -517,7 +518,7 @@ def blender_calistir():
         'lisans': LISANS,
         'hizalama': hiz_bilgi,
         'olcu': olcu,
-        'kar_temizleme': {'olcut': 'L>0.75 ve sat<0.14', 'kar_yuzde': round(kar_yuzde, 2)},
+        'kar_temizleme': {'olcut': 'sRGB L>0.58, sat<0.22, B>=0.94R', 'kar_yuzde': round(kar_yuzde, 2)},
         'ucgen': olcu['kesilen_ucgen'] + 12 * len(carp),
         'glb_bayt': glb_boyut,
         'carp': [c[0] for c in carp],
