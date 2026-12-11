@@ -861,7 +861,12 @@ def blender_calistir():
     bg = wn.new('ShaderNodeBackground')
     bg.inputs['Strength'].default_value = 1.0
     sky = wn.new('ShaderNodeTexSky')
-    sky.sky_type = 'NISHITA'
+    for st in ('MULTIPLE_SCATTERING', 'SINGLE_SCATTERING', 'HOSEK_WILKIE', 'PREETHAM'):
+        try:
+            sky.sky_type = st
+            break
+        except TypeError:
+            continue
     sky.sun_elevation = math.radians(48.0)
     sky.sun_rotation = math.radians(-125.0)
     out = wn.new('ShaderNodeOutputWorld')
