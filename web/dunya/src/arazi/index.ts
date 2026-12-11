@@ -42,6 +42,11 @@ type CarpismaHedefi = Parameters<AraziSistemi['carpismaBagla']>[0];
  * yüksek 228; atalarla ≈ 4/3 katı ve pay [ölçüm + tahmin].
  */
 const YUVA = { dusuk: 224, orta: 288, yuksek: 384 } as const;
+/** Görüş konisi dışında da önyüklenen yarıçap (m) [tahmin: zorunlu 3×3 ince alanın ötesinde, kamera dönünce
+ *  orta mesafedeki arazinin kaba başlayıp incelmesini önlemek için; yuva bütçesi aşılırsa önce bunlar çıkar] */
+const ONYUKLEME_M = 1000;
+/** Yuvaların bu oranı doluysa önyükleme yapılmaz: görünen arazinin yeri hiç daralmasın */
+const ONYUKLEME_YUVA_ORANI = 0.7;
 /** İşçide aynı anda bekleyen istek üst sınırı (işçi başına) */
 const ISCI_KUYRUK = 8;
 const RENK_EN_DERIN_Z = 5;
@@ -717,6 +722,19 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
     };
   }
 
+  /** Önyükleme: kameraya yatayda ONYUKLEME_M’den yakın kutular, görüş konisi dışında da yüklenir (lod.ts yakin) */
+  function yakinlikKur(kamera: PerspectiveCamera): LodAyari['yakin'] {
+    if (yuvalar.length - bosYuvalar.length > yuvaSiniri * ONYUKLEME_YUVA_ORANI) return null;
+    const o = b.orijin.orijin;
+    const ke = o.e + kamera.position.x, kn = o.n - kamera.position.z;
+    const r2 = ONYUKLEME_M * ONYUKLEME_M;
+    return (e0, n0, e1, n1) => {
+      const dx = ke < e0 ? e0 - ke : ke > e1 ? ke - e1 : 0;
+      const dy = kn < n0 ? n0 - kn : kn > n1 ? kn - n1 : 0;
+      return dx * dx + dy * dy < r2;
+    };
+  }
+
   function cizimiUygula(): void {
     if (!orgu) return;
     const yeni = new Set<number>();
@@ -839,6 +857,7 @@ export function araziKur(b: DunyaBaglami): AraziSistemi {
       const kn = o.n - kamera.position.z;
       const kh = o.h + kamera.position.y;
       lodAyari.gorunur = gorunurlukKur(kamera);
+      lodAyari.yakin = yakinlikKur(kamera);
       lodAyari.zorunlu = zorunlu;
       lodSec(lodAyari, ke, kn, kh, secim);
       for (const s of secim.ciz) kullanildi(s);

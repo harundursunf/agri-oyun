@@ -136,3 +136,33 @@ test('LOD: görüş konisi dışı çizilmez ama zorunlu bölge kurulu tutulur (
   assert.ok(sonuc.orta > 0);
   void IZGARA;
 });
+
+test('LOD önyükleme: görüş dışındaki yakın kutular istenir ve tutulur ama çizilmez; istekleri görünenlerden sonra', () => {
+  const M = ORNEK_BOLGE.orijin;
+  const e = M.e, n = M.n;
+  // Görüş konisi: yalnız kameranın doğusu (e1 > e). Batısı görünmez.
+  const gorunur: LodAyari['gorunur'] = (e0, _n0, e1) => e1 > e;
+  const yakin: NonNullable<LodAyari['yakin']> = (e0, n0, e1, n1) => {
+    const dx = e < e0 ? e0 - e : e > e1 ? e - e1 : 0;
+    const dy = n < n0 ? n0 - n : n > n1 ? n - n1 : 0;
+    return dx * dx + dy * dy < 1000 * 1000;
+  };
+  // En ince seviye dışında her şey hazır: z=10 düğümleri istenir
+  const incesizHazir = (z: number) => z < INCE_Z;
+  const onyuklemesiz = lodSec(ayar(3, incesizHazir, e, n, gorunur), e, n, M.h + 2, bosSecim());
+  const onyuklemeli = lodSec({ ...ayar(3, incesizHazir, e, n, gorunur), yakin }, e, n, M.h + 2, bosSecim());
+  const bati = <T extends { x: number; z: number }>(l: T[]) => l.filter((i) => IZGARA.kokE + (i.x + 1) * kenar(i.z) <= e);
+  assert.ok(bati(onyuklemeli.iste).length > bati(onyuklemesiz.iste).length, 'batıdaki yakın kutular istenmeli');
+  const enKotuGorunen = Math.max(...onyuklemeli.iste.filter((i) => IZGARA.kokE + (i.x + 1) * kenar(i.z) > e).map((i) => i.oncelik));
+  for (const i of bati(onyuklemeli.iste)) {
+    if (zorunluyuKeser(zorunluBolge(e, n), i.z, i.x, i.y)) continue;
+    assert.ok(i.oncelik > enKotuGorunen, 'önyükleme istekleri görünenlerden sonra gelmeli');
+  }
+  // Hepsi hazırken: görünmeyen yakın düğümler çizilmez, tutulur
+  const hazir = lodSec({ ...ayar(3, () => true, e, n, gorunur), yakin }, e, n, M.h + 2, bosSecim());
+  for (const s of hazir.ciz) {
+    const a = coz(s);
+    if (zorunluyuKeser(zorunluBolge(e, n), a.z, a.x, a.y)) continue;
+    assert.ok(IZGARA.kokE + (a.x + 1) * kenar(a.z) > e, `${a.z}/${a.x}/${a.y} görünmediği hâlde çizildi`);
+  }
+});

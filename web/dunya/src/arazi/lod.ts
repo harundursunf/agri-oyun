@@ -54,8 +54,17 @@ export interface LodAyari {
   hazir(z: number, x: number, y: number): boolean;
   /** Kutu (UTM) görüş konisinde mi; null: her yön görünür */
   gorunur: ((e0: number, n0: number, e1: number, n1: number, hMin: number, hMax: number) => boolean) | null;
+  /**
+   * Görüş konisinde olmasa da yüklenip inceltilecek yakın kutu mu (önyükleme). Kamera dönünce yeni görünen
+   * yakın arazi kaba düğümle başlayıp sonra incelmesin ("yer oynuyor") diye. Bu düğümler çizilmez, yalnız
+   * tutulur; istekleri görünenlerden sonra gelir. Yoksa: yalnız görünenler.
+   */
+  yakin?: ((e0: number, n0: number, e1: number, n1: number) => boolean) | null;
   zorunlu: ZorunluBolge | null;
 }
+
+/** Görünmeyen önyükleme isteklerinin öncelik cezası (m): görünenlerin hepsinden sonra gelsinler */
+export const ONYUKLEME_CEZASI = 1e6;
 
 export interface LodIstegi { z: number; x: number; y: number; oncelik: number }
 
@@ -114,10 +123,11 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
     a.sinir(z, x, y, ust, s);
     const zorunlu = zorunluyuKeser(a.zorunlu, z, x, y);
     const gorunur = a.gorunur === null || a.gorunur(e0, n0, e0 + k, n0 + k, s.hMin, s.hMax);
-    if (!gorunur && !zorunlu) return;
+    const yakin = !gorunur && !zorunlu && (a.yakin?.(e0, n0, e0 + k, n0 + k) ?? false);
+    if (!gorunur && !zorunlu && !yakin) return;
     const d = kutuUzakligi(ke, kn, kh, e0, n0, e0 + k, n0 + k, s.hMin, s.hMax);
-    // Zorunlu bölgedeki işler önce; sonra kameraya yakın olan
-    const oncelik = zorunlu ? d - 1e9 : d;
+    // Zorunlu bölgedeki işler önce; sonra kameraya yakın olan; görünmeyen önyüklemeler en son
+    const oncelik = (zorunlu ? d - 1e9 : d) + (yakin ? ONYUKLEME_CEZASI : 0);
     const bol = z < INCE_Z && (zorunlu || (d < K * k && z < a.enDerinZ(z, x, y)));
     if (bol) {
       const cz = z + 1;
@@ -133,11 +143,12 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
         const cn0 = IZGARA.kokN + cy * ck;
         const czor = zorunluyuKeser(a.zorunlu, cz, cx, cy);
         const cgor = a.gorunur === null || a.gorunur(ce0, cn0, ce0 + ck, cn0 + ck, cs.hMin, cs.hMax);
-        if (!cgor && !czor) continue;
+        const cyakin = !cgor && !czor && (a.yakin?.(ce0, cn0, ce0 + ck, cn0 + ck) ?? false);
+        if (!cgor && !czor && !cyakin) continue;
         if (!a.hazir(cz, cx, cy)) {
           hepsiHazir = false;
           const cd = kutuUzakligi(ke, kn, kh, ce0, cn0, ce0 + ck, cn0 + ck, cs.hMin, cs.hMax);
-          iste(cz, cx, cy, czor ? cd - 1e9 : cd);
+          iste(cz, cx, cy, (czor ? cd - 1e9 : cd) + (cyakin ? ONYUKLEME_CEZASI : 0));
         } else {
           hazirCocuk |= 1 << c;
         }
