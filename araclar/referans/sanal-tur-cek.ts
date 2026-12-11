@@ -19,7 +19,17 @@ const tarayici = await tarayiciAc('yazilim');
 try {
   const ctx = await tarayici.newContext({ viewport: { width: 1600, height: 900 } });
   const p = await ctx.newPage();
+  p.on('console', (m) => console.log('konsol:', m.type(), m.text().slice(0, 200)));
+  p.on('pageerror', (h) => console.log('pageerror:', String(h).slice(0, 300)));
   await p.goto(ADRES, { waitUntil: 'load', timeout: 180_000 });
+  // Tanı: görüntüleyici nesnesi hangi kimlikle geldi
+  await bekle(20_000);
+  await p.screenshot({ path: path.join(CIKTI, '_tani.jpg'), type: 'jpeg', quality: 80 });
+  console.log('kimlikler:', await p.evaluate(() => [...document.querySelectorAll('[id]')].map((e) => e.id + ':' + e.tagName).join(' ')));
+  console.log('sahne sayısı:', await p.evaluate(() => {
+    const k = document.getElementById('krpanoSWFObject') as unknown as K | null;
+    try { return k && typeof k.get === 'function' ? String(k.get('scene.count')) : 'nesne yok'; } catch (h) { return 'hata ' + String(h); }
+  }));
   await p.waitForFunction(() => {
     const k = document.getElementById('krpanoSWFObject') as unknown as K | null;
     return !!k && typeof k.get === 'function' && Number(k.get('scene.count')) > 0;
