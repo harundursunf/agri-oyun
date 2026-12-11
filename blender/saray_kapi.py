@@ -182,15 +182,15 @@ def bloklu_duvar_on(g, m, x_yuz, y0, y1, z0, z1, sira_h=0.40, cikinti=0.022, see
                 w = y1 - y
             # Fotoğraftaki güçlü blok-blok ton farkı (turuncu-somon, açık krem/tuzlu, koyu isli)
             yama = rng.random()
-            if yama < 0.16:
+            if yama < 0.14:
                 # Koyu lekeli/isli taş
-                col = (rng.uniform(0.68, 0.78), rng.uniform(0.58, 0.68), rng.uniform(0.52, 0.62), 1.0)
-            elif yama < 0.38:
+                col = (rng.uniform(0.72, 0.82), rng.uniform(0.60, 0.70), rng.uniform(0.54, 0.64), 1.0)
+            elif yama < 0.42:
                 # Belirgin turuncu-somon taş
-                col = (rng.uniform(1.00, 1.08), rng.uniform(0.76, 0.86), rng.uniform(0.62, 0.72), 1.0)
-            elif yama > 0.80:
+                col = (rng.uniform(1.04, 1.14), rng.uniform(0.76, 0.86), rng.uniform(0.60, 0.70), 1.0)
+            elif yama > 0.78:
                 # Açık krem / tuzlanmalı onarım taşı
-                col = (rng.uniform(1.04, 1.12), rng.uniform(0.98, 1.06), rng.uniform(0.92, 1.00), 1.0)
+                col = (rng.uniform(1.06, 1.15), rng.uniform(0.98, 1.08), rng.uniform(0.90, 1.00), 1.0)
             else:
                 # Orta somon-kumtaşı
                 baz = rng.uniform(0.88, 1.02)
@@ -669,7 +669,7 @@ def cumle_kapisi_kur():
 # ───────────── CC0 Dokular & Yordamsal Bezeme + AO Haritası ─────────────
 
 POLYHAVEN_DOKULAR = {
-    'tas_krem': ('red_sandstone_wall', '#d2ab96', 0.93),
+    'tas_krem': ('red_sandstone_wall', '#e5b096', 0.93),
     'tas_bazalt': ('rock_wall_16', '#5e5f63', 0.90),
     'zemin_dis': ('cobblestone_floor_09', '#8c837a', 0.92),
     'ahsap_lamine': ('dark_wood', '#6e422a', 0.76),
@@ -847,7 +847,7 @@ def blender_calistir():
 
         # Doku kontrastını koruyarak renk tonuyla çarp (düz pastel olmasın, iri taneli kontrast kalsın)
         bc = nt.nodes.new('ShaderNodeBrightContrast')
-        bc.inputs['Bright'].default_value = 0.05 if ad == 'tas_krem' else 0.0
+        bc.inputs['Bright'].default_value = 0.14 if ad == 'tas_krem' else 0.0
         bc.inputs['Contrast'].default_value = 0.22 if ad == 'tas_krem' else 0.12
         nt.links.new(tex_d.outputs['Color'], bc.inputs['Color'])
 
@@ -921,7 +921,7 @@ def blender_calistir():
             tip=tip,
         )
         malzemeler[f'bezeme_{b_ad}'] = doku_malzeme(
-            f'bezeme_{b_ad}', 'red_sandstone_wall', '#c4967d', 0.92,
+            f'bezeme_{b_ad}', 'red_sandstone_wall', '#d6a288', 0.92,
             ekstra_nor=n_yol, ekstra_ao=ao_yol,
         )
 
