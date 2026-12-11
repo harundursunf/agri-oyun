@@ -13,7 +13,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { AnimationMixer as Mixer } from 'three';
 import type { HareketKlibi, KarakterModeli } from '../cekirdek/arayuzler.ts';
-import { ayakKemikleriBul, dinlenmeOlc, TEMAS, temasNoktalari, yuruyusOlc, type AdimOlcumu, type AyakKemikleri, type Dinlenme } from './adim.ts';
+import { ayakKemikleriBul, dayanakAyak, dinlenmeOlc, TEMAS, temasNoktalari, yuruyusOlc, type AdimOlcumu, type AyakKemikleri, type Dinlenme } from './adim.ts';
 import {
   ANIMASYON, animasyonDenetcisiKur, ayakKaymasi, donguSuresi, fazHizi, karisim, klipPlaniKur, oranlariHesapla,
   oynatmaOrani, YURUYUS_KLIPLERI, type KlipPlani, type YuruyusKlibi,
@@ -128,48 +128,63 @@ function yukle(): Promise<Yuklu> {
   return yukluSoz;
 }
 
-/** Sabit hızda yerdeki ayağın dünyadaki kayması / temas boyunca alınan yol (hepsi ve yalnız tek destek); döngü/s */
-function kaymaOlc(y: Yuklu, hiz: number, temasFazli: boolean): { kayma: number; tekDestek: number; dongu: number } {
+/**
+ * Sabit hızda yerdeki ayakların dünyadaki yatay kayması (m), karakter +z'de `hiz` ile ilerlerken:
+ *   - kayma: bütün temaslar / temas boyunca alınan yol;
+ *   - dayanak: yalnız dayanak ayak (adim.ts dayanakAyak: tek destekte yerdeki, çift destekte yeni basan öndeki);
+ *   - arkaAdimM: çift destekte arkadaki (itişteki) ayağın adım başına kayması (m);
+ *   - dongu: döngü/s.
+ */
+function kaymaOlc(y: Yuklu, hiz: number, temasFazli: boolean): { kayma: number; dayanak: number; arkaAdimM: number; dongu: number } {
   const ayakFazi = { yuru: y.olcum.yuru.solAyakFazi, kos: y.olcum.kos.solAyakFazi, hizli_kos: y.olcum.hizli_kos.solAyakFazi };
   const d = animasyonDenetcisiKur(y.model, ayakFazi, temasFazli ? y.olcum : null);
-  for (let i = 0; i < 180; i++) d.guncelle(DT, hiz, false);
   const kok = y.model.kok;
   const p = new Vector3();
   const t = new Vector3();
   const onceki: ({ tur: 'parmak' | 'topuk'; z: number } | null)[] = [null, null];
+  const yas = [-1, -1];
   let kayma = 0;
   let yol = 0;
-  let tekKayma = 0;
-  let tekYol = 0;
+  let dKayma = 0;
+  let dYol = 0;
+  let arka = 0;
   let tur = 0;
-  let sonFaz = d.faz;
-  for (let i = 1; i <= 240; i++) {
+  let sonFaz = 0;
+  const ISINMA = 180;
+  const OLCUM = 240;
+  for (let i = -ISINMA; i <= OLCUM; i++) {
     d.guncelle(DT, hiz, false);
-    tur += (d.faz - sonFaz + 1) % 1;
-    sonFaz = d.faz;
+    if (i === 0) sonFaz = d.faz;
+    if (i > 0) {
+      tur += (d.faz - sonFaz + 1) % 1;
+      sonFaz = d.faz;
+    }
     kok.updateMatrixWorld(true);
-    const yerde = [0, 1].map((a) => {
+    const simdi = [0, 1].map((a) => {
       const r = temasNoktalari(kok, y.kemik, y.dinlenme, a, p, t);
-      return r.parmakta || r.topukta;
+      return r.parmakta ? { tur: 'parmak' as const, z: p.z } : r.topukta ? { tur: 'topuk' as const, z: t.z } : null;
     });
+    for (let a = 0; a < 2; a++) yas[a] = simdi[a] ? (onceki[a] ? yas[a] + 1 : 0) : -1;
+    const dayanak = dayanakAyak(yas[0], yas[1]);
+    const cift = !!(simdi[0] && simdi[1]);
     for (let a = 0; a < 2; a++) {
-      const { parmakta, topukta } = temasNoktalari(kok, y.kemik, y.dinlenme, a, p, t);
-      const simdi = parmakta ? { tur: 'parmak' as const, z: p.z } : topukta ? { tur: 'topuk' as const, z: t.z } : null;
+      const s = simdi[a];
       const o = onceki[a];
-      if (simdi && o && o.tur === simdi.tur) {
+      if (i > 0 && s && o && o.tur === s.tur) {
         // Dünyada: karakter +z'de hiz ile ilerler
-        const k = Math.abs(simdi.z + hiz * i * DT - (o.z + hiz * (i - 1) * DT));
+        const k = Math.abs(s.z + hiz * i * DT - (o.z + hiz * (i - 1) * DT));
         kayma += k;
         yol += hiz * DT;
-        if (!(yerde[0] && yerde[1])) {
-          tekKayma += k;
-          tekYol += hiz * DT;
-        }
+        if (!cift || dayanak < 0 || a === dayanak) {
+          dKayma += k;
+          dYol += hiz * DT;
+        } else arka += k;
       }
-      onceki[a] = simdi;
+      onceki[a] = s;
     }
   }
-  return { kayma: kayma / yol, tekDestek: tekKayma / tekYol, dongu: tur / (240 * DT) };
+  const dongu = tur / (OLCUM * DT);
+  return { kayma: kayma / yol, dayanak: dKayma / dYol, arkaAdimM: arka / Math.max(1, Math.round(2 * tur)), dongu };
 }
 
 test('adım ölçümü: araç (bilgi.json) ve çalışma anı aynı değeri bulur; koşu iki yöntemle doğrulanır', async () => {
@@ -189,29 +204,31 @@ test('adım ölçümü: araç (bilgi.json) ve çalışma anı aynı değeri bulu
   assert.equal(y.olcum.yuru.temasOrani, 1);
 });
 
-// Yürüyüş klibinde çift destek tutarsız: öndeki topuk 1,2–1,45 m/s, arkadaki parmak 0,15–0,6 m/s süpürüyor;
-// hiçbir oran ikisini birden sabitleyemez (kalan kayma ancak ayak IK'sıyla gider). Tek destekte kayma ≈ 0
-// olmalı. Koşularda çift destek yok.
-test('ayak kayması: koşularda temas fazlı oynatmada ≈ 0; yürüyüşte eskisinden az (eski tek oran: koşuda %20+)', async () => {
+// Yürüyüş klibinde çift destek tutarsız: öndeki topuk 1,2–1,45 m/s, arkadaki parmak 0,15–0,75 m/s süpürüyor;
+// hiçbir oran ikisini birden sabitleyemez (toplam kayma oran seçiminden bağımsız; ancak ayak IK'sıyla gider).
+// Temas fazlı oynatma dayanak ayağı (tek destekte yerdeki, çift destekte yeni basan öndeki) sabitler: dayanak
+// ayağın kayması her yürüyüşte ≈ 0 olmalı. Koşularda çift destek yok.
+test('ayak kayması: dayanak ayak her yürüyüşte ≈ 0 (temas fazlı); eski tek oran koşuda %20+ kaydırıyordu', async () => {
   const y = await yukle();
   const sonuc: Record<string, unknown> = {};
   for (const [ad, hiz, sinir] of [['yuru', HIZ.yuru, 0.15], ['kos', HIZ.kos, 0.03], ['hizli_kos', HIZ.hizliKos, 0.05]] as const) {
     const yeni = kaymaOlc(y, hiz, true);
     const eski = kaymaOlc(y, hiz, false);
     sonuc[ad] = {
-      hiz, yeni: Number(yeni.kayma.toFixed(4)), yeniTekDestek: Number(yeni.tekDestek.toFixed(4)), eski: Number(eski.kayma.toFixed(4)),
-      donguHz: Number(yeni.dongu.toFixed(3)),
+      hiz, dayanak: Number(yeni.dayanak.toFixed(4)), hepsi: Number(yeni.kayma.toFixed(4)),
+      arkaAdimCm: Number((yeni.arkaAdimM * 100).toFixed(1)),
+      eskiDayanak: Number(eski.dayanak.toFixed(4)), eskiHepsi: Number(eski.kayma.toFixed(4)), donguHz: Number(yeni.dongu.toFixed(3)),
     };
-    assert.ok(yeni.kayma < sinir, `${ad} ${hiz} m/s: kayma ${yeni.kayma}`);
-    assert.ok(yeni.tekDestek < 0.03, `${ad} ${hiz} m/s: tek destekte kayma ${yeni.tekDestek}`);
-    assert.ok(yeni.kayma <= eski.kayma + 1e-3, `${ad}: temas fazlı oynatma eskisinden kötü`);
+    assert.ok(yeni.dayanak < 0.03, `${ad} ${hiz} m/s: dayanak ayak kayması ${yeni.dayanak}`);
+    assert.ok(yeni.kayma < sinir, `${ad} ${hiz} m/s: toplam kayma ${yeni.kayma}`);
+    assert.ok(yeni.dayanak <= eski.dayanak + 1e-3, `${ad}: temas fazlı oynatma eskisinden kötü`);
     // Tempo: koşuda klibin kendi temposundan yavaş değil (ağır çekim yok)
     if (ad !== 'yuru') {
       const kendi = 1 / y.olcum[ad].sure;
       assert.ok(yeni.dongu >= kendi * ANIMASYON.tempo[0] - 0.02, `${ad}: döngü ${yeni.dongu} Hz < ${kendi}`);
     }
   }
-  const kosEski = (sonuc.kos as { eski: number }).eski;
+  const kosEski = (sonuc.kos as { eskiHepsi: number }).eskiHepsi;
   assert.ok(kosEski > 0.15, `eski yolun koşu kayması beklenenden düşük: ${kosEski}`);
   console.log('ayak kayması', JSON.stringify(sonuc));
 });

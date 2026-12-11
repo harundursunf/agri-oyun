@@ -7,7 +7,9 @@
 //   ((φ + ayakFazi) mod 1) · süre. ayakFazi sol ayağın yere değdiği andır (adim.ts): karışımda iki klibin
 //   ayakları aynı anda yere basar.
 // - Temas fazlı oynatma (ayak kaymasın diye): döngü 64 parçaya bölünür (adim.ts tablosu).
-//     · Bir ayak yerdeyken (temas parçası) oran = hız / temas hızı: yerdeki ayak dünyada kımıldamaz.
+//     · Bir ayak yerdeyken (temas parçası) oran = hız / temas hızı: yerdeki ayak dünyada kımıldamaz. Çift
+//       destekte (yürüyüş) tablo yeni basan öndeki ayağın (dayanak) hızıdır; itişteki arka parmak bu sırada
+//       öne kayar (UAL Walk_Loop'ta iki ayağın süpürme hızı tutarsız; ancak ayak IK'sı giderir).
 //     · İki ayak havadayken (salınım) oran, döngünün ortalama oranı (tempo) tutacak biçimde seçilir.
 //   UAL koşu klipleri stilizedir: ayak döngünün yalnız ≈ %14'ünde yerde kalır ve bu sürede 5,9 (kos) ve
 //   8,7 m/s (hizli_kos) hızla süpürür (yer-tutucu.bilgi.json). Tek bir oranla (eski yol) ya ayak kayar

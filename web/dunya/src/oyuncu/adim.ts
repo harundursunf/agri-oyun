@@ -15,8 +15,9 @@
 //   - adimHizi: temas noktasının geriye yatay hızının ortancası (iki ayak) → bilgi.json adim_hizi_m_sn;
 //   - pencereler: her temas penceresi (değme → kalkma) için süre, yer değiştirme ve ortalama hız
 //     (yer değiştirme / süre; bağımsız doğrulama);
-//   - tablo: döngü TEMAS.kutu eşit parçaya bölünür; her parçada temas noktasının geriye hızı (m/s, oran 1),
-//     iki ayak da havadaysa NaN. animasyon.ts temas parçalarını bu hızla kaymasız oynatır.
+//   - tablo: döngü TEMAS.kutu eşit parçaya bölünür; her parçada dayanak ayağın temas noktasının geriye hızı
+//     (m/s, oran 1), iki ayak da havadaysa NaN. Dayanak ayak: yalnız biri yerdeyse o, çift destekte yeni basan
+//     (öndeki) ayak (dayanakAyak). animasyon.ts temas parçalarını bu hızla kaymasız oynatır.
 
 import { AnimationMixer, Matrix4, Vector3, type AnimationClip, type Object3D } from 'three';
 
@@ -119,6 +120,17 @@ export interface AdimOlcumu {
   tablo: Float32Array;
 }
 
+/**
+ * Dayanak ayak (tabloya ve kaymasız oynatmaya giren): yalnız biri yerdeyse o; çift destekte temas yaşı küçük
+ * olan, yani yeni basan öndeki ayak; yaşlar eşitse −1 (ikisinin ortalaması). Yerde olmayan ayağın yaşı −1;
+ * ikisi de havadaysa sonuç anlamsızdır (çağıran temas denetler).
+ */
+export function dayanakAyak(yasSol: number, yasSag: number): -1 | 0 | 1 {
+  if (yasSol < 0) return 1;
+  if (yasSag < 0) return 0;
+  return yasSol < yasSag ? 0 : yasSag < yasSol ? 1 : -1;
+}
+
 function ortanca(d: number[]): number {
   const s = [...d].sort((a, b) => a - b);
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
@@ -170,6 +182,22 @@ export function adimOlc(kok: Object3D, klip: AnimationClip, k: AyakKemikleri, di
     return -yon.z;
   }
 
+  // Temas yaşı (örnek): pencerenin başından beri geçen örnek; yerde değilse −1. Çift destekte tabloya yeni
+  // basan (öndeki, yükü alan) ayak girer: arkadaki ayak itişte parmağıyla kalkarken öndekinden yavaş süpürür
+  // (UAL Walk_Loop: öndeki topuk 1,2–1,45, arkadaki parmak 0,15–0,75 m/s) ve iki ayak birden sabitlenemez.
+  // Öndeki ayağı sabitlemek, ikisinin ortalamasından iyidir: ortalamada öndeki topuk geriye kayar.
+  const yas = [0, 1].map((a) => {
+    const t = temas[a];
+    const y = new Int32Array(adet).fill(-1);
+    const bos = t.indexOf(false);
+    if (bos < 0) return y.fill(adet); // hep yerde
+    for (let s = 1; s <= adet; s++) {
+      const i = (bos + s) % adet;
+      if (t[i]) y[i] = t[once(i)] ? y[once(i)] + 1 : 0;
+    }
+    return y;
+  });
+
   const hizlar: number[] = [];
   const toplamYon = new Vector3();
   const kutuToplam = new Float64Array(TEMAS.kutu);
@@ -179,14 +207,18 @@ export function adimOlc(kok: Object3D, klip: AnimationClip, k: AyakKemikleri, di
   for (let i = 0; i < adet; i++) {
     const kutu = Math.min(TEMAS.kutu - 1, Math.floor((i * TEMAS.kutu) / adet));
     kutuOrnek[kutu]++;
+    // Adım hızı (ortanca) iki ayağın bütün temaslarından; tablo dayanak ayaktan
+    for (let a = 0; a < 2; a++) {
+      if (!temas[a][i]) continue;
+      hizlar.push(hiz(a, i));
+      toplamYon.add(yon);
+    }
+    const dayanak = dayanakAyak(yas[0][i], yas[1][i]);
     let n = 0;
     let t = 0;
     for (let a = 0; a < 2; a++) {
-      if (!temas[a][i]) continue;
-      const v = hiz(a, i);
-      hizlar.push(v);
-      toplamYon.add(yon);
-      t += v;
+      if (!temas[a][i] || (dayanak >= 0 && a !== dayanak)) continue;
+      t += hiz(a, i);
       n++;
     }
     if (n > 0) {
