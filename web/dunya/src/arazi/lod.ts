@@ -115,6 +115,37 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
     cikti.iste.push({ z, x, y, oncelik });
   };
 
+  /**
+   * Çocuklarının hepsi hazır olmadığı için ebeveyni çizilen düğümün HAZIR alt ağaçları: çizilmez ama "tut" ile
+   * korunur, zorunlu bölgedeki eksikler yine istenir. Yoksa bu alt ağaçlar o karede kullanılmamış sayılıp atılır;
+   * kamera dönünce yeni görünen tek bir kaba kardeş yüzünden oyuncunun altındaki ince düğümler bile gidip gelirdi
+   * (ölçüm: tani-gomulme, kamera yönüne göre oyuncunun altında z=4..10, 8 m’ye varan yükseklik farkı).
+   */
+  const tutAgac = (z: number, x: number, y: number, ust: Readonly<Sinir>): void => {
+    if (z >= INCE_Z) return;
+    const k = IZGARA.kokBoyut / 2 ** z;
+    const e0 = IZGARA.kokE + x * k;
+    const n0 = IZGARA.kokN + y * k;
+    const s: Sinir = { hMin: 0, hMax: 0 };
+    a.sinir(z, x, y, ust, s);
+    const zorunlu = zorunluyuKeser(a.zorunlu, z, x, y);
+    const d = kutuUzakligi(ke, kn, kh, e0, n0, e0 + k, n0 + k, s.hMin, s.hMax);
+    if (!(zorunlu || (d < K * k && z < a.enDerinZ(z, x, y)))) return;
+    const ck = k / 2;
+    for (let c = 0; c < 4; c++) {
+      const cx = x * 2 + (c & 1);
+      const cy = y * 2 + (c >> 1);
+      if (a.hazir(z + 1, cx, cy)) {
+        cikti.tut.push(sayiAnahtari(z + 1, cx, cy));
+        tutAgac(z + 1, cx, cy, s);
+      } else if (zorunluyuKeser(a.zorunlu, z + 1, cx, cy)) {
+        const ce0 = IZGARA.kokE + cx * ck;
+        const cn0 = IZGARA.kokN + cy * ck;
+        iste(z + 1, cx, cy, kutuUzakligi(ke, kn, kh, ce0, cn0, ce0 + ck, cn0 + ck, s.hMin, s.hMax) - 1e9);
+      }
+    }
+  };
+
   const dolas = (z: number, x: number, y: number, ust: Readonly<Sinir>): void => {
     const k = IZGARA.kokBoyut / 2 ** z;
     const e0 = IZGARA.kokE + x * k;
@@ -155,7 +186,11 @@ export function lodSec(a: Readonly<LodAyari>, ke: number, kn: number, kh: number
       }
       if (!hepsiHazir) {
         // Hazır olan kardeşler, öbürleri gelene dek tutulur (yoksa yer darlığında çıkarılıp yeniden istenirdi)
-        for (let c = 0; c < 4; c++) if (hazirCocuk & (1 << c)) cikti.tut.push(sayiAnahtari(cz, x * 2 + (c & 1), y * 2 + (c >> 1)));
+        for (let c = 0; c < 4; c++) {
+          if (!(hazirCocuk & (1 << c))) continue;
+          cikti.tut.push(sayiAnahtari(cz, x * 2 + (c & 1), y * 2 + (c >> 1)));
+          tutAgac(cz, x * 2 + (c & 1), y * 2 + (c >> 1), { hMin: s.hMin, hMax: s.hMax });
+        }
       }
       if (hepsiHazir) {
         // Sınır nesneleri seviye başına tek; çocuğa inerken bu düğümünkü kopyalanır

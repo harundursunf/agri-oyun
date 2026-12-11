@@ -166,3 +166,17 @@ test('LOD önyükleme: görüş dışındaki yakın kutular istenir ve tutulur a
     assert.ok(IZGARA.kokE + (a.x + 1) * kenar(a.z) > e, `${a.z}/${a.x}/${a.y} görünmediği hâlde çizildi`);
   }
 });
+
+test('LOD: bir kaba kardeş hazır değilken oyuncunun altındaki hazır ince düğümler atılmaz (tut)', () => {
+  const M = ORNEK_BOLGE.orijin;
+  const e = M.e, n = M.n;
+  const zb = zorunluBolge(e, n);
+  // Zorunlu bölgenin z=6 atasının bir kardeşi hazır değil (yeni görünen kaba kardeş)
+  const ax = zb.x0 >> 4, ay = zb.y0 >> 4;
+  const hazir = (z: number, x: number, y: number) => !(z === 6 && x === (ax ^ 1) && y === ay);
+  const sec = lodSec(ayar(3, hazir, e, n), e, n, M.h + 2, bosSecim());
+  const korunan = new Set([...sec.ciz, ...sec.tut]);
+  for (let y = zb.y0; y <= zb.y1; y++) for (let x = zb.x0; x <= zb.x1; x++) {
+    assert.ok(korunan.has(sayiAnahtari(INCE_Z, x, y)), `zorunlu 10/${x}/${y} ne çiziliyor ne tutuluyor`);
+  }
+});
