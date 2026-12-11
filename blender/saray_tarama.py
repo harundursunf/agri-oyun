@@ -243,13 +243,15 @@ def tarama_kes_ve_olcmek(wverts, faces, pay_m=1.5):
             nvi.append(v_map[idx])
         yeni_f.append((tuple(nvi), ti))
 
-    # Bağlı bileşen süzgeci: havada yüzen tekil üçgen kırıntılarını atar (en büyük bileşeni tut)
-    v_to_faces = [[] for _ in range(len(yeni_v))]
+    # Bağlı bileşen süzgeci (konum tabanlı): havada yüzen küçük (<100 üçgen) kırıntıları atar
+    pos_to_faces = {}
     for fi, (nvi, _) in enumerate(yeni_f):
         for vi_idx in nvi:
-            v_to_faces[vi_idx].append(fi)
+            vx, vy, vz = yeni_v[vi_idx]
+            pk = (round(vx * 20), round(vy * 20), round(vz * 20))
+            pos_to_faces.setdefault(pk, []).append(fi)
     vis_f = [False] * len(yeni_f)
-    en_buyuk_f = []
+    tutulan_f = []
     for start_f in range(len(yeni_f)):
         if vis_f[start_f]:
             continue
@@ -260,13 +262,15 @@ def tarama_kes_ve_olcmek(wverts, faces, pay_m=1.5):
             cf = q.popleft()
             comp.append(cf)
             for vi_idx in yeni_f[cf][0]:
-                for nf in v_to_faces[vi_idx]:
+                vx, vy, vz = yeni_v[vi_idx]
+                pk = (round(vx * 20), round(vy * 20), round(vz * 20))
+                for nf in pos_to_faces.get(pk, ()):
                     if not vis_f[nf]:
                         vis_f[nf] = True
                         q.append(nf)
-        if len(comp) > len(en_buyuk_f):
-            en_buyuk_f = comp
-    yeni_f = [yeni_f[fi] for fi in en_buyuk_f]
+        if len(comp) >= 100:
+            tutulan_f.extend(comp)
+    yeni_f = [yeni_f[fi] for fi in tutulan_f]
 
     # Ölçü denetimi: uzun eksen, kapı genişliği, minare tepesi
     xs = [v[0] for v in yeni_v]
