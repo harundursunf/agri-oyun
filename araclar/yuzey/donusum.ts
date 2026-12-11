@@ -2,7 +2,7 @@
 //
 // Ters Krüger dönüşümü (ortak/utm.ts cografiye) örnek başına ~1 µs sürer; milyonlarca alt örnek için ızgaranın her
 // G'inci düğümünde kesin dönüşüm yapılır, aradaki noktalar bilineer ara değerlenir. UTM → coğrafi dönüşüm birkaç
-// yüz metrede neredeyse doğrusal olduğundan G = 16 adımda (z=5'te 480 m) hata < 1 mm'dir (donusum.test.ts).
+// yüz metrede neredeyse doğrusal olduğundan G = 16 adımda (z=5'te 480 m) hata ≈ 4 mm'dir (donusum.test.ts: < 1 cm).
 // Izgara bütün bir katman için tek kurulur: komşu karoların ortak noktaları aynı düğümlerden aynı sonucu alır.
 
 import { cografiye } from '../../ortak/utm.ts';

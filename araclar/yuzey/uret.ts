@@ -20,7 +20,7 @@ import {
   KATMAN_KLASORU, tepeBellekMB, uretimTarihi, yuvarla, YUZEY_CIKTI, YUZEY_KATMANLARI, type Kaynaklar, type YuzeyKatmani,
 } from './arac.ts';
 import { SAYAC } from './aralik.ts';
-import { DAG_VARSAYILAN, dagTablosuCikar, type DagTablosu } from './dag.ts';
+import { DAG_VARSAYILAN, dagTablosuCikar, type DagIzgarasi, type DagTablosu } from './dag.ts';
 import { dokulariUret } from './doku.ts';
 import { utmKutusuCografi } from './donusum.ts';
 import { gokUret } from './gok.ts';
@@ -33,7 +33,7 @@ import {
 import { boyutla, panoYaz, pngYaz, rgbOku } from './onizleme.ts';
 import { kutuPikselAraligi, pencereOku, type KaroKaynagi } from './raster.ts';
 import { renkKarosuUret, renkPikselBoyu, RENK_BOYU, RENK_IC, RENK_ONLUK, s2Katsayisi, type RenkSeviyesi } from './renk.ts';
-import { TON, tondanHama, yuzdelikOzeti } from './ton.ts';
+import { TON, tonla, tondanHama, yuzdelikOzeti } from './ton.ts';
 import { demAc, kesisenler, s2Ac, worldcoverAc, type DosyaGirdisi } from './veri.ts';
 import { parcaUzakligi2, yolGeometrisi, type YolGeometrisi } from './yol.ts';
 
@@ -45,7 +45,7 @@ export const ORTU_PENCERESI = { enlem: 39.5344, boylam: 44.1042, yariM: 3000 };
 /** İshak Paşa Sarayı (MIMARI.md §4.3, §10.1) */
 export const SARAY = { enlem: 39.52038, boylam: 44.129098 };
 
-export const WEBP = { quality: 92, effort: 6, smartSubsample: true } as const;
+export const WEBP = { quality: 97, effort: 6, smartSubsample: true } as const;
 export const YOL_YARI_GENISLIK_M = 4; // 8 m [tahmin]
 export const ORTU_ALT_ORNEK: Record<number, number> = { 5: 6, 6: 3, 7: 2, 8: 2 };
 
@@ -108,8 +108,8 @@ async function karAdimi(wc: DosyaGirdisi, dem: DosyaGirdisi[]): Promise<{ veri: 
     }
   }
   await panoYaz(path.join(YUZEY_CIKTI, 'kar-karsilastirma.png'), [
-    { rgb: await boyutla(rgb, NI, NJ, NI * 2, NJ * 2), w: NI * 2, h: NJ * 2, baslik: `kural ∩ WC70 beyaz, yalnız kural kırmızı, yalnız WC70 mavi — IoU ${sonuc.iou.toFixed(3)}` },
-  ], 1, `Kar kuralı: Ağrı Dağı zirvesi 8 × 8 km (kuzey yukarı); altSınır ${sonuc.kural.altSinirM} m, kuzeyFark ${sonuc.kural.kuzeyFarkM} m, enDikEğim ${sonuc.kural.enDikEgimDerece}°, geçiş ${sonuc.kural.gecisM} m`);
+    { rgb: await boyutla(rgb, NI, NJ, NI * 3, NJ * 3), w: NI * 3, h: NJ * 3, baslik: `kural ∩ WC70 beyaz, yalnız kural kırmızı, yalnız WC70 mavi — IoU ${sonuc.iou.toFixed(3)}` },
+  ], 1, `Kar kuralı, zirve 8 × 8 km: altSınır ${sonuc.kural.altSinirM} m, kuzeyFark ${sonuc.kural.kuzeyFarkM} m, enDikEğim ${sonuc.kural.enDikEgimDerece}°, geçiş ${sonuc.kural.gecisM} m`);
   return { veri, sonuc };
 }
 
@@ -173,6 +173,9 @@ async function ortuAdimi(k: Kaynaklar, wc: DosyaGirdisi, kar: { veri: KarVerisi;
       karFormulu: KAR_FORMULU,
       karKalibrasyonu: {
         iou: yuvarla(kar.sonuc.iou, 4), yumusakIou: yuvarla(kar.sonuc.yumusakIou, 4),
+        yumusakIouEnYuksek: yuvarla(kar.sonuc.yumusakIouEnYuksek, 4),
+        gecisEgrisi: kar.sonuc.gecisEgrisi.map((e) => ({ gecisM: e.gecisM, yumusakIou: yuvarla(e.yumusakIou, 4) })),
+        gecisSecimi: 'yumuşak IoU en yüksek değerinin 0,01 içinde kalan en geniş geçiş (sert kar sınırı yerine)',
         kesisim: kar.sonuc.kesisim, birlesim: kar.sonuc.birlesim, maskeOrnek: kar.sonuc.maskeOrnek, kuralOrnek: kar.sonuc.kuralOrnek, ornek: kar.sonuc.ornek,
         kutu: { ...kar.veri.kutu, yariM: KAR_KUTU_YARI_M, merkez: ZIRVE, merkezUtm: kar.veri.zirveUtm },
         ornekAraligiM: 30, maske: `WorldCover 70 oranı ≥ 0,5 (hücre başına ${KAR_ALT_ORNEK} × ${KAR_ALT_ORNEK} alt örnek)`,
@@ -230,8 +233,8 @@ async function renkAdimi(k: Kaynaklar, wc: DosyaGirdisi, dem: DosyaGirdisi[], ta
   const zirve = utmye(39.701944, 44.298333);
   const dagKutu = { eMin: zirve.e - 18000, nMin: zirve.n - 18000, eMax: zirve.e + 18000, nMax: Math.min(zirve.n + 18000, 4_418_000) };
   const dagGeo = utmKutusuCografi(dagKutu.eMin, dagKutu.nMin, dagKutu.eMax, dagKutu.nMax);
-  const dag: DagTablosu = await dagTablosuCikar(kesisenler(s2.girdiler, dagGeo).map((g) => g.raster), wc.raster, dem.map((d) => d.raster), dagKutu);
-  gunluk('dağ tablosu:', { doymaEsigi: dag.doymaEsigi, dilimler: dag.dilimler, genel: dag.genelMedyan, istatistik: dag.istatistik });
+  const { tablo: dag, izgara: dagIzgara } = await dagTablosuCikar(kesisenler(s2.girdiler, dagGeo).map((g) => g.raster), wc.raster, dem.map((d) => d.raster), dagKutu);
+  gunluk('dağ tablosu:', { doymaEsigi: dag.doymaEsigi, maviEsigi: dag.maviEsigi, dilimler: dag.dilimler, genel: dag.genelMedyan, istatistik: dag.istatistik });
 
   const seviyeler: RenkSeviyesi[] = [
     { z: 3, katsayi: 0, altOrnek: 3, kapsam: 'ufuk kutusu (bolgeler.json ufukKutusu)', karolar: aralikKarolari(3, b.ufukKutusu.xMin, b.ufukKutusu.xMax, b.ufukKutusu.yMin, b.ufukKutusu.yMax) },
@@ -239,32 +242,33 @@ async function renkAdimi(k: Kaynaklar, wc: DosyaGirdisi, dem: DosyaGirdisi[], ta
     { z: 5, katsayi: 0, altOrnek: 3, kapsam: 'oynanabilir alan + 8 km', karolar: kesisenKarolar(5, b.oynanabilir.eMin - 8000, b.oynanabilir.nMin - 8000, b.oynanabilir.eMax + 8000, b.oynanabilir.nMax + 8000) },
   ];
   for (const s of seviyeler) {
-    let f = s2Katsayisi(s.z, dbp);
-    while (f > 1 && !katsayilar.includes(f)) f /= 2;
+    const f = s2Katsayisi(s.z);
+    if (!katsayilar.includes(f)) throw new Error(`S2'de ${f} katsayılı overview yok (var: ${katsayilar.join(', ')})`);
     s.katsayi = f;
   }
   const istatistik: Record<string, unknown> = {};
   const dagMaskeleri = new Map<string, number>();
   const tum: KaroAdresi[] = [];
   for (const s of seviyeler) {
-    let bayt = 0, gecersiz = 0, duzeltilen = 0, doymus = 0;
+    let bayt = 0, gecersiz = 0, duzeltilen = 0, yolla = 0, doymus = 0;
     for (const a of s.karolar) {
       const kb = utmKutusuCografi(IZGARA.kokE + a.x * kenar(a.z), IZGARA.kokN + a.y * kenar(a.z), IZGARA.kokE + (a.x + 1) * kenar(a.z), IZGARA.kokN + (a.y + 1) * kenar(a.z));
       const r = await renkKarosuUret(a, s, {
         s2: kesisenler(s2.girdiler, { bMin: kb.bMin - 0.01, enMin: kb.enMin - 0.01, bMax: kb.bMax + 0.01, enMax: kb.enMax + 0.01 }).map((g) => g.raster),
-        wc: wc.raster, dem: dem.map((d) => d.raster), dag, ton: TON,
+        wc: wc.raster, dem: dem.map((d) => d.raster), dag, dagIzgara, ton: TON,
       });
       const webp = new Uint8Array(await sharp(r.rgb, { raw: { width: RENK_BOYU, height: RENK_BOYU, channels: 3 } }).webp(WEBP).toBuffer());
       dosyaYaz(path.join(KATMAN_KLASORU.renk, String(a.z), String(a.x), `${a.y}.webp`), webp);
       bayt += webp.byteLength;
       gecersiz += r.gecersiz;
       duzeltilen += r.dagDuzeltilen;
+      yolla += r.dagYolla;
       doymus += r.doymus;
       if (r.dagDuzeltilen) dagMaskeleri.set(`${a.z}/${a.x}/${a.y}`, r.dagDuzeltilen);
     }
     tum.push(...s.karolar);
-    istatistik[String(s.z)] = { karo: s.karolar.length, bayt, s2Katsayi: s.katsayi, pikselM: yuvarla(renkPikselBoyu(s.z), 4), gecersizPiksel: gecersiz, doymusPiksel: doymus, dagDuzeltilenPiksel: duzeltilen };
-    gunluk(`renk z=${s.z}: ${s.karolar.length} karo, ${(bayt / 1e6).toFixed(2)} MB, S2 katsayı ${s.katsayi}, geçersiz ${gecersiz}, doymuş ${doymus}, dağ düzeltmesi ${duzeltilen}; S2 ağ ${(SAYAC.agBayt / 1e6).toFixed(1)} MB`);
+    istatistik[String(s.z)] = { karo: s.karolar.length, bayt, s2Katsayi: s.katsayi, pikselM: yuvarla(renkPikselBoyu(s.z), 4), gecersizPiksel: gecersiz, doymusPiksel: doymus, dagDuzeltilenPiksel: duzeltilen, dagInisYoluylaPiksel: yolla };
+    gunluk(`renk z=${s.z}: ${s.karolar.length} karo, ${(bayt / 1e6).toFixed(2)} MB, S2 katsayı ${s.katsayi}, geçersiz ${gecersiz}, doymuş ${doymus}, dağ düzeltmesi ${duzeltilen} (iniş yoluyla ${yolla}); S2 ağ ${(SAYAC.agBayt / 1e6).toFixed(1)} MB`);
   }
   const s2Kullanilan = s2.girdiler.reduce((t, g) => t + g.kaynak.kullanilanBayt(), 0);
   const s2Sayac = { agBayt: SAYAC.agBayt, agIstek: SAYAC.agIstek, onbellekBayt: SAYAC.onbellekBayt, kullanilanBayt: s2Kullanilan, sinirBayt: S2_SINIRI_BAYT };
@@ -278,7 +282,7 @@ async function renkAdimi(k: Kaynaklar, wc: DosyaGirdisi, dem: DosyaGirdisi[], ta
       ...dem.map((d) => ({ url: d.url, sha256: d.sha256, lisans: k.dem.lisans })),
     ], {
       girdiNotu: 'S2 girdilerinin sha256 alanı dosyanın değil, bu üretimin okuduğu bayt aralıklarının parmak izidir (araclar/yuzey/aralik.ts): dosyalar indirilmez.',
-      bantlar: { sira: k.s2.bantlar, olcek: k.s2.olcek, nodata: k.s2.nodata, durum: 'doğrulanmadı: bant sırası ve ölçek belgeden değil gözlemden (MIMARI.md §5.5, risk 7)', dosyaUstVerisi: s2Bilgi.gdalUstVerisi },
+      bantlar: { sira: k.s2.bantlar, olcek: k.s2.olcek, nodata: k.s2.nodata, durum: 'doğrulandı: dosyanın GDAL_METADATA üst verisi (Band 1 B04 Red, Band 2 B03 Green, Band 3 B02 Blue, Band 4 B08 Infrared; SCALE 0,0001). MIMARI.md §5.5 ve risk 7 gözlem diyordu.', dosyaUstVerisi: s2Bilgi.gdalUstVerisi },
       ton: { ...TON, formul: 'çıktı = round(255 · sRGB_OETF(kenetle((ham − siyah)/(beyaz − siyah), 0, 1))) — R, G, B için aynı; TEK ve KÜRESEL', secim: 'Makro renk arazi malzemesinde albedo yerine kullanılıyor (MIMARI.md §6.5: sRGB → doğrusal). Bu yüzden yüzey yansıması doğrudan sRGB albedoya kodlanır: siyah 0, beyaz 10.000 (yansıma 1,0), kazanç ya da görüntüleme germesi yok. Ova penceresinin yüzdelikleri kırpılan piksel oranını ve albedo düzeyini belgeler.', ova: ovaOzeti },
       piksel: { boyut: RENK_BOYU, onluk: RENK_ONLUK, ic: RENK_IC, merkez: 'p sütunu, r satırı (0 kuzey): E = karoKoseE + (p − 2 + 0,5)·piksel, N = karoKoseN + kenar − (r − 2 + 0,5)·piksel; piksel = kenar(z)/508', uv: 'u = (2 + (E − karoKoseE)/piksel)/512, v = (2 + (karoKoseN + kenar − N)/piksel)/512 (v aşağı)' },
       webp: { ...WEBP, alfa: false },
@@ -290,7 +294,7 @@ async function renkAdimi(k: Kaynaklar, wc: DosyaGirdisi, dem: DosyaGirdisi[], ta
     }),
   };
   jsonYaz(path.join(KATMAN_KLASORU.renk, 'liste.json'), liste);
-  await renkOnizlemeleri(seviyeler, dag);
+  await renkOnizlemeleri(seviyeler, dag, dagIzgara);
   return { s2: s2Sayac, istatistik, dagDuzeltilenKaro: dagMaskeleri.size };
 }
 
@@ -336,19 +340,40 @@ function referansGermesi(rgb: Uint8Array): Uint8Array {
   return rgb.map((v) => lut[v]);
 }
 
-async function renkOnizlemeleri(seviyeler: RenkSeviyesi[], dag: DagTablosu): Promise<void> {
-  // saray çevresi 6 × 6 km: referans, aynı germeyle bizim karolar, saklanan albedo
+/** RGB'ye (e, n) noktasında kırmızı artı işareti */
+function isaretle(m: { rgb: Uint8Array; w: number; h: number }, eMin: number, nMax: number, px: number, e: number, n: number): Uint8Array {
+  const r = m.rgb.slice();
+  const cx = Math.floor((e - eMin) / px), cy = Math.floor((nMax - n) / px);
+  for (let d = -9; d <= 9; d++) {
+    for (const [x, y] of [[cx + d, cy], [cx, cy + d]]) {
+      if (Math.abs(d) < 3 || x < 0 || y < 0 || x >= m.w || y >= m.h) continue;
+      r.set([230, 20, 20], (x + y * m.w) * 3);
+    }
+  }
+  return r;
+}
+
+async function renkOnizlemeleri(seviyeler: RenkSeviyesi[], dag: DagTablosu, dagIzgara: DagIzgarasi): Promise<void> {
+  // 6 × 6 km: referans görüntünün penceresi (Doğubayazıt–saray ortası; araştırmanın worldcover-oku penceresiyle aynı
+  // merkez, referansta kasaba sol üstte, saray sağ altta). Referans, aynı germeyle bizim karolar, saklanan albedo.
+  const c = utmye(ORTU_PENCERESI.enlem, ORTU_PENCERESI.boylam);
   const s = utmye(SARAY.enlem, SARAY.boylam);
-  const m = await renkMozaigi(5, s.e - 3000, s.n - 3000, s.e + 3000, s.n + 3000);
+  const px5 = renkPikselBoyu(5);
+  const pen = { eMin: c.e - 3000, nMin: c.n - 3000, eMax: c.e + 3000, nMax: c.n + 3000 };
+  const m = await renkMozaigi(5, pen.eMin, pen.nMin, pen.eMax, pen.nMax);
   const ref = path.join(ARACLAR, '_arastirma', 's2-saray-6km.png');
   const panolar = [];
   if (fs.existsSync(ref)) {
     const r = await rgbOku(ref);
-    panolar.push({ rgb: await boyutla(r.rgb, r.w, r.h, m.w, m.h), w: m.w, h: m.h, baslik: 'referans (araştırma, 10 m)' });
+    panolar.push({ rgb: await boyutla(r.rgb, r.w, r.h, m.w, m.h), w: m.w, h: m.h, baslik: 'referans (araştırma, S2 10 m)' });
   }
-  panolar.push({ rgb: referansGermesi(m.rgb), w: m.w, h: m.h, baslik: 'z=5 karolar, referans germesiyle' });
-  panolar.push({ rgb: m.rgb, w: m.w, h: m.h, baslik: 'z=5 karolar (saklanan albedo, sRGB)' });
-  await panoYaz(path.join(YUZEY_CIKTI, 'saray-mozaik.png'), panolar, panolar.length, 'İshak Paşa Sarayı çevresi 6 × 6 km (merkez saray, kuzey yukarı), 15,1 m/piksel');
+  panolar.push({ rgb: isaretle({ ...m, rgb: referansGermesi(m.rgb) }, pen.eMin, pen.nMax, px5, s.e, s.n), w: m.w, h: m.h, baslik: 'z=5 karolar, referans germesiyle (+ saray)' });
+  panolar.push({ rgb: isaretle(m, pen.eMin, pen.nMax, px5, s.e, s.n), w: m.w, h: m.h, baslik: 'z=5 karolar: saklanan albedo (sRGB)' });
+  await panoYaz(path.join(YUZEY_CIKTI, 'saray-mozaik.png'), panolar, panolar.length, 'Doğubayazıt–İshak Paşa Sarayı 6 × 6 km (merkez 39,5344 K / 44,1042 D, kuzey yukarı), 15,1 m/piksel');
+  // saray yakın planı: 2 × 2 km, z=5 piksel büyütmesiz
+  const y = await renkMozaigi(5, s.e - 1000, s.n - 1000, s.e + 1000, s.n + 1000);
+  const yb = await boyutla(isaretle(y, s.e - 1000, s.n + 1000, px5, s.e, s.n), y.w, y.h, y.w * 3, y.h * 3);
+  await panoYaz(path.join(YUZEY_CIKTI, 'saray-yakin.png'), [{ rgb: yb, w: y.w * 3, h: y.h * 3, baslik: 'albedo, 3× büyütme (en yakın piksel değil, lanczos)' }], 1, 'İshak Paşa Sarayı 2 × 2 km, z=5 (15,1 m/piksel)');
 
   // genel görünümler (dikiş denetimi için gözle)
   for (const sev of seviyeler.filter((x) => x.z <= 4)) {
@@ -363,13 +388,23 @@ async function renkOnizlemeleri(seviyeler: RenkSeviyesi[], dag: DagTablosu): Pro
       { rgb: await boyutla(referansGermesi(g.rgb), g.w, g.h, w, h), w, h, baslik: `z=${sev.z} bütün karolar (${sev.kapsam}), referans germesiyle` },
     ], 1);
   }
-  // dağ: z=4, zirve çevresi 40 km
-  const z = utmye(39.701944, 44.298333);
-  const d = await renkMozaigi(4, z.e - 20000, z.n - 20000, z.e + 20000, Math.min(z.n + 20000, 4_418_960));
+  // dağ: çözümleme kutusu; önce (S2 18,6 m, 30 m ızgara, düzeltmesiz) ve sonra (z=4 karolar)
+  const z = dagIzgara;
+  const once = new Uint8Array(z.NI * z.NJ * 3);
+  for (let J = 0; J < z.NJ; J++) {
+    for (let I = 0; I < z.NI; I++) {
+      const k = I + J * z.NI;
+      const o = (I + (z.NJ - 1 - J) * z.NI) * 3;
+      once[o] = tonla(z.R[k], TON); once[o + 1] = tonla(z.G[k], TON); once[o + 2] = tonla(z.B[k], TON);
+    }
+  }
+  const d = await renkMozaigi(4, z.E0, z.N0, z.E0 + z.NI * z.ar, z.N0 + z.NJ * z.ar);
+  const W = 900, H = Math.round((900 * z.NJ) / z.NI);
   await panoYaz(path.join(YUZEY_CIKTI, 'renk-dag-z4.png'), [
-    { rgb: d.rgb, w: d.w, h: d.h, baslik: 'albedo' },
-    { rgb: referansGermesi(d.rgb), w: d.w, h: d.h, baslik: 'referans germesiyle' },
-  ], 2, `Ağrı Dağı z=4 (dağ düzeltmesi sonrası; doyma eşiği ${dag.doymaEsigi})`);
+    { rgb: await boyutla(referansGermesi(once), z.NI, z.NJ, W, H), w: W, h: H, baslik: 'önce: S2 kompoziti (düzeltmesiz), referans germesiyle' },
+    { rgb: await boyutla(referansGermesi(d.rgb), d.w, d.h, W, H), w: W, h: H, baslik: 'sonra: z=4 karolar, referans germesiyle' },
+    { rgb: await boyutla(d.rgb, d.w, d.h, W, H), w: W, h: H, baslik: 'sonra: z=4 saklanan albedo' },
+  ], 3, `Ağrı Dağı dağ düzeltmesi (zirve ±18 km; doyma eşiği ${dag.doymaEsigi}, mavi eşik ${dag.maviEsigi})`);
 }
 
 // ---------------------------------------------------------------------------

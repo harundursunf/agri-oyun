@@ -15,6 +15,8 @@ import type { KarKurali } from '../../ortak/sozlesme.ts';
 
 export const KUZEYLIK_TABANI = Math.sin((5 * Math.PI) / 180);
 export const EGIM_GECISI_DERECE = 3;
+/** gecisM seçiminde yumuşak IoU toleransı [seçim]: en iyinin 0,01 içindeki en geniş geçiş */
+export const GECIS_TOLERANSI = 0.01;
 
 export const KAR_FORMULU = {
   normal: 'N = normalize(−∂h/∂e, −∂h/∂n, 1) (doğu, kuzey, yukarı)',
@@ -23,7 +25,7 @@ export const KAR_FORMULU = {
   esik: 'esik = altSinirM − kuzeyFarkM · kuzeylik',
   ikili: 'kar = h ≥ esik ve egim ≤ enDikEgimDerece',
   yumusak: 'kar = smoothstep(esik − gecisM/2, esik + gecisM/2, h) · (1 − smoothstep(enDikEgimDerece − 3, enDikEgimDerece + 3, egim))',
-  not: 'h: UTM yüksekliği (m, DEM); eğim ve bakı 30 m aralıklı z=5 ızgarasında merkezî farkla. Kalibrasyon ikili kuralla, gecisM yumuşak kuralla seçildi.',
+  not: 'h: UTM yüksekliği (m, DEM); eğim ve bakı 30 m aralıklı z=5 ızgarasında merkezî farkla. altSinirM, kuzeyFarkM ve enDikEgimDerece ikili kuralın IoU\'sunu en büyütecek biçimde; gecisM, yumuşak kuralın WorldCover 70 oranına yumuşak IoU\'sunun en yüksek değerinin 0,01 içinde kalan en geniş geçiş olarak seçildi.',
 } as const;
 
 export function smoothstep(a: number, b: number, x: number): number {
@@ -41,7 +43,7 @@ export function egimVeKuzeylik(dhDe: number, dhDn: number): { egim: number; kuze
   const uz = Math.hypot(nx, ny, 1);
   const egim = (Math.acos(1 / uz) * 180) / Math.PI;
   const yatay = Math.hypot(nx, ny) / uz;
-  const kuzeylik = ny / uz / Math.max(yatay, KUZEYLIK_TABANI);
+  const kuzeylik = ny / uz / Math.max(yatay, KUZEYLIK_TABANI) + 0; // + 0: −0 → 0
   return { egim, kuzeylik };
 }
 
@@ -112,6 +114,8 @@ export interface KarSonucu {
   kesisim: number;
   birlesim: number;
   yumusakIou: number;
+  yumusakIouEnYuksek: number;
+  gecisEgrisi: { gecisM: number; yumusakIou: number }[];
   maskeOrnek: number;
   kuralOrnek: number;
   ornek: number;
@@ -164,24 +168,25 @@ export function karKalibreEt(o: Readonly<KarOrnekleri>, arama: Readonly<KarArama
     enDikEgimDerece: eniyi.enDikEgimDerece,
     gecisM: 0,
   };
-  // gecisM: yumuşak IoU
+  // gecisM: yumuşak IoU eğrisi; en yüksek değerin GECIS_TOLERANSI içinde kalan EN GENİŞ geçiş seçilir (uyum
+  // neredeyse aynıyken sert kar sınırı yerine yumuşak sınır; görüntüde basamak çizgisi olmasın)
   const p = new Float64Array(n);
-  let eniyiGecis = 0;
-  let eniyiYumusak = -1;
+  const egri: { gecisM: number; yumusakIou: number }[] = [];
   for (const g of arama.gecisM) {
     const k = { ...kural, gecisM: g };
     for (let i = 0; i < n; i++) p[i] = karYumusak(k, o.h[i], o.egim[i], o.kuzeylik[i]);
-    const v = yumusakIou(p, o.oran);
-    if (v > eniyiYumusak + 1e-12) {
-      eniyiYumusak = v;
-      eniyiGecis = g;
-    }
+    egri.push({ gecisM: g, yumusakIou: yumusakIou(p, o.oran) });
   }
-  kural.gecisM = eniyiGecis;
+  const enYuksek = Math.max(...egri.map((e) => e.yumusakIou));
+  let secilen = egri[0];
+  for (const e of egri) if (e.yumusakIou >= enYuksek - GECIS_TOLERANSI - 1e-12 && e.gecisM > secilen.gecisM) secilen = e;
+  if (secilen.yumusakIou < enYuksek - GECIS_TOLERANSI - 1e-12) secilen = egri.find((e) => e.yumusakIou === enYuksek)!;
+  const eniyiYumusak = secilen.yumusakIou;
+  kural.gecisM = secilen.gecisM;
   // yuvarlanmış kuralla ikili IoU'yu yeniden hesapla (raporlanan değer kuralın kendisinin)
   const tahmin = new Uint8Array(n);
   let kuralSay = 0;
   for (let i = 0; i < n; i++) if (karIkili(kural, o.h[i], o.egim[i], o.kuzeylik[i])) { tahmin[i] = 1; kuralSay++; }
   const r = iou(tahmin, maske);
-  return { kural, iou: r.iou, kesisim: r.kesisim, birlesim: r.birlesim, yumusakIou: eniyiYumusak, maskeOrnek: maskeSay, kuralOrnek: kuralSay, ornek: n };
+  return { kural, iou: r.iou, kesisim: r.kesisim, birlesim: r.birlesim, yumusakIou: eniyiYumusak, yumusakIouEnYuksek: enYuksek, gecisEgrisi: egri, maskeOrnek: maskeSay, kuralOrnek: kuralSay, ornek: n };
 }

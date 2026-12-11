@@ -40,7 +40,7 @@ export interface KaynakDosyasi {
   indir?: boolean;
 }
 export interface S2Karosu { karo: string; url: string; bayt?: number }
-export interface PolyHavenSabiti { url: string; bayt: number; sha256: string }
+export interface PolyHavenSabiti { url?: string; bayt: number; sha256: string }
 export interface Kaynaklar {
   surum: 1;
   s2: { ad: string; lisans: string; atif: string; onbellek: string; karolar: S2Karosu[]; bantlar: string[]; olcek: number; nodata: number };

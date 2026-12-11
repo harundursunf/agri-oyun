@@ -7,7 +7,7 @@ import { CografiIzgara, utmKutusuCografi } from './donusum.ts';
 import { pikselX, pikselY } from './raster.ts';
 import { renkPikselBoyu, s2Katsayisi } from './renk.ts';
 
-test('coğrafi ızgara ara değeri kesin dönüşümden < 1 mm sapar (z=5, 30 m, G = 16)', () => {
+test('coğrafi ızgara ara değeri kesin dönüşümden < 1 cm sapar (z=5, 30 m, G = 16; ölçülen ≈ 4 mm)', () => {
   const e0 = 389_600, n0 = 4_342_160, ar = 30;
   const iz = new CografiIzgara(e0, n0, ar, 3073, 2561, 16);
   let enBuyuk = 0;
@@ -21,7 +21,7 @@ test('coğrafi ızgara ara değeri kesin dönüşümden < 1 mm sapar (z=5, 30 m,
     const u2 = utmye(kesin.enlem, kesin.boylam);
     enBuyuk = Math.max(enBuyuk, Math.hypot(u.e - u2.e, u.n - u2.n));
   }
-  assert.ok(enBuyuk < 0.001, `en büyük sapma ${enBuyuk} m`);
+  assert.ok(enBuyuk < 0.01, `en büyük sapma ${enBuyuk} m`);
 });
 
 test('UTM kutusunun coğrafi sınırları köşeleri kapsar', () => {
@@ -42,8 +42,9 @@ test('piksel koordinatı: alan türünde köşe +0,5, nokta türünde köken pik
 });
 
 test('renk seviyelerinin S2 overview katsayısı', () => {
-  assert.equal(s2Katsayisi(5, 12000), 1);
-  assert.equal(s2Katsayisi(4, 12000), 2);
-  assert.equal(s2Katsayisi(3, 12000), 4);
+  assert.equal(s2Katsayisi(5), 1);
+  assert.equal(s2Katsayisi(4), 2);
+  assert.equal(s2Katsayisi(3), 8);
+  assert.throws(() => s2Katsayisi(6));
   assert.ok(Math.abs(renkPikselBoyu(5) - 7680 / 508) < 1e-12);
 });

@@ -64,7 +64,9 @@ test('kalibrasyon: bilinen kuralla üretilmiş maskeyi geri bulur (IoU ≈ 1)', 
   assert.ok(s.iou > 0.99, `iou ${s.iou}`);
   assert.equal(s.kural.kuzeyFarkM, 250);
   assert.ok(Math.abs(s.kural.altSinirM - 4200) <= 40, `altSinir ${s.kural.altSinirM}`);
-  assert.equal(s.kural.gecisM, 0);
+  // geçiş: en iyinin 0,01 içindeki en geniş
+  assert.ok(s.yumusakIou >= s.yumusakIouEnYuksek - 0.01 - 1e-12);
+  for (const e of s.gecisEgrisi) if (e.gecisM > s.kural.gecisM) assert.ok(e.yumusakIou < s.yumusakIouEnYuksek - 0.01);
 });
 
 test('kalibrasyon belirleyici ve yumuşak geçişi yumuşak maskeden seçer', () => {
@@ -75,6 +77,9 @@ test('kalibrasyon belirleyici ve yumuşak geçişi yumuşak maskeden seçer', ()
   const a = karKalibreEt(o, arama);
   const b = karKalibreEt(o, arama);
   assert.deepEqual(a, b);
-  assert.equal(a.kural.gecisM, 200);
+  // yumuşak IoU eğrisinin tepesi gerçek geçişte
+  const tepe = a.gecisEgrisi.reduce((x, e) => (e.yumusakIou > x.yumusakIou ? e : x));
+  assert.equal(tepe.gecisM, 200);
+  assert.ok(a.kural.gecisM >= 200 && a.kural.gecisM <= 300);
   assert.ok(Math.abs(a.kural.altSinirM - 4000) <= 40);
 });

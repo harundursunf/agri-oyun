@@ -15,7 +15,7 @@
 import { IZGARA, type KaroAdresi } from '../../ortak/sozlesme.ts';
 import { kenar } from '../../ortak/izgara.ts';
 import { CografiIzgara, utmKutusuCografi } from './donusum.ts';
-import { dagRengi, bakiVeEgim, demPencereleri, demYuksekligi, s2Bilineer, type DagTablosu } from './dag.ts';
+import { dagRengi, bakiVeEgim, demPencereleri, demYuksekligi, doymusMu, duzeltilenSinif, inisYoluRengi, s2Bilineer, type DagIzgarasi, type DagTablosu } from './dag.ts';
 import { enYakinIndis, kutuPikselAraligi, pencereOku, pikselX, pikselY, type KaroKaynagi, type Pencere } from './raster.ts';
 import { tonla, type TonParametreleri } from './ton.ts';
 
@@ -38,13 +38,17 @@ export interface RenkSeviyesi {
 }
 
 /**
- * S2 overview katsayısı: S2 pikselinin (enlem yönünde ≈ 9,26 m × katsayı) çıktı pikselinin 1/1,5'ini geçmediği en
- * büyük 2'nin kuvveti. z=5 (15,1 m) → 1, z=4 (30,2 m) → 2, z=3 (60,5 m) → 4.
+ * Seviye başına S2 overview katsayısı (S2 pikseli enlem yönünde ≈ 9,26 m × katsayı):
+ *   z=5 (15,1 m) → 1 (9,3 m kaynak; oynanabilir alan, en yakın plan, aşağı örnekleme)
+ *   z=4 (30,2 m) → 2 (18,6 m kaynak; Ağrı Dağı 25 km'den bu seviyeyle görünür, aşağı örnekleme)
+ *   z=3 (60,5 m) → 8 (74,2 m kaynak, hafif büyütme). 4 (37 m) olsaydı z=3 tek başına ≈ 113 MB S2 okuyordu ve toplam
+ *   300 MB bütçesini aşıyordu (ilk üretim: 351 MB). z=3 yalnız ufuk halkasında (saraydan 56–66 km, sis altında)
+ *   ve LOD köklerinde kullanılır.
  */
-export function s2Katsayisi(z: number, s2DereceBasinaPiksel: number): number {
-  const s2m = 111_320 / s2DereceBasinaPiksel;
-  let f = 1;
-  while (s2m * f * 2 <= renkPikselBoyu(z) / 1.5) f *= 2;
+export const S2_KATSAYILARI: Readonly<Record<number, number>> = { 3: 8, 4: 2, 5: 1 };
+export function s2Katsayisi(z: number): number {
+  const f = S2_KATSAYILARI[z];
+  if (!f) throw new Error(`renk z=${z} için S2 katsayısı yok`);
   return f;
 }
 
@@ -53,6 +57,7 @@ export interface RenkKaynaklari {
   wc: KaroKaynagi | null;
   dem: readonly KaroKaynagi[];
   dag: DagTablosu | null;
+  dagIzgara: DagIzgarasi | null;
   ton: TonParametreleri;
 }
 
@@ -61,6 +66,8 @@ export interface RenkKarosuSonucu {
   /** düzeltme öncesi ham ortalama (yalnız tanı için; tonlanmış değil) */
   gecersiz: number;
   dagDuzeltilen: number;
+  /** dağ düzeltmesinde rengi iniş yolundan alan piksel (geri kalanı dilim tablosundan) */
+  dagYolla: number;
   doymus: number;
 }
 
@@ -112,12 +119,13 @@ export async function renkKarosuUret(a: Readonly<KaroAdresi>, sev: Readonly<Renk
 
   // dağ düzeltmesi
   let dagDuzeltilen = 0;
+  let yolla = 0;
   let doymus = 0;
   if (k.dag && k.wc) {
-    const esik = k.dag.doymaEsigi;
+    const tablo = k.dag;
     const adaylar: number[] = [];
     for (let o = 0; o < B * B; o++) {
-      if (gecerli[o] && Math.min(ham[o * 3], ham[o * 3 + 1], ham[o * 3 + 2]) >= esik) adaylar.push(o);
+      if (gecerli[o] && doymusMu(tablo, ham[o * 3], ham[o * 3 + 1], ham[o * 3 + 2])) adaylar.push(o);
     }
     doymus = adaylar.length;
     if (adaylar.length) {
@@ -133,14 +141,18 @@ export async function renkKarosuUret(a: Readonly<KaroAdresi>, sev: Readonly<Renk
           const fj = B - 1 - Math.floor(o / B);
           cog.cografi(p, fj, t);
           const ix = enYakinIndis(wcp, pikselX(t[1], wcp.dbp, false), pikselY(t[0], wcp.dbp, false));
-          if (ix < 0 || !k.dag.siniflar.includes((wcp.bantlar[0] as Uint8Array)[ix])) continue;
+          if (ix < 0 || !duzeltilenSinif(tablo, (wcp.bantlar[0] as Uint8Array)[ix])) continue;
           const h = hAt(p, fj);
-          if (!(h >= k.dag.hReferansM)) continue;
-          const dE = (hAt(p + 1, fj) - hAt(p - 1, fj)) / (2 * px);
-          const dN = (hAt(p, fj + 1) - hAt(p, fj - 1)) / (2 * px);
-          if (!Number.isFinite(dE) || !Number.isFinite(dN)) continue;
-          const be = bakiVeEgim(dE, dN);
-          const c = dagRengi(k.dag, be.baki, be.egim);
+          if (!(h >= tablo.hReferansM)) continue;
+          let c = k.dagIzgara ? inisYoluRengi(tablo, k.dagIzgara, koseE + (p - 1.5) * px, koseN + (fj - 1.5) * px) : null;
+          if (c) yolla++;
+          else {
+            const dE = (hAt(p + 1, fj) - hAt(p - 1, fj)) / (2 * px);
+            const dN = (hAt(p, fj + 1) - hAt(p, fj - 1)) / (2 * px);
+            if (!Number.isFinite(dE) || !Number.isFinite(dN)) continue;
+            const be = bakiVeEgim(dE, dN);
+            c = dagRengi(tablo, be.baki, be.egim);
+          }
           ham[o * 3] = c[0];
           ham[o * 3 + 1] = c[1];
           ham[o * 3 + 2] = c[2];
@@ -153,7 +165,7 @@ export async function renkKarosuUret(a: Readonly<KaroAdresi>, sev: Readonly<Renk
   const gecersiz = enYakinlaDoldur(ham, gecerli, B, B);
   const cikti = new Uint8Array(B * B * 3);
   for (let i = 0; i < cikti.length; i++) cikti[i] = tonla(ham[i], k.ton);
-  return { rgb: cikti, gecersiz, dagDuzeltilen, doymus };
+  return { rgb: cikti, gecersiz, dagDuzeltilen, dagYolla: yolla, doymus };
 }
 
 /**
