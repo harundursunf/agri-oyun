@@ -1,13 +1,16 @@
-# S0 saplaması → P7. Oyuncu karakteri: MPFB + Blender 5.2.5, elle tetiklenir (MIMARI.md §8.1, §8.2).
-# workflow_dispatch'in GitHub'da görünmesi için dosyanın main'de olması gerekir; bu yüzden S0 ekledi.
-# P7 gerçek adımları yazar (Blender, MPFB, UAL, gltf-transform, KTX2); girdi adları sabittir.
+# Oyuncu karakteri: Blender 5.2.5 + MPFB 2.0.18 + UAL1 klipleri → GLB (MIMARI.md §8.1, §8.2). Elle tetiklenir.
+# Başlatmak: npm run bulut -- karakter [--karakterler deneme-kadin,deneme-erkek] [--proxy male1591]
+# Bir koşuda birden çok karakter üretilir (Blender ve MPFB kurulumu bir kez); proxy_karsilastirma=evet ise
+# her karakter ayrıca *_generic vekil ağla da çıkar. Çıktı "karakter" adlı artifact (yalnız GLB, bilgi.json,
+# inspect.md), 2 gün saklanır. Blender, apt kütüphane döngüsü ve MPFB kurulumu KürtçeReels'teki blender.yml'den
+# kopyalandı (o depo yalnız okundu).
 name: karakter
 
 on:
   workflow_dispatch:
     inputs:
       karakterler:
-        description: "Üretilecek karakterler, virgülle (araclar/veri/karakterler.json anahtarları)"
+        description: "Üretilecek karakterler, virgülle (araclar/veri/karakterler.json anahtarları; proxy açıkça: deneme-erkek@male_generic)"
         required: false
         type: string
         default: "deneme-kadin,deneme-erkek"
@@ -31,6 +34,145 @@ jobs:
   karakter:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      BLENDER_SURUM: "5.2.5"
+      KARAKTERLER: ${{ inputs.karakterler }}
+      KARSILASTIRMA: ${{ inputs.proxy_karsilastirma }}
     steps:
-      - name: Saplama
-        run: echo saplama
+      - uses: actions/checkout@v4
+
+      # Önbellekler indirmeden hemen sonra kaydedilir: sonraki adımlar başarısız olsa da bir dahaki koşu yeniden indirmez.
+      - name: Blender önbelleği
+        uses: actions/cache/restore@v4
+        id: blender
+        with:
+          path: ~/blender
+          key: blender-5.2.5
+      - name: Blender indir
+        if: steps.blender.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p ~/blender
+          curl -sfL "https://download.blender.org/release/Blender${BLENDER_SURUM%.*}/blender-${BLENDER_SURUM}-linux-x64.tar.xz" | tar xJ -C ~/blender --strip-components=1
+      - name: Blender önbelleğe
+        if: steps.blender.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/blender
+          key: blender-5.2.5
+      - name: Kütüphaneler
+        run: |
+          # sunucu imajları arasında paket adları değişebiliyor: her paket ayrı kurulur, eksik olan atlanır
+          sudo apt-get update -qq || true
+          for p in libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libegl1 xvfb libgl1-mesa-dri libegl-mesa0; do
+            sudo apt-get install -y -qq $p > /dev/null 2>&1 || echo "kurulamadı: $p"
+          done
+          which xvfb-run
+      - run: nproc && free -g && ~/blender/blender --version | head -1
+
+      - name: MakeHuman önbelleği
+        uses: actions/cache/restore@v4
+        id: mh
+        with:
+          path: ~/mh
+          key: mpfb-2.0.18-sistem-2
+      - name: MakeHuman indir
+        if: steps.mh.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p ~/mh
+          curl -sfL -o ~/mh/mpfb.zip "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip"
+          curl -sfL -o ~/mh/sistem.zip "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip" \
+            || curl -sfL -o ~/mh/sistem.zip "https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+          ls -la ~/mh
+      - name: MakeHuman doğrula
+        shell: bash
+        run: |
+          echo "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad  $HOME/mh/mpfb.zip" | sha256sum -c -
+          # Sistem paketinin yayımlanmış özeti yok; ilk indirmenin (karakter #1, 48627131660, 280.737.770 bayt)
+          # özeti sabitlendi. Önbellekten gelen dosya da her koşuda denetlenir: kaynak değişirse koşu burada durur
+          # (o zaman yeni paket incelenir, özet ve önbellek anahtarı birlikte güncellenir).
+          echo "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107  $HOME/mh/sistem.zip" | sha256sum -c -
+      - name: MakeHuman önbelleğe
+        if: steps.mh.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/mh
+          key: mpfb-2.0.18-sistem-2
+
+      - name: Animasyon önbelleği (UAL1, UAL2; CC0)
+        uses: actions/cache/restore@v4
+        id: anim
+        with:
+          path: ~/anim
+          key: anim-ual-oga-2025-04
+      - name: UAL indir
+        if: steps.anim.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p ~/anim
+          curl -sfL -o ~/anim/ual1.zip "https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip"
+          curl -sfL -o ~/anim/ual2.zip "https://opengameart.org/sites/default/files/universal_animation_library_2standard.zip"
+      - name: UAL doğrula
+        shell: bash
+        run: |
+          cd ~/anim
+          printf '%s  %s\n' \
+            18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2 ual1.zip \
+            ec0e40d6d78fe9aaad59e322f40865a8675c22f0745e291622e54520391a9217 ual2.zip | sha256sum -c -
+      - name: Animasyon önbelleğe
+        if: steps.anim.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/anim
+          key: anim-ual-oga-2025-04
+
+      - name: MPFB kur
+        run: ~/blender/blender --command extension install-file -r user_default -e ~/mh/mpfb.zip
+      - name: Karakterler (Blender + MPFB)
+        shell: bash
+        run: |
+          xvfb-run -a -s '-screen 0 1280x1024x24' ~/blender/blender -b --python-exit-code 1 -P blender/oyun-karakter.py -- \
+            --veri araclar/veri/karakterler.json --karakterler "$KARAKTERLER" --karsilastirma "$KARSILASTIRMA" \
+            --varlik "$HOME/mh/sistem.zip" --ual "$HOME/anim/ual1.zip" --cikti out/ham
+          ls -la out/ham
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: KTX-Software 4.4.2
+        shell: bash
+        run: |
+          curl -sfL -o /tmp/ktx.deb "https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.deb"
+          echo "b7d4a0833a5aff570f01f56413e40ea8db291212  /tmp/ktx.deb" | sha1sum -c -
+          sudo apt-get install -y -qq /tmp/ktx.deb > /dev/null
+          ktx --version
+      - name: Sıkıştır (meshopt; WebP ve KTX2)
+        shell: bash
+        run: |
+          mkdir -p out/karakter
+          for g in out/ham/*.glb; do node araclar/model/sikistir.ts "$g" --cikti out/karakter --ktx2 evet; done
+          ls -la out/karakter
+      - name: Bütçe denetimi
+        shell: bash
+        run: |
+          durum=0
+          for g in out/karakter/*.glb; do
+            case "$g" in *generic*) b=oyuncu-generic ;; *) b=oyuncu-hafif ;; esac
+            node araclar/model/denetle.ts "$g" --butce "$b" || durum=1
+          done
+          exit $durum
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: karakter
+          path: |
+            out/karakter/*.glb
+            out/karakter/*.bilgi.json
+            out/karakter/*.inspect.md
+            out/ham/*.bilgi.json
+          retention-days: 2
+          if-no-files-found: warn

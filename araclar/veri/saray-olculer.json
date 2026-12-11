@@ -34,93 +34,130 @@
   },
   "olculer": {
     "taban": {
-      "deger": [115, 50],
+      "deger": [
+        115,
+        50
+      ],
       "birim": "m",
-      "kaynak": ["tdv-eyice", "yildirim-2011", "kultur-portali"],
+      "kaynak": [
+        "tdv-eyice",
+        "yildirim-2011",
+        "kultur-portali"
+      ],
       "durum": "dogrulandi",
       "not": "Uzun kenar doğu–batı doğrultusunda. TDV İA '50 × 115 m', Kültür Portalı '115 × 50 m tesviye alanı'. Saray platformu düzeltmesinin tabanı (MIMARI.md §5.3); P7'nin kabulü: model tabanı bu değere ± 0,1 m."
     },
     "alan": {
       "deger": 7600,
       "birim": "m²",
-      "kaynak": ["tdv-eyice"],
+      "kaynak": [
+        "tdv-eyice"
+      ],
       "durum": "celiskili",
       "not": "TDV İA ≈7.600 m² diyor; 115 × 50 = 5.750 m². OSM dış halkası (way 95822585) 6.200 m². Fark platformdan ya da teraslardan gelebilir; plana bakılmadan çözülmez."
     },
     "dogrultu": {
       "deger": "doğu–batı",
       "birim": null,
-      "kaynak": ["tdv-eyice"],
+      "kaynak": [
+        "tdv-eyice"
+      ],
       "durum": "dogrulandi",
-      "not": "OSM relation 1382693'ün en küçük dikdörtgeninde uzun eksen ≈65° [hesap]; P2 iki yönü karşılaştırıp rapora yazar (MIMARI.md §5.3)."
+      "not": "OSM relation 1382693'ün (dış halka way 95822585) en küçük dikdörtgeninde uzun eksen azimutu girişe doğru 115,2° (karşı yön 295,2°), 124,5 × 66,7 m [hesap, P7; iki kez bağımsız hesaplandı]. Ana giriş düğümü 14122206741 halkanın ağırlık merkezinden 111,8° azimutta: uzun eksen girişe doğru bakıyor, yön doğru. MIMARI.md §5.3'teki ≈65° bu eksenin doğu–batı aynası (360° − 295,2° = 64,8°): matematik açısından (doğudan saat tersine 154,8°) azimuta geçerken işaret ters alınmış. 'Doğu–batı' ifadesiyle 115° uyuşur (doğuya 25° sapma). P2'nin yerleşimi bu değerle karşılaştırması gerekir."
     },
     "giris_cephesi": {
       "deger": "doğu",
       "birim": null,
-      "kaynak": ["tdv-eyice"],
+      "kaynak": [
+        "tdv-eyice"
+      ],
       "durum": "dogrulandi",
       "not": "Ana giriş OSM'de node 14122206741 (entrance=main); oyundaki tetik orada (MIMARI.md §6.8)."
     },
     "harem_kot_farki": {
       "deger": 0.8,
       "birim": "m",
-      "kaynak": ["yildirim-2011"],
+      "kaynak": [
+        "yildirim-2011"
+      ],
       "durum": "dogrulandi",
       "not": "Kaynakta harem +0,8 m yüksekte. Hangi döşemeye göre ölçüldüğü MIMARI.md'de yazılı değil; P7 kaynağa bakıp netleştirir."
     },
     "minare_konumu": {
       "deger": "kubbenin kuzeybatı köşesi",
       "birim": null,
-      "kaynak": ["yildirim-2011"],
+      "kaynak": [
+        "yildirim-2011"
+      ],
       "durum": "dogrulandi",
       "not": null
     },
     "kubbe_tasiyici": {
       "deger": "pandantiflerle dört paye üzerinde",
       "birim": null,
-      "kaynak": ["yildirim-2011"],
+      "kaynak": [
+        "yildirim-2011"
+      ],
       "durum": "dogrulandi",
       "not": null
     },
     "kubbe_ic_capi": {
       "deger": 8,
       "birim": "m",
-      "kaynak": ["tan"],
+      "kaynak": [
+        "tan"
+      ],
       "durum": "dogrulandi",
       "not": "Alt sınır: kaynakta iç çap 8 m'den büyük. Kesin değer yok."
     },
     "mutfak_alani": {
       "deger": 100,
       "birim": "m²",
-      "kaynak": ["tdv-eyice"],
+      "kaynak": [
+        "tdv-eyice"
+      ],
       "durum": "dogrulandi",
       "not": "≈100 m². OSM way 1552243795: 105 m²."
     },
     "birinci_avlu": {
-      "deger": [50, 30],
+      "deger": [
+        50,
+        30
+      ],
       "birim": "m",
-      "kaynak": ["tan"],
+      "kaynak": [
+        "tan"
+      ],
       "durum": "celiskili",
       "not": "TAN 50 × 30 m diyor; TDV İA birinci avluyu kare diye anlatıyor. Plana bakılmadan çözülmez."
     },
     "osm_dis_cizgi": {
-      "deger": [124.4, 66.7],
+      "deger": [
+        124.4,
+        66.7
+      ],
       "birim": "m",
-      "kaynak": ["osm"],
+      "kaynak": [
+        "osm"
+      ],
       "durum": "celiskili",
       "not": "OSM dış çizgisi kaynaklardaki 115 × 50 m ile uyuşmuyor; model için kullanılmaz (MIMARI.md §8.4)."
     },
     "zemin": {
       "deger": "açık renkli kireçtaşı kayalık",
       "birim": null,
-      "kaynak": ["yildirim-2011"],
+      "kaynak": [
+        "yildirim-2011"
+      ],
       "durum": "dogrulandi",
       "not": "Arazinin kaya detay katmanı seçiminde de kullanıldı (MIMARI.md §5.5)."
     },
     "tas_turu_sayisi": {
       "deger": 6,
       "birim": null,
-      "kaynak": ["bulat-2015"],
+      "kaynak": [
+        "bulat-2015"
+      ],
       "durum": "dogrulandi",
       "not": "Kaynakta altı taş türü sayılıyor."
     },
@@ -129,28 +166,266 @@
       "birim": "m",
       "kaynak": [],
       "durum": "tahmin",
-      "not": "Kaynak yok (MIMARI.md §8.4)."
+      "not": "Kaynak yok (MIMARI.md §8.4). Model v0 kaynaksız görsel tahmin kullanır: model_v0.tahminler.minare."
     },
     "kubbe_dis_olculeri": {
       "deger": null,
       "birim": "m",
       "kaynak": [],
       "durum": "tahmin",
-      "not": "Kaynak yok (MIMARI.md §8.4)."
+      "not": "Kaynak yok (MIMARI.md §8.4). Model v0 kaynaksız görsel tahmin kullanır: model_v0.tahminler.kubbe."
     },
     "kat_yukseklikleri": {
       "deger": null,
       "birim": "m",
       "kaynak": [],
       "durum": "tahmin",
-      "not": "Kaynak yok (MIMARI.md §8.4)."
+      "not": "Kaynak yok (MIMARI.md §8.4). Model v0 kaynaksız görsel tahmin kullanır: model_v0.tahminler.kanat_yuksekligi."
     },
     "duvar_yukseklikleri": {
       "deger": null,
       "birim": "m",
       "kaynak": [],
       "durum": "tahmin",
-      "not": "Kaynak yok (MIMARI.md §8.4)."
+      "not": "Kaynak yok (MIMARI.md §8.4). Model v0 kaynaksız görsel tahmin kullanır: model_v0.tahminler.dis_duvar_yuksekligi."
+    }
+  },
+  "model_v0": {
+    "not": "Kütle modeli v0 (blender/saray.py) için kullanılan sayılar. 'olculer' bölümündeki kaynaklı değerler (taban, yön, giriş, harem kotu, minare konumu, kubbe iç çapı alt sınırı) oradan okunur; buradakiler KAYNAKSIZ GÖRSEL TAHMİNDİR (durum: tahmin) ve hiçbir oyun metninde gösterilmez. Avlu, cami ve mutfak dikdörtgenleri OSM'den oranlandı: relation 1382693 dış halkasının en küçük dikdörtgeni (uzun eksen azimutu girişe doğru 115,2°, 124,5 × 66,7 m) model çerçevesine (Z uzun eksen, giriş +Z; X ona dik, girişe bakınca sol) taşınıp 115 × 50'ye ölçeklendi; cami ve mutfak ölçeklenmemiş OSM boyutuyla ölçekli merkezlerine kondu. Uzunluklar metre; dikdörtgenler [x0, x1, z0, z1]. Akok 1961 rölövesine erişilince düzeltilir (MIMARI.md §8.4, §15-4).",
+    "tahminler": {
+      "birinci_avlu": {
+        "deger": [
+          -10.5,
+          15.5,
+          26.0,
+          54.5
+        ],
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [
+          "osm"
+        ],
+        "not": "OSM iç halka way 1552243788, 115 × 50'ye oranlandı (ölçeksiz 34,5 × 30,3 m). Birinci avlu ölçüsü kaynaklarda çelişkili (olculer.birinci_avlu)."
+      },
+      "ikinci_avlu": {
+        "deger": [
+          -3.0,
+          9.0,
+          -16.0,
+          14.5
+        ],
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [
+          "osm"
+        ],
+        "not": "OSM iç halka way 95822728, oranlandı (ölçeksiz 15,5 × 32,9 m)."
+      },
+      "cami": {
+        "deger": [
+          9.0,
+          19.0,
+          -16.0,
+          -6.5
+        ],
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [
+          "osm"
+        ],
+        "not": "OSM way 1552243794 (ölçeksiz 10,8 × 9,5 m) ikinci avlunun kuzeyinde; ölçekli merkeze ölçeksiz boyutla kondu. Kubbe iç çapı > 8 m (olculer.kubbe_ic_capi) bu kütleye sığar."
+      },
+      "mutfak": {
+        "deger": [
+          -9.9,
+          0.6,
+          -41.1,
+          -30.7
+        ],
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [
+          "osm"
+        ],
+        "not": "OSM way 1552243795 (≈105 m²; kaynakta ≈100 m², olculer.mutfak_alani) haremin içinde; ölçekli merkeze ölçeksiz boyutla kondu."
+      },
+      "kaide_derinligi": {
+        "deger": 4.0,
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Araziye gömülen kaidenin y = 0'ın altındaki derinliği; DEM'in kaba kalan kısmını örter (MIMARI.md §8.4)."
+      },
+      "dis_duvar_yuksekligi": {
+        "deger": 9.0,
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Doğu cephesi duvarı."
+      },
+      "birinci_avlu_kutle_yuksekligi": {
+        "deger": 7.0,
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Birinci avlunun kuzey ve güneyindeki kütleler."
+      },
+      "kanat_yuksekligi": {
+        "deger": 10.0,
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "İkinci avlunun kuzey ve güney kanatları."
+      },
+      "harem_yuksekligi": {
+        "deger": 12.0,
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Avlu döşemesinden (y = 0); harem +0,8 m kaide üstünde (olculer.harem_kot_farki)."
+      },
+      "harem_kaide_tasmasi": {
+        "deger": 1.2,
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "+0,8 m'lik harem kaidesinin ikinci avluya taşan kısmı."
+      },
+      "mutfak_cati_farki": {
+        "deger": 1.5,
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Mutfak kütlesi harem çatısından bu kadar yüksek gösterilir (yerini okutmak için)."
+      },
+      "tac_kapi": {
+        "deger": {
+          "x0": -3.0,
+          "x1": 9.4,
+          "derinlik": 3.0,
+          "yukseklik": 15.0,
+          "gecit_x0": 1.2,
+          "gecit_x1": 5.2,
+          "gecit_yukseklik": 6.0,
+          "nis_x0": 0.2,
+          "nis_x1": 6.2,
+          "nis_derinlik": 1.6,
+          "nis_omuz": 8.0,
+          "nis_tepe": 11.5
+        },
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Taç kapı kütlesi ve geçidi; geçit OSM ana girişinin (node 14122206741) model çerçevesindeki yerinde (X ≈ 3,2). Ön yüzde geçidi içine alan derin, sivri tepeli bir niş (nis_*: genişlik, derinlik, kemer omzu ve tepesi); kapı nişin arka duvarında. Ölçüler kaynaksız görsel tahmin; kemer iki düz parçayla yaklaşık (v0)."
+      },
+      "ikinci_kapi": {
+        "deger": {
+          "gecit_x0": 1.0,
+          "gecit_x1": 5.0,
+          "gecit_yukseklik": 5.5,
+          "yukseklik": 12.0
+        },
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "İki avlu arasındaki kütle ve geçidi."
+      },
+      "cami_yuksekligi": {
+        "deger": 11.0,
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Cami kütlesinin saçak yüksekliği."
+      },
+      "kubbe": {
+        "deger": {
+          "dis_yaricap": 4.8,
+          "kasnak_yukseklik": 1.6
+        },
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Kubbenin dış ölçüleri kaynaklarda yok (olculer.kubbe_dis_olculeri)."
+      },
+      "minare": {
+        "deger": {
+          "x": 18.4,
+          "z": -15.4,
+          "kaide_kenar": 3.2,
+          "yaricap": 1.3,
+          "yukseklik": 24.0,
+          "serefe_yukseklik": 19.5,
+          "bant": 0.6
+        },
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Konum kaynaklı: kubbenin (cami kütlesinin) kuzeybatı köşesi (olculer.minare_konumu); yükseklik ve ölçüler tahmin (olculer.minare_yuksekligi). Kırmızı ve açık renkli taş sıralarının bant genişliği tahmin."
+      },
+      "sacak": {
+        "deger": {
+          "tasma": 0.25,
+          "kalinlik": 0.35
+        },
+        "birim": "m",
+        "durum": "tahmin",
+        "kaynak": [],
+        "not": "Kütlelerin üst kenarındaki taş bant."
+      }
+    },
+    "dokular": {
+      "tas": {
+        "ad": "sandstone_blocks_05",
+        "renk": "sandstone_blocks_05_diff_1k.jpg",
+        "normal": "sandstone_blocks_05_nor_gl_1k.jpg",
+        "karo_m": 3.0,
+        "puruzluluk": 0.85,
+        "indir": [
+          {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_05/sandstone_blocks_05_diff_1k.jpg",
+            "md5": "2c3651fdf1071d7b60d82f0e86953968"
+          },
+          {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_05/sandstone_blocks_05_nor_gl_1k.jpg",
+            "md5": "cb9d5f4e66155a34236d6e2420ce276b"
+          }
+        ],
+        "not": "Poly Haven (CC0), kesme taş; karo boyu Poly Haven API 'dimensions' (3000 mm). MIMARI.md §8.4."
+      },
+      "tas_kirmizi": {
+        "ad": "sandstone_blocks_05",
+        "renk": "sandstone_blocks_05_diff_1k.jpg",
+        "normal": "sandstone_blocks_05_nor_gl_1k.jpg",
+        "karo_m": 3.0,
+        "puruzluluk": 0.85,
+        "indir": [],
+        "not": "Minaredeki kırmızı taş sıraları: aynı doku, glTF baseColorFactor ile kırmızıya çarpılır (malzeme_carpani; görsel seçim)."
+      },
+      "zemin": {
+        "ad": "volcanic_rock_tiles",
+        "renk": "volcanic_rock_tiles_diff_1k.jpg",
+        "normal": "volcanic_rock_tiles_nor_gl_1k.jpg",
+        "karo_m": 1.8,
+        "puruzluluk": 0.9,
+        "indir": [
+          {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/volcanic_rock_tiles/volcanic_rock_tiles_diff_1k.jpg",
+            "md5": "15f53f44ac13edf392185bb808c1d3b8"
+          },
+          {
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/volcanic_rock_tiles/volcanic_rock_tiles_nor_gl_1k.jpg",
+            "md5": "454002753a62aef29fe066e0a3b5d0ec"
+          }
+        ],
+        "not": "Poly Haven (CC0), bazalt döşeme; karo boyu API'de 1800 mm. MIMARI.md §8.4."
+      }
+    },
+    "malzeme_carpani": {
+      "tas_kirmizi": [
+        0.78,
+        0.46,
+        0.38
+      ]
     }
   }
 }

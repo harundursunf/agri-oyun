@@ -1,0 +1,50 @@
+{
+  "surum": 1,
+  "aciklama": "Model bütçeleri (MIMARI.md §8.5). npm run model:denetle -- <glb> --butce <ad>. MB = 1.000.000 bayt. 'glb_en_cok_mb' WebP sürümüne, 'ktx2_glb_en_cok_mb' KTX2 sürümüne (<ad>.ktx2.glb) uygulanır; statik/model altındaki her dosya git'te durduğu için 2 MB'ı geçmez (MIMARI.md §3). GPU doku belleği tahmini: KTX2 için piksel başına 1 bayt, WebP/PNG için 4 bayt, mip zinciri ×4/3. Sahibi P7.",
+  "butceler": {
+    "oyuncu-hafif": {
+      "aciklama": "Oyuncu, düşük poligonlu vekil ağ (male1591 / female1605). Hesap ≈14,2k üçgen.",
+      "ucgen_en_cok": 16000,
+      "eklem": 53,
+      "etki_en_cok": 4,
+      "cizim_en_cok": 7,
+      "glb_en_cok_mb": 1.0,
+      "ktx2_glb_en_cok_mb": 2.0,
+      "gpu_doku_ktx2_en_cok_mb": 15,
+      "alfa_kipleri": ["OPAQUE", "MASK"],
+      "klipler": ["bekle", "yuru", "kos", "hizli_kos"],
+      "bilgi_dolu": ["adim_hizi_m_sn.yuru", "adim_hizi_m_sn.kos", "adim_hizi_m_sn.hizli_kos", "boy_m", "lisans"]
+    },
+    "oyuncu-generic": {
+      "aciklama": "Oyuncu, karşılaştırma için *_generic vekil ağ (~27k üçgen gövde).",
+      "ucgen_en_cok": 40000,
+      "eklem": 53,
+      "etki_en_cok": 4,
+      "cizim_en_cok": 7,
+      "glb_en_cok_mb": 2.0,
+      "ktx2_glb_en_cok_mb": 2.0,
+      "gpu_doku_ktx2_en_cok_mb": 15,
+      "alfa_kipleri": ["OPAQUE", "MASK"],
+      "klipler": ["bekle", "yuru", "kos", "hizli_kos"],
+      "bilgi_dolu": ["adim_hizi_m_sn.yuru", "adim_hizi_m_sn.kos", "adim_hizi_m_sn.hizli_kos", "boy_m", "lisans"]
+    },
+    "saray": {
+      "aciklama": "İshak Paşa Sarayı v0 kütle modeli. GLB sınırı dokular hariç (MIMARI.md §8.5).",
+      "ucgen_en_cok": 20000,
+      "cizim_en_cok": 8,
+      "glb_en_cok_mb": 1.5,
+      "doku_haric": true,
+      "ktx2_glb_en_cok_mb": 2.0,
+      "gpu_doku_ktx2_en_cok_mb": 30,
+      "alfa_kipleri": ["OPAQUE"],
+      "carp_en_az": 1,
+      "carp_en_cok": 50,
+      "taban": {
+        "dugum": "taban",
+        "olcu": "araclar/veri/saray-olculer.json",
+        "tolerans_m": 0.1
+      },
+      "bilgi_dolu": ["tahminler", "celiskili", "lisans"]
+    }
+  }
+}
