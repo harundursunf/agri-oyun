@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { CIKTILAR, depoYolu } from '../yollar.ts';
-import { acVeBekle, adres, sayfaAc, sunucuHazirla, tarayiciAc, type BeklemeKipi, type GpuKipi } from './tarayici.ts';
+import { acVeBekle, adres, sayfaAc, sunucuHazirla, tarayiciAc, ZAMAN_CARPANI, type BeklemeKipi, type GpuKipi } from './tarayici.ts';
 
 const { values: s } = parseArgs({
   options: {
@@ -71,7 +71,8 @@ try {
   } catch (h) {
     hatalar.push(`bekleme: ${(h as Error).message}`);
   }
-  await sayfa.screenshot({ path: cikti });
+  // Yazılım GPU'sunda tek kare saniyeler sürebilir: varsayılan 30 s yetmeyebilir
+  await sayfa.screenshot({ path: cikti, timeout: 30_000 * ZAMAN_CARPANI });
   rapor.sureMs = Math.round(performance.now() - t0);
   rapor.bayt = fs.statSync(cikti).size;
 

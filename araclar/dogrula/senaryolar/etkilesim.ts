@@ -378,7 +378,7 @@ async function ikiBoyut(b: SenaryoBaglami): Promise<Record<string, unknown>> {
         if (sonuc[s.ad].gecti) continue;
         await acVeBekle(sayfa, adres(b.kok, s.url), { bekle: 'yukleme' });
         const yol = path.join(b.cikti, `2b-${s.ad}.png`);
-        await sayfa.screenshot({ path: yol });
+        await sayfa.screenshot({ path: yol, timeout: 30_000 * ZAMAN_CARPANI });
         const f = await karsilastir(path.join(klasor, `2b-${s.ad}.png`), yol, path.join(b.cikti, `fark-${s.ad}.png`));
         sonuc[s.ad].turlar.push({ farkliPiksel: f.farkliPiksel, enBuyukFark: f.enBuyukFark });
         sonuc[s.ad].gecti = kabul(f);
