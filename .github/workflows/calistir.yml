@@ -27,6 +27,11 @@ on:
         required: false
         type: string
         default: ""
+      blender:
+        description: "Blender 5.2.5 kurulsun mu (~/blender/blender; başsız çizim için xvfb-run -a)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,6 +60,34 @@ jobs:
           restore-keys: onbellek-
       - name: Kurulum
         run: npm ci
+      # İsteğe bağlı Blender (saray.yml ile aynı sürüm ve önbellek anahtarı)
+      - name: Blender önbelleği
+        if: inputs.blender
+        uses: actions/cache/restore@v4
+        id: blender
+        with:
+          path: ~/blender
+          key: blender-5.2.5
+      - name: Blender indir
+        if: inputs.blender && steps.blender.outputs.cache-hit != true
+        shell: bash
+        run: |
+          mkdir -p ~/blender
+          curl -sfL "https://download.blender.org/release/Blender5.2/blender-5.2.5-linux-x64.tar.xz" | tar xJ -C ~/blender --strip-components=1
+      - name: Blender önbelleğe
+        if: inputs.blender && steps.blender.outputs.cache-hit != true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/blender
+          key: blender-5.2.5
+      - name: Blender kütüphaneleri
+        if: inputs.blender
+        run: |
+          sudo apt-get update -qq || true
+          for p in libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libegl1 xvfb libgl1-mesa-dri libegl-mesa0; do
+            sudo apt-get install -y -qq $p > /dev/null 2>&1 || echo "kurulamadı: $p"
+          done
+          ~/blender/blender --version | head -1
       - name: Komut
         shell: bash
         run: |

@@ -2,7 +2,8 @@
 // Geliştirme bilgisayarı (7,4 GB RAM, ayrı GPU yok) yorulmasın diye kurulum, build, tarayıcı görüntüleri ve veri üretimi buradan yapılır.
 //
 // Kullanım:
-//   node araclar/uzak.mjs "<komut>" [--dal <dal>] [--cikti "<yol> <yol>"] [--bekle-dk 9]
+//   node araclar/uzak.mjs "<komut>" [--dal <dal>] [--cikti "<yol> <yol>"] [--bekle-dk 9] [--blender]
+//     --blender: sunucuya Blender 5.2.5 kurulur (~/blender/blender; başsız: xvfb-run -a ~/blender/blender -b ...)
 //   node araclar/uzak.mjs --izle <calisma_id> [--bekle-dk 9]     → yarıda kalan beklemeyi sürdürür
 //
 // Notlar:
@@ -110,6 +111,9 @@ async function izle(id, bekleDk) {
   }
 }
 
+// Bayrak (değersiz): komuta karışmasın diye argv'den çıkarılır
+const blenderIste = argv.includes('--blender');
+if (blenderIste) argv.splice(argv.indexOf('--blender'), 1);
 const bekleDk = Number(secenek('--bekle-dk', '9'));
 const izleId = secenek('--izle', null);
 if (izleId) {
@@ -121,7 +125,7 @@ if (izleId) {
   if (!komut) { console.error('komut verilmedi. Kullanım: node araclar/uzak.mjs "<komut>" [--ref <dal>]'); process.exit(2); }
   const etiket = `${dal.replace(/[^\w.-]+/g, '-')}-${Date.now().toString(36)}`;
   await ist(`/actions/workflows/${IS_AKISI}/dispatches`, {
-    method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { komut, cikti, etiket, dal } }),
+    method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { komut, cikti, etiket, dal, blender: blenderIste } }),
   });
   console.log(`[${saat()}] başlatıldı: dal ${dal} · ${komut}`);
   const c = await calismayiBul(etiket, Date.now() + 120000);
