@@ -1,4 +1,4 @@
-"""İshak Paşa Sarayı Çevresi 2 — Kapı Önündeki Kayalık Tepe (ÇEVRE 2).
+"""İshak Paşa Sarayı Çevresi 2b — Kapı Önündeki Kayalık Tepe (Yüksek Detay, ÇEVRE 2b).
 
 Blender 5.2.5'te başsız çalışır:
   xvfb-run -a ~/blender/blender -b --factory-startup --python-exit-code 1 -P blender/saray_cevre_kaya.py -- \\
@@ -7,6 +7,7 @@ Blender 5.2.5'te başsız çalışır:
 Ölçü ve kaynaklar:
   - OSM: way 1552243787 (natural=bare_rock), x: 10,35..49,22 m, y: -18,16..+5,72 m
   - Yükseklik haritası: belgeler/saray/cevre-yukseklik.{json,bin}
+  - Renk: 027 fotoğrafı kaya bölgesi ortanca RGB (88,79,78 / #584f4e gölge, #7c756c gri-bej ana ton)
   - Fotoğraflar: 027, 079, 016, 017, 037
 """
 
@@ -27,7 +28,6 @@ from saray_guney_cephe import guney_cephe_kur
 from saray_cevre_meydan import YukseklikHaritasi, cevre_meydan_kur
 
 
-# OSM way 1552243787 (natural=bare_rock) — batı kenarı meydan (x=11) ile çakışmasın diye x >= 11,35 kırpılır
 KAYA_POLIGON = [
     (28.73, -18.16), (40.61, -16.86), (49.22, -10.25), (48.55, -3.96),
     (44.78, 2.39), (37.85, 5.72), (25.48, 5.46), (16.87, 3.68),
@@ -93,40 +93,91 @@ def poligon_mesafe(x, y, poly):
     return d if poligon_icinde_mi(x, y, poly) else -d
 
 
-def kaya_yuksekligi(yh, x, y, d_ic):
+def yarik_alani(x, y):
+    """Dikey yarık/çatlak yoğunluğu [0..1]: 1 = derin yarık dibi, 0 = sağlam kaya."""
+    # İki kesişen çatlak ağı (yaklaşık K-G ve D-B kırık hatları)
+    c1 = abs(_fbm(x * 0.24 + 1.3, y * 0.14 - 2.1))
+    c2 = abs(_fbm(x * 0.15 - 4.7, y * 0.27 + 5.2))
+    m = min(c1, c2)
+    if m >= 0.13:
+        return 0.0
+    t = 1.0 - (m / 0.13)
+    return t * t
+
+
+def kaya_yuksekligi_ve_yarik(yh, x, y, d_ic):
     zb = yh.z(x, y)
-    if d_ic <= -0.2:
-        return zb - 1.15
-    env = min(1.0, max(0.0, (d_ic + 0.2) / 5.5)) ** 0.72
-    # Ana sırt (x≈30, y≈-5) + doğu omzu (x≈41, y≈-7), batı ucu (079 önü) daha alçak
-    sirt1 = math.exp(-((x - 29.5) ** 2 / 140.0 + (y + 5.0) ** 2 / 65.0))
-    sirt2 = math.exp(-((x - 41.0) ** 2 / 80.0 + (y + 7.5) ** 2 / 55.0))
-    ham_h = (4.8 * sirt1 + 3.4 * sirt2 + 1.6) * env
+    if d_ic <= -0.15:
+        return zb - 1.25, 0.0
+    env = min(1.0, max(0.0, (d_ic + 0.15) / 5.0)) ** 0.68
+    sirt1 = math.exp(-((x - 29.5) ** 2 / 145.0 + (y + 5.0) ** 2 / 68.0))
+    sirt2 = math.exp(-((x - 41.0) ** 2 / 85.0 + (y + 7.5) ** 2 / 55.0))
+    ham_h = (4.9 * sirt1 + 3.5 * sirt2 + 1.7) * env
 
-    # Katmanlı basamak (sedimanter/volkanik tabaka hissi) + kırık gürültü
-    tabaka_in = ham_h + 0.10 * x + 0.05 * y + 0.35 * _fbm(x * 0.16, y * 0.16)
-    basamak = 0.78
-    katmanli = math.floor(tabaka_in / basamak) * basamak + 0.30 * (tabaka_in % basamak)
-    dh = 0.45 * katmanli + 0.55 * ham_h + 0.65 * env * _fbm(x * 0.28 + 3.1, y * 0.28 - 1.7)
-    return zb - 0.35 * (1.0 - env) + max(0.0, dh)
+    # Belirgin jeolojik katman basamakları (eğimli tabaka + keskin basamak)
+    tabaka_in = ham_h + 0.11 * x + 0.05 * y + 0.30 * _fbm(x * 0.18, y * 0.18)
+    basamak = 0.72
+    faz = (tabaka_in % basamak) / basamak
+    keskin_faz = 0.5 + 0.5 * math.tanh((faz - 0.5) * 6.0)
+    katmanli = math.floor(tabaka_in / basamak) * basamak + keskin_faz * basamak
+    dh = 0.58 * katmanli + 0.42 * ham_h + 0.55 * env * _fbm(x * 0.45 + 3.1, y * 0.45 - 1.7)
+
+    # 0,3–1,0 m derinlikte dikey yarıklar
+    yarik = yarik_alani(x, y) * env
+    dh -= 0.95 * yarik
+    return zb - 0.35 * (1.0 - env) + max(0.0, dh), yarik
 
 
-def kaya_blok_ekle(g, m, cx, cy, cz, rx, ry, rz, seed):
-    """Kırık kaya bloğu (eğimli/konik üstlü, yamaca gömülü doğal kaya çıkıntısı)."""
+def devrilmis_levha_ekle(g, m, cx, cy, cz, rx, ry, kalinlik, egim_rad, yon_rad, seed):
+    """Keskin kenarlı kırık/devrilmiş kaya levhası (5 kenarlı eğik plaka)."""
     rng = random.Random(seed)
-    ust, alt = [], []
-    for k in range(6):
-        ang = k * math.pi / 3.0 + rng.uniform(-0.20, 0.20)
-        r1 = rng.uniform(0.75, 1.10)
-        r2 = rng.uniform(0.35, 0.72)
-        alt.append((cx + math.cos(ang) * rx * r1, cy + math.sin(ang) * ry * r1, cz - 0.65))
-        ust.append((cx + math.cos(ang) * rx * r2, cy + math.sin(ang) * ry * r2, cz + rz * rng.uniform(0.35, 0.95)))
-    col = (rng.uniform(0.80, 1.02), rng.uniform(0.78, 0.98), rng.uniform(0.74, 0.94), 1.0)
-    for k in range(6):
-        k2 = (k + 1) % 6
+    c_y, s_y = math.cos(yon_rad), math.sin(yon_rad)
+    c_e, s_e = math.cos(egim_rad), math.sin(egim_rad)
+
+    def xform(lx, ly, lz):
+        # Önce X ekseninde eğim (devrilme), sonra Z ekseninde yön
+        ey = ly * c_e - lz * s_e
+        ez = ly * s_e + lz * c_e
+        wx = cx + lx * c_y - ey * s_y
+        wy = cy + lx * s_y + ey * c_y
+        wz = cz + ez
+        return (wx, wy, wz)
+
+    alt, ust = [], []
+    for k in range(5):
+        ang = k * (2.0 * math.pi / 5.0) + rng.uniform(-0.22, 0.22)
+        rr = rng.uniform(0.65, 1.05)
+        lx, ly = math.cos(ang) * rx * rr, math.sin(ang) * ry * rr
+        alt.append(xform(lx, ly, -kalinlik * 0.6))
+        ust.append(xform(lx * 0.92, ly * 0.92, kalinlik * 0.4))
+
+    ton = rng.uniform(0.72, 0.96)
+    col = (ton, ton * 0.97, ton * 0.92, 1.0)
+    for k in range(5):
+        k2 = (k + 1) % 5
         g.dortgen(m, alt[k], alt[k2], ust[k2], ust[k], 1.5, col=col)
     g.dortgen(m, ust[0], ust[1], ust[2], ust[3], 1.5, col=col)
-    g.dortgen(m, ust[0], ust[3], ust[4], ust[5], 1.5, col=col)
+    g.dortgen(m, ust[0], ust[3], ust[4], ust[4], 1.5, col=col)
+
+
+def ot_kumesi_ekle(g, cx, cy, cz, yaricap, seed):
+    """Kaya dibinde düzensiz yıldız/küme ot öbeği (4-5 çapraz tutam)."""
+    rng = random.Random(seed)
+    n_tutam = 4
+    for k in range(n_tutam):
+        ang = k * (math.pi / n_tutam) + rng.uniform(-0.3, 0.3)
+        r = yaricap * rng.uniform(0.65, 1.15)
+        h = rng.uniform(0.18, 0.34)
+        dx, dy = math.cos(ang) * r, math.sin(ang) * r
+        col = (rng.uniform(0.78, 0.95), rng.uniform(0.82, 0.96), rng.uniform(0.66, 0.80), 1.0)
+        g.dortgen(
+            'zemin_ot',
+            (cx - dx, cy - dy, cz - 0.04),
+            (cx + dx, cy + dy, cz - 0.04),
+            (cx + dx * 0.75, cy + dy * 0.75, cz + h),
+            (cx - dx * 0.75, cy - dy * 0.75, cz + h),
+            1.0, col=col,
+        )
 
 
 def cevre_kaya_kur(kok):
@@ -134,42 +185,46 @@ def cevre_kaya_kur(kok):
     g = Orgu()
     baglam = Orgu()
 
-    # ─── 1. Ana Kayalık Tepe Ağı (1,0 m ızgara, katmanlı + kırıklı) ───
-    x0, x1, adim = 10.5, 50.5, 1.0
-    y0, y1 = -19.0, 6.5
+    # ─── 1. Yüksek Çözünürlüklü Kayalık Tepe (0,30 m ızgara ≈ 15–18 bin üçgen) ───
+    x0, x1, adim = 10.8, 49.8, 0.30
+    y0, y1 = -18.8, 6.2
     nx = int(round((x1 - x0) / adim))
     ny = int(round((y1 - y0) / adim))
 
     nokta = [[None] * (nx + 1) for _ in range(ny + 1)]
-    d_grid = [[0.0] * (nx + 1) for _ in range(ny + 1)]
-    renk = [[(0.95, 0.92, 0.88, 1.0)] * (nx + 1) for _ in range(ny + 1)]
+    renk = [[(0.88, 0.86, 0.82, 1.0)] * (nx + 1) for _ in range(ny + 1)]
 
     for j in range(ny + 1):
         y = y0 + j * adim
         for i in range(nx + 1):
             x = x0 + i * adim
             d_ic = poligon_mesafe(x, y, KAYA_POLIGON)
-            d_grid[j][i] = d_ic
-            z = kaya_yuksekligi(yh, x, y, d_ic)
+            z, yarik = kaya_yuksekligi_ve_yarik(yh, x, y, d_ic)
             nokta[j][i] = (x, y, z)
-            ton = 0.82 + 0.24 * _gurultu2(x * 0.35 + 7.0, y * 0.35)
-            if d_ic < 1.2:
-                ton *= 0.84
-            renk[j][i] = (min(1.0, ton), min(1.0, ton * 0.96), min(1.0, ton * 0.91), 1.0)
+            # 027 renk uyumu: gri-bej + koyu yarıklar + yer yer sarımsı-kahve lekeler
+            baz = 0.82 + 0.18 * _gurultu2(x * 0.45 + 7.0, y * 0.45)
+            sari = max(0.0, _gurultu2(x * 0.18 - 2.0, y * 0.18 + 4.0) - 0.55) * 1.4
+            yarik_koyu = 1.0 - 0.58 * yarik
+            if d_ic < 1.0:
+                yarik_koyu *= 0.85
+            r = min(1.0, baz * (1.0 + 0.14 * sari) * yarik_koyu)
+            gr = min(1.0, baz * (0.98 + 0.06 * sari) * yarik_koyu)
+            b = min(1.0, baz * (0.94 - 0.10 * sari) * yarik_koyu)
+            renk[j][i] = (r, gr, b, 1.0)
 
     aktif = [[False] * nx for _ in range(ny)]
     for j in range(ny):
         for i in range(nx):
             mx = x0 + (i + 0.5) * adim
             my = y0 + (j + 0.5) * adim
-            if poligon_mesafe(mx, my, KAYA_POLIGON) > -0.4:
+            if poligon_mesafe(mx, my, KAYA_POLIGON) > -0.25:
                 aktif[j][i] = True
                 p00, p10 = nokta[j][i], nokta[j][i + 1]
                 p11, p01 = nokta[j + 1][i + 1], nokta[j + 1][i]
                 g.dortgen('kaya_ana', p00, p10, p11, p01, 2.5, col=renk[j][i])
 
-    # Dış sınır etekleri (araziye -1,4 m derinliğe iner)
-    etek_der = 1.40
+    # Dış sınır etekleri (-1,5 m)
+    etek_der = 1.50
     for j in range(ny):
         for i in range(nx):
             if not aktif[j][i]:
@@ -185,46 +240,49 @@ def cevre_kaya_kur(kok):
                 kenarlar.append((nokta[j][i + 1], nokta[j + 1][i + 1]))
             for a, b in kenarlar:
                 g.dortgen('kaya_ana', (a[0], a[1], a[2] - etek_der),
-                          (b[0], b[1], b[2] - etek_der), b, a, 2.5, col=(0.72, 0.68, 0.64, 1.0))
+                          (b[0], b[1], b[2] - etek_der), b, a, 2.5, col=(0.62, 0.60, 0.57, 1.0))
 
-    # ─── 2. Kırık Kaya Blokları & Kırıntı Taşlar + Zemin Otu ───
-    rng = random.Random(702)
-    blok_say = 0
-    for _ in range(90):
+    # ─── 2. Devrilmiş Kaya Levhaları & Düzensiz Ot Kümeleri ───
+    rng = random.Random(712)
+    levha_say = 0
+    for _ in range(140):
         bx = rng.uniform(12.5, 48.0)
-        by = rng.uniform(-17.5, 5.0)
+        by = rng.uniform(-17.5, 4.8)
         d_ic = poligon_mesafe(bx, by, KAYA_POLIGON)
-        if -0.2 <= d_ic <= 5.5:
-            bz = kaya_yuksekligi(yh, bx, by, d_ic)
-            sc = rng.uniform(0.55, 1.35)
-            kaya_blok_ekle(g, 'kaya_ana', bx, by, bz, sc * 1.1, sc * 0.85, sc * 0.65, 900 + blok_say)
-            blok_say += 1
-            if blok_say >= 22:
+        if 0.2 <= d_ic <= 5.5:
+            bz, _ = kaya_yuksekligi_ve_yarik(yh, bx, by, d_ic)
+            sc = rng.uniform(0.75, 1.55)
+            devrilmis_levha_ekle(
+                g, 'kaya_ana', bx, by, bz + 0.12,
+                sc * 1.15, sc * 0.80, rng.uniform(0.32, 0.65),
+                rng.uniform(0.25, 0.78), rng.uniform(0.0, 2.0 * math.pi),
+                950 + levha_say,
+            )
+            levha_say += 1
+            if levha_say >= 28:
                 break
 
-    # Zemin otu yamaları (079 ön yüz ve üst düzlükler)
-    ot_konumlar = [
-        (16.5, -2.5, 2.4, 1.8), (20.0, 1.2, 2.8, 1.6), (24.5, -1.5, 2.5, 2.0),
-        (18.5, -8.5, 2.2, 1.5), (27.5, 2.5, 2.6, 1.8), (34.0, -12.0, 2.4, 1.7),
-        (39.0, -2.0, 2.2, 1.6), (43.5, -8.5, 2.0, 1.5),
-    ]
-    for ox, oy, ow, oh in ot_konumlar:
-        c00 = (ox - ow * 0.5, oy - oh * 0.5)
-        c10 = (ox + ow * 0.5, oy - oh * 0.5)
-        c11 = (ox + ow * 0.5, oy + oh * 0.5)
-        c01 = (ox - ow * 0.5, oy + oh * 0.5)
-        pts = [(px, py, kaya_yuksekligi(yh, px, py, poligon_mesafe(px, py, KAYA_POLIGON)) + 0.05)
-               for px, py in (c00, c10, c11, c01)]
-        g.dortgen('zemin_ot', pts[0], pts[1], pts[2], pts[3], 1.8, col=(0.86, 0.88, 0.78, 1.0))
+    # Kaya dibinde düzensiz ot kümeleri (dörtgen yamalar yerine)
+    ot_say = 0
+    for _ in range(160):
+        ox = rng.uniform(12.0, 48.0)
+        oy = rng.uniform(-17.5, 5.0)
+        d_ic = poligon_mesafe(ox, oy, KAYA_POLIGON)
+        if 0.15 <= d_ic <= 2.4:
+            oz, _ = kaya_yuksekligi_ve_yarik(yh, ox, oy, d_ic)
+            ot_kumesi_ekle(g, ox, oy, oz, rng.uniform(0.45, 0.85), 1200 + ot_say)
+            ot_say += 1
+            if ot_say >= 24:
+                break
 
     # ─── 3. Çarpışma Kutuları (carp_*, 6 adet ≤ 8) ───
     carp = [
-        ('carp_kaya_bati', (11.35, -10.5, -0.5), (19.5, 3.0, 4.2)),
-        ('carp_kaya_orta_g', (19.5, -17.5, -0.5), (32.0, -5.0, 6.2)),
-        ('carp_kaya_orta_k', (19.5, -5.0, -2.5), (32.0, 5.2, 5.8)),
-        ('carp_kaya_dogu_g', (32.0, -16.8, -0.5), (44.0, -4.0, 5.8)),
-        ('carp_kaya_dogu_k', (32.0, -4.0, -2.5), (44.0, 5.5, 4.5)),
-        ('carp_kaya_uc', (44.0, -11.0, -1.5), (49.2, 2.5, 4.2)),
+        ('carp_kaya_bati', (11.35, -10.5, -0.5), (19.5, 3.0, 4.4)),
+        ('carp_kaya_orta_g', (19.5, -17.5, -0.5), (32.0, -5.0, 6.4)),
+        ('carp_kaya_orta_k', (19.5, -5.0, -2.5), (32.0, 5.2, 6.0)),
+        ('carp_kaya_dogu_g', (32.0, -16.8, -0.5), (44.0, -4.0, 6.0)),
+        ('carp_kaya_dogu_k', (32.0, -4.0, -2.5), (44.0, 5.5, 4.7)),
+        ('carp_kaya_uc', (44.0, -11.0, -1.5), (49.2, 2.5, 4.4)),
     ]
 
     # ─── 4. Render Bağlamı: Gerçek Oyun Arazisi (GLB'ye GİRMEZ) ───
@@ -271,8 +329,9 @@ def blender_calistir():
 
     malzemeler = kapi_malzemeleri_kur(bpy, DOKU_KOK)
     malzemeler['tas_cephe'] = cephe_tas_malzeme(bpy, DOKU_KOK)
-    malzemeler['kaya_ana'] = doku_malzeme(bpy, 'kaya_ana', 'rock_06', '#9b9389', 0.95, DOKU_KOK)
-    malzemeler['zemin_ot'] = duz_malzeme(bpy, 'zemin_ot', '#6f754d', 0.96)
+    # 027 gri-bej ton (pembe değil): rock_06 nötr gri-bej
+    malzemeler['kaya_ana'] = doku_malzeme(bpy, 'kaya_ana', 'rock_06', '#7c756c', 0.95, DOKU_KOK)
+    malzemeler['zemin_ot'] = duz_malzeme(bpy, 'zemin_ot', '#5c6440', 0.96)
     malzemeler['parke_tasi'] = doku_malzeme(bpy, 'parke_tasi', 'cobblestone_floor_09', '#9c9892', 0.90, DOKU_KOK)
     malzemeler['asfalt_yol'] = doku_malzeme(bpy, 'asfalt_yol', 'asphalt_02', '#525458', 0.92, DOKU_KOK)
     malzemeler['beton_bordur'] = duz_malzeme(bpy, 'beton_bordur', '#aba69e', 0.88)
@@ -285,7 +344,6 @@ def blender_calistir():
     kaya_obj, _ = orgu_nesne(bpy, 'saray_cevre_kaya', orgu, malzemeler)
     orgu_nesne(bpy, 'arazi_baglam', baglam, malzemeler)
 
-    # Render bağlamı: kapı, cepheler ve meydan (GLB'ye GİRMEZ)
     kapi_orgu, _, _ = cumle_kapisi_kur()
     orgu_nesne(bpy, 'cumle_kapisi_baglam', kapi_orgu, malzemeler)
     dogu_orgu, _, _ = dogu_cephe_kur()
@@ -332,8 +390,8 @@ def blender_calistir():
         bpy.ops.render.render(write_still=True)
         yaz('Render alındı:', yol)
 
-    # 027: GD tepeden (kayalık tepe sağ önde)
-    cek('027_kaya.png', (34.0, -76.0, 22.0), (-10.0, -10.0, 2.5), lens=30.0)
+    # 027: Fotoğrafla eşleşen GD yüksek kadraj (Harem sol, kapı orta-sağ, kayalık sağ ön)
+    cek('027_kaya.png', (56.0, -96.0, 26.5), (-38.0, -10.0, 3.5), lens=36.0)
     # 079: Kayalık sırtın doğusundan kapı önü panorama
     cek('079_kaya.png', (42.0, -8.0, 12.5), (-2.0, -6.0, 4.0), lens=24.0)
     # 016: Kuzeydoğudan bakış (doğu cephe + kayalık tepe + trafo direği)
