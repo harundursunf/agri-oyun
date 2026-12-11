@@ -166,20 +166,6 @@
           },
           "not": "Saray birebir modelinin 3. adımı: güney cephe (Gemini, blender/saray_guney_cephe.py). Çerçeve kapıyla aynı.",
           "durum": "taslak"
-        },
-        {
-          "id": "saray-cevre-meydan",
-          "yerlesim": "giris",
-          "model": "model/saray-cevre-meydan.glb",
-          "yonDerece": 205.854,
-          "taban": {
-            "en": 200,
-            "boy": 200,
-            "kaynak": "OSM (otopark, yollar) ve belgeler/saray/cevre-yukseklik.json"
-          },
-          "not": "Saray çevresi 1. adım: kapı önü meydan, otopark, yollar, direkler (Gemini, blender/saray_cevre_meydan.py). Yükseklik haritası oyunun arazisinden (araclar/saray-cevre/yukseklik.ts).",
-          "durum": "taslak",
-          "zemin": true
         }
       ],
       "testKameralari": {
@@ -219,7 +205,24 @@
         "tarif": "saray yolunda ana girişten yol boyunca 600 m geriden ana girişe (tetik merkezi); yol tetikte bitmiyorsa oradan tetik merkezine düz. Oyuncu başlangıcından bağımsız: başlangıç sarayın önüne alındı, ölçüm yürüyüşü 600 m kaldı",
         "yolBoyuM": 600,
         "adimM": 25
-      }
+      },
+      "bekleyenYapilar": [
+        {
+          "id": "saray-cevre-meydan",
+          "yerlesim": "giris",
+          "model": "model/saray-cevre-meydan.glb",
+          "yonDerece": 205.854,
+          "taban": {
+            "en": 200,
+            "boy": 200,
+            "kaynak": "OSM (otopark, yollar) ve belgeler/saray/cevre-yukseklik.json"
+          },
+          "not": "Saray çevresi 1. adım: kapı önü meydan, otopark, yollar, direkler (Gemini, blender/saray_cevre_meydan.py). Yükseklik haritası oyunun arazisinden (araclar/saray-cevre/yukseklik.ts).",
+          "durum": "taslak",
+          "zemin": true,
+          "neden": "2026-12-11: ayrı ağ olarak arazinin üstünde titreşiyor ve yer yer havada/gömülü duruyordu (kullanıcı videosu). Meydan ve yollar arazinin parçası (düzeltme + yüzey örtüsü) olarak yeniden yapılacak; direk, bordür, baba ayrı kalır."
+        }
+      ]
     }
   ]
 }

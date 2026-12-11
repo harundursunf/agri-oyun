@@ -206,23 +206,6 @@
       },
       "olcuKaynagi": "belgeler/saray/SARAY.md §4.1, §4.10, §4.11 (doğu cephe güney ucundan harem GB köşesine 114,12 m)",
       "durum": "taslak"
-    },
-    {
-      "id": "saray-cevre-meydan",
-      "model": "model/saray-cevre-meydan.glb",
-      "konum": {
-        "e": 425196.744,
-        "n": 4374861.281,
-        "h": 1936.4
-      },
-      "yon": 3.59283,
-      "taban": {
-        "en": 200,
-        "boy": 200
-      },
-      "olcuKaynagi": "OSM (otopark, yollar) ve belgeler/saray/cevre-yukseklik.json",
-      "durum": "taslak",
-      "zemin": true
     }
   ],
   "testKameralari": {
