@@ -657,9 +657,9 @@ def cumle_kapisi_kur():
 # ───────────── CC0 Dokular & Yordamsal Bezeme + AO Haritası ─────────────
 
 POLYHAVEN_DOKULAR = {
-    'tas_krem': ('sandstone_blocks_08', '#d5b3a3', 0.91),
-    'tas_bazalt': ('rock_wall_16', '#6e6f73', 0.88),
-    'zemin_dis': ('cobblestone_floor_09', '#9a9188', 0.92),
+    'tas_krem': ('sandstone_blocks_08', '#ba866b', 0.91),
+    'tas_bazalt': ('rock_wall_16', '#5e5f63', 0.88),
+    'zemin_dis': ('cobblestone_floor_09', '#8c837a', 0.92),
     'ahsap_lamine': ('wood_table_001', '#5a3b2c', 0.72),
 }
 
@@ -833,16 +833,16 @@ def blender_calistir():
         tex_d = nt.nodes.new('ShaderNodeTexImage')
         tex_d.image = bpy.data.images.load(diff_yol)
 
-        # Doku rengini nötrleştirip mikro-parlaklık detayı olarak kullan, asıl somon-pembe rengi koru
+        # Doku rengini nötrleştirip yalnızca mikro-parlaklık çarpanı (MULTIPLY) yap, somon rengini koru
         bw = nt.nodes.new('ShaderNodeRGBToBW')
         nt.links.new(tex_d.outputs['Color'], bw.inputs['Color'])
 
         mix_det = nt.nodes.new('ShaderNodeMix')
         mix_det.data_type = 'RGBA'
-        mix_det.blend_type = 'MIX'
-        mix_det.inputs['Factor'].default_value = 0.25 if ad == 'tas_krem' or ad.startswith('bezeme_') else 0.65
+        mix_det.blend_type = 'MULTIPLY'
+        mix_det.inputs['Factor'].default_value = 0.28 if (ad == 'tas_krem' or ad.startswith('bezeme_')) else 0.70
         mix_det.inputs[6].default_value = _hex_linear(hex_renk)
-        nt.links.new(bw.outputs['Val'] if ad == 'tas_krem' or ad.startswith('bezeme_') else tex_d.outputs['Color'], mix_det.inputs[7])
+        nt.links.new(bw.outputs['Val'] if (ad == 'tas_krem' or ad.startswith('bezeme_')) else tex_d.outputs['Color'], mix_det.inputs[7])
 
         # Köşe rengi (bloklar arası doğal taş ton farkı -> ShaderNodeAttribute COLOR_0 uyumlu)
         vcol = nt.nodes.new('ShaderNodeAttribute')
@@ -905,11 +905,11 @@ def blender_calistir():
             tip=tip,
         )
         malzemeler[f'bezeme_{b_ad}'] = doku_malzeme(
-            f'bezeme_{b_ad}', 'sandstone_blocks_08', '#c09c88', 0.90,
+            f'bezeme_{b_ad}', 'sandstone_blocks_08', '#b07e64', 0.90,
             ekstra_nor=n_yol, ekstra_ao=ao_yol,
         )
 
-    malzemeler['tas_golge'] = duz_malzeme('tas_golge', '#8c6958', 0.96)
+    malzemeler['tas_golge'] = duz_malzeme('tas_golge', '#785442', 0.96)
     malzemeler['metal_koyu'] = duz_malzeme('metal_koyu', '#2b2f36', 0.45, metalik=0.7)
     malzemeler['beyaz_panjur'] = duz_malzeme('beyaz_panjur', '#e8e8e6', 0.55)
     malzemeler['olcek_insan'] = duz_malzeme('olcek_insan', '#2c6aa0', 0.70)
