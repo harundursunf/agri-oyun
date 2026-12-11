@@ -20,7 +20,12 @@ export interface BolgeKaydi {
   baslangic: { yolBoyuM: number; yon: 'saraya-dogru'; kaynak: string };
   gorusYaricapi: { deger: number };
   tetikler: { id: string; tur: 'yer'; yer: string; kaynak: string; enlem: number; boylam: number; yaricap: number; istem: string }[];
-  yapilar: { id: string; osm: string; model: string; durum: YapiYerlesimi['durum']; taban: { kaynak: string } }[];
+  yapilar: {
+    id: string; osm?: string; model: string; durum: YapiYerlesimi['durum'];
+    taban: { kaynak: string; en?: number; boy?: number };
+    /** "giris": konum tetiğin OSM giriş düğümü, yön yonDerece (ızgara azimutu, derece). Yoksa saray platformu. */
+    yerlesim?: 'giris'; yonDerece?: number;
+  }[];
   testKameralari: Record<string, KameraKaydi>;
   /** yolBoyuM: ölçüm yolunun ana girişten geriye uzunluğu; verilmezse başlangıçtan başlar */
   olcumYolu: { adimM: number; yolBoyuM?: number };
@@ -134,6 +139,21 @@ export function bolgeKur(g: BolgeGirdisi): { bolge: BolgeTanimi; rapor: BolgeRap
       durum: y0.durum,
     },
   ];
+  // Ek yapılar (örn. birebir saray modelinin parçaları): "giris" yerleşimi ana giriş düğümüne oturur
+  for (const ek of k.yapilar.slice(1)) {
+    if (ek.yerlesim !== 'giris' || ek.yonDerece === undefined || ek.taban.en === undefined || ek.taban.boy === undefined) {
+      throw new Error(`${ek.id}: ek yapı için yerlesim "giris", yonDerece ve taban.en/boy gerekli`);
+    }
+    yapilar.push({
+      id: ek.id,
+      model: ek.model,
+      konum: nokta(giris.konum.e, giris.konum.n, g.zemin(giris.konum.e, giris.konum.n)),
+      yon: Math.round(((ek.yonDerece * Math.PI) / 180) * 1e6) / 1e6,
+      taban: { en: ek.taban.en, boy: ek.taban.boy },
+      olcuKaynagi: ek.taban.kaynak,
+      durum: ek.durum,
+    });
+  }
 
   // Başlangıç: saray yolu üzerinde, yolun saray ucundan (giriş bağlantısı varsa ana girişten) geriye `yolBoyuM` yürünen nokta
   const yol = g.sarayYolu;

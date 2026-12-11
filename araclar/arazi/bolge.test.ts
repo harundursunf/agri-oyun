@@ -85,7 +85,7 @@ test('dogubayazit.json: tetik OSM node 14122206741 konumunda (≤ 1 m), 12 m, ye
 
 test('dogubayazit.json: saray yapısı 115 × 50, girişe bakar, platform yüksekliğinde', () => {
   const b = JSON.parse(fs.readFileSync(DOSYA, 'utf8')) as BolgeTanimi;
-  assert.equal(b.yapilar.length, 1);
+  assert.ok(b.yapilar.length >= 1); // [0] saray (v0 kütlesi); sonrakiler birebir modelin parçaları (giriş yerleşimli)
   const y = b.yapilar[0];
   assert.equal(y.id, 'ishak-pasa-sarayi');
   assert.equal(y.model, 'model/saray.glb');

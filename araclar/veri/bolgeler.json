@@ -116,6 +116,19 @@
           },
           "model": "model/saray.glb",
           "durum": "taslak"
+        },
+        {
+          "id": "saray-cumle-kapisi",
+          "yerlesim": "giris",
+          "model": "model/saray-kapi.glb",
+          "yonDerece": 205.854,
+          "taban": {
+            "en": 10.6,
+            "boy": 5.2,
+            "kaynak": "belgeler/saray/SARAY.md §4.2 (genişlik 10,6 dogrulandi; derinlik 5,2 celiskili)"
+          },
+          "not": "Saray birebir modelinin 1. adımı: yalnız cümle kapısı (kullanıcı kararı 2026-12-11, adım adım). Konum tetiğin OSM düğümü (kapı dış yüz ortası, SARAY.md §2.1), yön SARAY.md §2.3 (glTF +Z’nin baktığı ızgara yönü 205,854°). v0 kütle modelinin üstüne oturur; bütün saray yeniden modellenince bu kayıt kalkar.",
+          "durum": "taslak"
         }
       ],
       "testKameralari": {
