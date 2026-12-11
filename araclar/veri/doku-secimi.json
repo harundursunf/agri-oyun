@@ -1,0 +1,81 @@
+{
+  "surum": 1,
+  "aciklama": "Detay doku takımı seçimi (MIMARI.md §5.5 adım 4). Elle yazılır; sahibi P3. Katman sırası arazi malzemesindeki dizi indisidir: 0–3 örtü kanallarından (R, G, B, A), 4 eğimden, 5 kar kuralından gelir. Arazi malzemesinde son renk = detay × makro / detayOrtalaması (MIMARI.md §6.5): renk tonunu S2 uydu rengi verir, detay dokusu yalnız yakın plandaki dokuyu, kabartıyı (nor) ve pürüzlülüğü (arm) taşır. Bu yüzden seçimde dokunun rengi değil, yüzeyin yapısı (ot öbekleri, taşlık, sürülmüş toprak, çatlak asfalt) belirleyicidir. Hepsi Poly Haven, CC0. Görsel karşılaştırma: ciktilar/yuzey/doku-adaylari.png ve doku-takimi.png.",
+  "gozlem": {
+    "ortu": "WorldCover 2021, Doğubayazıt–saray 6 × 6 km penceresi (merkez 39,5344 K / 44,1042 D): otlak %66,6, çıplak/seyrek %17,8 (G kanalı toplamı), yapılaşmış ≈ %9, tarla ≈ %6 (araclar/_arastirma/worldcover-oku.mjs; MIMARI.md §10.3).",
+    "iklim": "Yaz kurak: MGM verisiyle ağustos yağışı 12,7 mm (MIMARI.md §5.5 tablosundaki araştırma notu; istasyon orada yazmıyor); bölge 'yüksek plato stepleri görünümündeki bozkırlar' (SERKA, MIMARI.md §5.5). Mevsim kullanıcı kararıyla yaz öğlesi, kuru bozkır.",
+    "kaya": "Sarayın oturduğu kayalık açık renkli kireçtaşı (Yıldırım 2011, doi:10.2495/STR110071). Ağrı Dağı ve Tendürek yamaçları volkanik; o yamaçlar oyun alanından uzakta ve detay dokusu ≈ 150 m'de söndüğü için (MIMARI.md §6.5) uzaktaki koyu volkanik renk S2 makro renginden gelir. Volkanik yakın plan dokusu (dark_rock) ikinci dilimde bir 'kaya bölgesi' çokgeniyle gelir (MIMARI.md §5.5).",
+    "yol": "Saray yolu OSM'de çoğunlukla surface=asphalt; saraya yakın parça surface=sett (araclar/yuzey/anlik/osm-saray-yolu.json)."
+  },
+  "katmanlar": [
+    {
+      "indis": 0,
+      "ad": "otlak",
+      "ortu": "R (otlak 30, çalılık 20, otsu sulak alan 90, ağaç 10)",
+      "varlik": "withered_grass",
+      "gerekce": "Pencerenin üçte ikisi otlak ve yaz kurak: yeşil değil, güneşte sararmış seyrek kuru ot öbekleri ve arasından görünen toprak. Poly Haven kategorisi 'Dry & Sparse Grass'; açıklaması 'sun-bleached blades in muted brown and tan'.",
+      "dayanak": ["WorldCover: otlak %66,6", "MGM: ağustos yağışı 12,7 mm", "SERKA: yüksek plato stepleri"],
+      "alternatifler": [
+        { "varlik": "sparse_grass", "neden": "yeşil; ilkbahar görünümü, yaz öğlesine uymuyor" },
+        { "varlik": "grass_ground", "neden": "kuru ot ve toprak; aday olarak önizlemede karşılaştırıldı" }
+      ]
+    },
+    {
+      "indis": 1,
+      "ad": "ciplak",
+      "ortu": "G (çıplak/seyrek 60, yosun/liken 100, kar ve buz 70, su 80)",
+      "varlik": "dry_ground_rocks",
+      "gerekce": "Çıplak ve seyrek bitkili yüzey: kurumuş, çatlamış toprak üstünde dağınık taşlar (tags: dry, parched, cracked, stony). 4 × 4 m ölçüsü uzak tekrar izini azaltır. Kar ve su bu kanalda ama kar ayrı kuralla, su bölgede %0,01.",
+      "dayanak": ["WorldCover: çıplak/seyrek %17,8"],
+      "alternatifler": [
+        { "varlik": "rocks_ground_05", "neden": "daha taşlık; dağ eteği için aday" },
+        { "varlik": "gravelly_sand", "neden": "kurak (Namaqualand) ama kumlu; bölgedeki toprağa göre fazla açık ve ince" }
+      ]
+    },
+    {
+      "indis": 2,
+      "ad": "tarla",
+      "ortu": "B (tarla 40)",
+      "varlik": "farm_soil",
+      "gerekce": "Sürülmüş, tozlu, topaklı tarla toprağı. Yaz öğlesinde hasat edilmiş ya da nadas tarlası.",
+      "dayanak": ["WorldCover: tarla ≈ %6"],
+      "alternatifler": [
+        { "varlik": "dry_mud_field_001", "neden": "kuru çamur yolu/tarla; daha düz" },
+        { "varlik": "farm_furrows", "neden": "belirgin karık izi; yön verildiği için dünya XZ'sinden örneklemede yanlış yöne bakabilir" }
+      ]
+    },
+    {
+      "indis": 3,
+      "ad": "yapi",
+      "ortu": "A (yapılaşmış 50 + saray yolu boyası)",
+      "varlik": "asphalt_02",
+      "gerekce": "Saray yolu OSM'de asfalt; kasabada yapılaşmış alanın zemini de çoğunlukla asfalt ve beton. Çatlak, yıpranmış gri asfalt (3 × 3 m).",
+      "dayanak": ["OSM ref 04-28 surface=asphalt", "WorldCover: yapılaşmış ≈ %9"],
+      "alternatifler": [
+        { "varlik": "worn_asphalt", "neden": "üstünde yaprak ve çiçek döküntüsü var; bozkır yoluna uymuyor" }
+      ]
+    },
+    {
+      "indis": 4,
+      "ad": "kaya",
+      "ortu": "eğimden (örtü kanalı değil)",
+      "varlik": "rock_boulder_dry",
+      "gerekce": "Dik yamaçlarda açık renkli, aşınmış, çatlaklı kaya. Sarayın kayalığı kireçtaşı; volkanik yamaçların koyu rengi makro renkten gelir.",
+      "dayanak": ["Yıldırım 2011: kireçtaşı kayalık"],
+      "alternatifler": [
+        { "varlik": "dark_rock", "neden": "volkanik; ikinci dilimde kaya bölgesi çokgeniyle (MIMARI.md §5.5)" }
+      ]
+    },
+    {
+      "indis": 5,
+      "ad": "kar",
+      "ortu": "kar kuralından (ortu/liste.json uretim.parametre.kar)",
+      "varlik": "snow_02",
+      "gerekce": "Yaz öğlesinde kar yalnız dağın üst kesiminde; pürüzsüz, rüzgârla düzlenmiş kar alanı.",
+      "dayanak": ["WorldCover 70 maskesiyle kalibre edilen kar kuralı"],
+      "alternatifler": [
+        { "varlik": "snow_field_aerial", "neden": "80 m havadan çekim; yakın plan için kaba" }
+      ]
+    }
+  ]
+}

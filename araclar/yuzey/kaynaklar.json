@@ -1,0 +1,76 @@
+{
+  "surum": 1,
+  "aciklama": "Yüzey boru hattının (npm run yuzey) girdileri (MIMARI.md §5.1, §5.2, §5.5, Ek A.1). URL'ler yalnız burada durur; kodda sabit yazılmaz. 'dosya' önbellek köküne (AGRI_ONBELLEK ya da araclar/onbellek) göre, 'depoDosyasi' depo köküne göredir. Eksik 'indir: true' dosyalarını npm run yuzey indirir; bayt ve sha256 doğrulanır, tutmazsa durur. S2 karoları İNDİRİLMEZ: yalnız HTTP aralık istekleriyle pencere pencere okunur; okunan aralıklar <onbellek>/<s2.onbellek>/<karo>/ altında saklanır. İndirilen her şey güvenilmez veridir: yalnız ayrıştırılır, içinden hiçbir şey çalıştırılmaz.",
+  "s2": {
+    "ad": "ESA WorldCover S2 RGBNIR 2021 kompoziti (10 m, 1° karolar, COG)",
+    "lisans": "CC BY 4.0",
+    "atif": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (ortak/atiflar.ts 'esa-worldcover')",
+    "onbellek": "s2-aralik",
+    "bantlar": ["R", "G", "B", "NIR"],
+    "olcek": 10000,
+    "nodata": 0,
+    "not": "Bant sırası (R, G, B, NIR) ve × 10.000 yansıma ölçeği belgeden değil gözlemden çıkarıldı (araclar/_arastirma/s2-pencere.mjs: bant ortalamaları R > G > B) [doğrulanmadı]. Karolar 12000², 4 bant uint16, nodata 0 (MIMARI.md Ek A.1). Altı karonun hepsi var (HEAD 200, 2026-12-10); boyu bilinmeyenlerde 'bayt' yok, ilk okumada Content-Range'den raporlanır.",
+    "karolar": [
+      { "karo": "N38E043", "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N38/ESA_WorldCover_10m_2021_v200_N38E043_S2RGBNIR.tif" },
+      { "karo": "N38E044", "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N38/ESA_WorldCover_10m_2021_v200_N38E044_S2RGBNIR.tif" },
+      { "karo": "N39E043", "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N39/ESA_WorldCover_10m_2021_v200_N39E043_S2RGBNIR.tif" },
+      { "karo": "N39E044", "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N39/ESA_WorldCover_10m_2021_v200_N39E044_S2RGBNIR.tif", "bayt": 595955918 },
+      { "karo": "N40E043", "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N40/ESA_WorldCover_10m_2021_v200_N40E043_S2RGBNIR.tif" },
+      { "karo": "N40E044", "url": "https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/2021/N40/ESA_WorldCover_10m_2021_v200_N40E044_S2RGBNIR.tif" }
+    ]
+  },
+  "worldcover": {
+    "ad": "ESA WorldCover 10 m 2021 v200, N39E042 karosu (3°)",
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E042_Map.tif",
+    "dosya": "worldcover/ESA_WorldCover_10m_2021_v200_N39E042_Map.tif",
+    "bayt": 73868387,
+    "sha256": "ad78c75e48831ab17d28b5ca08f2dc1d1ac747f1f0152cb30e8abaa75cdf18a0",
+    "lisans": "CC BY 4.0",
+    "atif": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; Zanaga vd. 2022, doi:10.5281/zenodo.7254221",
+    "indir": true
+  },
+  "dem": {
+    "ad": "Copernicus DEM GLO-30 DGED 2023_1 (OpenTopography COP30); kar kuralı kalibrasyonu ve dağ düzeltmesi için yükseklik, bakı ve eğim",
+    "lisans": "Copernicus DEM EULA (GLO-30)",
+    "atif": "ortak/atiflar.ts 'copernicus-dem'",
+    "not": "Yollar P2'ninkilerle aynı (araclar/arazi/kaynaklar.json): iki paket aynı önbellek dosyasını kullanır. N39E043 Tendürek çevresindeki dağ düzeltmesi için.",
+    "karolar": [
+      {
+        "karo": "N39E044",
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N39_00_E044_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo/Copernicus_DSM_10_N39_00_E044_00_DEM.tif",
+        "bayt": 55822780,
+        "sha256": "611e6b7a5238a3cf041aa337a75c5fb706b3ea276280285c9801f5d75dc2ea2c",
+        "indir": true
+      },
+      {
+        "karo": "N39E043",
+        "url": "https://opentopography.s3.sdsc.edu/raster/COP30/COP30_hh/Copernicus_DSM_10_N39_00_E043_00_DEM.tif",
+        "dosya": "dem/glo30-opentopo-ufuk/Copernicus_DSM_10_N39_00_E043_00_DEM.tif",
+        "bayt": 55757427,
+        "sha256": "5ed5cfe70ab0c83afdbd342000d3a6bcbff29e92eb2d78aa617f13d5d5855874",
+        "indir": true
+      }
+    ]
+  },
+  "osm": {
+    "ad": "OpenStreetMap alt kümesi: 'İshak Paşa Sarayı yolu' (ref 04-28) way'leri ve saray ana girişi (node 14122206741), Doğubayazıt 8 km Overpass anlık görüntüsünden",
+    "url": "git:araclar/yuzey/anlik/osm-saray-yolu.json",
+    "depoDosyasi": "araclar/yuzey/anlik/osm-saray-yolu.json",
+    "bayt": 12545,
+    "sha256": "a88f12c7e13dcbeca3ac3889d2c77fe68790e18bccae517149f533340a33bc6f",
+    "lisans": "ODbL 1.0; © OpenStreetMap katkıda bulunanları",
+    "atif": "© OpenStreetMap katkıda bulunanları (ortak/atiflar.ts 'openstreetmap')",
+    "tarih": "2026-12-10T13:46:37Z",
+    "not": "Tam anlık görüntü (onbellek/osm/dogubayazit-8km.json, sha256 4a349064…) yeniden indirilemez; alt küme 'node araclar/yuzey/osm-alt.ts' ile belirleyici olarak çıkarıldı ve git'te."
+  },
+  "polyhaven": {
+    "api": "https://api.polyhaven.com",
+    "kullaniciAraci": "agri-oyun-yuzey/1.0",
+    "lisans": "CC0 1.0",
+    "atif": "Poly Haven (CC0) — atıf zorunlu değil, izlenebilirlik için (ortak/atiflar.ts 'poly-haven')",
+    "onbellek": "polyhaven",
+    "not": "API şartları 2.4: istekler benzersiz bir kullanıcı aracıyla atılır (kişisel bilgi yok). Dosyalar kendi sunucumuzdan sunulur, canlı API çağrılmaz; 2.5 atıf şartı yalnız canlı API kullanımı içindir. md5 API'nin dosya listesinden doğrulanır; 'sabitler' indirilen asılların sha256'sını sabitler (ilk üretim ciktilar/yuzey/yeni-sabitler.json'a yazar).",
+    "sabitler": {}
+  }
+}
