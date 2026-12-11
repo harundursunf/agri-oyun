@@ -10,6 +10,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
+import { karoAyristir } from '../../ortak/karo-bicimi.ts';
 import sharp from 'sharp';
 import { IZGARA, type KaroAdresi, type KatmanListesi, type Uretim } from '../../ortak/sozlesme.ts';
 import { kenar, veriAraligi } from '../../ortak/izgara.ts';
@@ -191,7 +193,50 @@ async function ortuAdimi(k: Kaynaklar, wc: DosyaGirdisi, kar: { veri: KarVerisi;
     }),
   };
   jsonYaz(path.join(KATMAN_KLASORU.ortu, 'liste.json'), liste);
+  await ortuOnizlemesi(yol);
   return { karoSayisi: tumKarolar.length, istatistik };
+}
+
+/** Örtü karolarından UTM dikdörtgeninin yalancı renkli görünümü (en yakın örnek) */
+async function ortuMozaigi(z: number, eMin: number, nMin: number, eMax: number, nMax: number, w: number): Promise<{ rgb: Uint8Array; w: number; h: number }> {
+  const ar = veriAraligi(z);
+  const h = Math.round((w * (nMax - nMin)) / (eMax - eMin));
+  const adim = (eMax - eMin) / w;
+  const rgb = new Uint8Array(w * h * 3);
+  const onb = new Map<string, Uint8Array | null>();
+  // kanal renkleri: R otlak (saman sarısı), G çıplak (gri), B tarla (kahve), A yapı/yol (kırmızı)
+  const renk = [[205, 180, 90], [150, 150, 150], [120, 75, 40], [220, 30, 30]];
+  for (let r = 0; r < h; r++) {
+    const n = nMax - (r + 0.5) * adim;
+    for (let c = 0; c < w; c++) {
+      const e = eMin + (c + 0.5) * adim;
+      const I = Math.round((e - IZGARA.kokE) / ar), J = Math.round((n - IZGARA.kokN) / ar);
+      const x = Math.floor(I / 256), y = Math.floor(J / 256);
+      const a = `${x}/${y}`;
+      if (!onb.has(a)) {
+        const yol = path.join(KATMAN_KLASORU.ortu, String(z), String(x), `${y}.karo`);
+        onb.set(a, fs.existsSync(yol) ? karoAyristir(new Uint8Array(zlib.gunzipSync(fs.readFileSync(yol)))).veri as Uint8Array : null);
+      }
+      const v = onb.get(a);
+      if (!v) continue;
+      const o = ((I - x * 256 + 1) + (J - y * 256 + 1) * 259) * 4;
+      for (let k = 0; k < 3; k++) rgb[(c + r * w) * 3 + k] = Math.round((v[o] * renk[0][k] + v[o + 1] * renk[1][k] + v[o + 2] * renk[2][k] + v[o + 3] * renk[3][k]) / 255);
+    }
+  }
+  return { rgb, w, h };
+}
+
+async function ortuOnizlemesi(yol: YolGeometrisi): Promise<void> {
+  const c = utmye(ORTU_PENCERESI.enlem, ORTU_PENCERESI.boylam);
+  const a = await ortuMozaigi(5, c.e - 3000, c.n - 3000, c.e + 3000, c.n + 3000, 400);
+  const b = await ortuMozaigi(6, c.e - 3000, c.n - 3000, c.e + 3000, c.n + 3000, 400);
+  const p = 150;
+  const d = await ortuMozaigi(8, yol.eMin - p, yol.nMin - p, yol.eMax + p, yol.nMax + p, 800);
+  await panoYaz(path.join(YUZEY_CIKTI, 'ortu-onizleme.png'), [
+    { ...a, baslik: 'z=5 (30 m), saray mozaiğiyle aynı pencere' },
+    { ...b, baslik: 'z=6 (15 m), aynı pencere' },
+  ], 2, 'Örtü ağırlıkları: R otlak sarı, G çıplak gri, B tarla kahve, A yapı/yol kırmızı');
+  await panoYaz(path.join(YUZEY_CIKTI, 'ortu-yol-z8.png'), [{ ...d, baslik: 'z=8 (3,75 m) saray yolu boyası (kırmızı); karo olmayan yer siyah' }], 1, 'Örtü z=8: İshak Paşa Sarayı yolu, 8 m [tahmin]');
 }
 
 // ---------------------------------------------------------------------------
@@ -289,7 +334,8 @@ async function renkAdimi(k: Kaynaklar, wc: DosyaGirdisi, dem: DosyaGirdisi[], ta
       seviyeler: seviyeler.map((s) => ({ z: s.z, kapsam: s.kapsam, s2Katsayi: s.katsayi, altOrnek: s.altOrnek, pikselM: yuvarla(renkPikselBoyu(s.z), 4), karo: s.karolar.length })),
       ornekleme: 'piksel başına altOrnek × altOrnek bilineer S2 örneğinin ortalaması; nodata (0) değen alt örnek atlanır; geçersiz piksel en yakın geçerli pikselden',
       dagDuzeltmesi: { ...dag, ayar: DAG_VARSAYILAN, tanim: 'araclar/yuzey/dag.ts başındaki yorum' },
-      s2: { ...s2Sayac, yapi: s2Bilgi, acilamayan: s2.acilamayan, karolar: s2.girdiler.map((g) => ({ karo: g.karo, dosyaBayt: g.kaynak.fileSize, etag: g.kaynak.etag, kullanilanBayt: g.kaynak.kullanilanBayt() })) },
+      // çalıştırmaya bağlı sayaçlar (ağ/önbellek baytı) burada değil, ciktilar/yuzey/rapor.json'da: liste belirleyici kalsın
+      s2: { kullanilanBayt: s2Kullanilan, sinirBayt: S2_SINIRI_BAYT, kullanilanNot: 'bu üretimin okuduğu aralıkların toplamı = soğuk önbellekle ağdan inecek bayt', yapi: s2Bilgi, acilamayan: s2.acilamayan, karolar: s2.girdiler.map((g) => ({ karo: g.karo, dosyaBayt: g.kaynak.fileSize, etag: g.kaynak.etag, kullanilanBayt: g.kaynak.kullanilanBayt() })) },
       istatistik,
     }),
   };

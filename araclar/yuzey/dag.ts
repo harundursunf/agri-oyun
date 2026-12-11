@@ -12,8 +12,11 @@
 //                 (Plan yalnız 60 diyordu; 30 ve 100 sınıflı doymuş pikseller düzeltilmeyince dağda beyaz benekler
 //                 kalıyordu: ilk üretimde h ≥ 2.500 m'de 3.393 doymuş otlak pikseli.)
 //   aynı yamaç  : pikselden DEM'in en dik iniş çizgisi boyunca (30 m adımlarla, en çok 6 km) aşağı inilir; yol üstünde
-//                 rastlanan ilk 5 doymamış 60 pikselinin bileşen bileşen medyanı pikselin rengi olur. Böylece renk
-//                 yamacın kendi alt bandından gelir ve iniş çizgileri boyunca (dere yatakları gibi) değişir.
+//                 rastlanan ilk 5 "temiz" 60 pikselinin (min(R,G,B) < temizEsigi = alçaktaki çıplak zeminin 90.
+//                 yüzdeliği) bileşen bileşen medyanı pikselin rengi olur. Böylece renk yamacın kendi kardan arınmış alt
+//                 bandından gelir ve iniş çizgileri boyunca (dere yatakları gibi) değişir. Temiz eşiği olmadan doyma
+//                 sınırının hemen altındaki kar karışımlı açık pikseller alınıyor, güney yüzünde açık renkli dil
+//                 biçimli izler kalıyordu (ilk deneme, ciktilar/yuzey/renk-dag-z4.png).
 //   yedek       : yol bulunamazsa (çözümleme kutusu dışı, çukur, düzlük) bakı dilimi tablosu: 8 dilim (merkezler 0, 45,
 //                 … 315°); hAlt(dilim) = dilimdeki düzeltilecek piksellerin yüksekliklerinin 5. yüzdeliği; alt bant
 //                 [hAlt − bantM, hAlt); iki komşu dilim medyanının bakıya göre doğrusal karışımı (eğim < 3° ise genel).
@@ -35,6 +38,8 @@ export interface DagDilimi {
 export interface DagTablosu {
   doymaEsigi: number;
   maviEsigi: number;
+  /** iniş yolunda örnek alınacak pikselin min(R,G,B) üst sınırı (kardan arınmış) */
+  temizEsigi: number;
   hReferansM: number;
   medyanSinifi: number;
   haricSiniflar: number[];
@@ -63,6 +68,7 @@ export const DAG_VARSAYILAN = {
   haricSiniflar: [70, 80, 50],
   yuzdelik: 99.9,
   maviYuzdelik: 99,
+  temizYuzdelik: 90,
   aralikM: 30,
   s2Katsayi: 2,
   yolAdimM: 30,
@@ -134,7 +140,7 @@ export function inisYoluRengi(t: Readonly<DagTablosu>, z: Readonly<DagIzgarasi>,
     const i = Math.round(x), j = Math.round(y);
     if (i < 0 || j < 0 || i >= z.NI || j >= z.NJ) return null;
     const k = i + j * z.NI;
-    if (!z.gecerli[k] || z.sinif[k] !== t.medyanSinifi || doymusMu(t, z.R[k], z.G[k], z.B[k])) continue;
+    if (!z.gecerli[k] || z.sinif[k] !== t.medyanSinifi || Math.min(z.R[k], z.G[k], z.B[k]) >= t.temizEsigi) continue;
     r.push(z.R[k]); g.push(z.G[k]); b.push(z.B[k]);
     if (r.length >= t.yol.ornek) return [medyan(r), medyan(g), medyan(b)];
   }
@@ -248,7 +254,12 @@ export async function dagTablosuCikar(
   for (let o = 0; o < N; o++) if (gecerli[o] && sinif[o] === ayar.medyanSinifi && h[o] < ayar.hReferansM) alcak.push(minRgb(o));
   alcak.sort((a, b) => a - b);
   if (alcak.length < 1000) throw new Error(`dağ düzeltmesi: alçakta yalnız ${alcak.length} çıplak piksel`);
-  const esikler = { doymaEsigi: Math.round(yuzdelikSirali(alcak, ayar.yuzdelik)), maviEsigi: Math.round(yuzdelikSirali(alcak, ayar.maviYuzdelik)), haricSiniflar: ayar.haricSiniflar };
+  const esikler = {
+    doymaEsigi: Math.round(yuzdelikSirali(alcak, ayar.yuzdelik)),
+    maviEsigi: Math.round(yuzdelikSirali(alcak, ayar.maviYuzdelik)),
+    temizEsigi: Math.round(yuzdelikSirali(alcak, ayar.temizYuzdelik)),
+    haricSiniflar: ayar.haricSiniflar,
+  };
   const doymus = (o: number) => doymusMu(esikler, R[o], G[o], B[o]);
 
   const dilimOf = (b: number) => Math.floor(((b + 180 / DILIM) % 360) / (360 / DILIM));
