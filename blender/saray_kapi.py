@@ -34,7 +34,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from saray_ortak import (
     Orgu, POLYHAVEN_DOKULAR, bloklu_duvar_on, carp_nesne_ekle,
-    doku_malzeme, duz_malzeme, glb_disa_aktar, orgu_nesne, png_yaz_rgb,
+    cephe_tas_malzeme, doku_malzeme, duz_malzeme, glb_disa_aktar, orgu_nesne, png_yaz_rgb,
 )
 
 
@@ -570,7 +570,10 @@ def bezeme_haritalari_uret(nor_yol, ao_yol, w=512, h=512, tip='rumi'):
 def kapi_malzemeleri_kur(bpy, doku_kok):
     malzemeler = {}
     for ad, (asset_id, hex_renk, pur) in POLYHAVEN_DOKULAR.items():
-        malzemeler[ad] = doku_malzeme(bpy, ad, asset_id, hex_renk, pur, doku_kok)
+        if ad == 'tas_krem':
+            malzemeler[ad] = cephe_tas_malzeme(bpy, doku_kok, ad='tas_krem')
+        else:
+            malzemeler[ad] = doku_malzeme(bpy, ad, asset_id, hex_renk, pur, doku_kok)
 
     for b_ad, tip in (('rumi', 'rumi'), ('pano', 'pano'), ('friz', 'friz'), ('palmet', 'palmet')):
         n_yol, ao_yol = bezeme_haritalari_uret(
@@ -578,9 +581,8 @@ def kapi_malzemeleri_kur(bpy, doku_kok):
             os.path.join(doku_kok, f'bez_{tip}_ao.png'),
             tip=tip,
         )
-        malzemeler[f'bezeme_{b_ad}'] = doku_malzeme(
-            bpy, f'bezeme_{b_ad}', 'red_sandstone_wall', '#d6a288', 0.92, doku_kok,
-            ekstra_nor=n_yol, ekstra_ao=ao_yol,
+        malzemeler[f'bezeme_{b_ad}'] = cephe_tas_malzeme(
+            bpy, doku_kok, ad=f'bezeme_{b_ad}', ekstra_nor=n_yol, ekstra_ao=ao_yol,
         )
 
     malzemeler['tas_golge'] = duz_malzeme(bpy, 'tas_golge', '#6e4e3e', 0.96)

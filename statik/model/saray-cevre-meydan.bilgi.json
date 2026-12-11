@@ -1,0 +1,66 @@
+{
+  "ucgen": 6114,
+  "glb_bayt": 4489320,
+  "carp": [
+    "carp_direk_1",
+    "carp_direk_2",
+    "carp_direk_3",
+    "carp_direk_4",
+    "carp_direk_5",
+    "carp_direk_6",
+    "carp_direk_7",
+    "carp_direk_8",
+    "carp_direk_trafo",
+    "carp_bilgi_tabelasi"
+  ],
+  "gorseller": [
+    "027_cevre.png",
+    "037_cevre.png",
+    "079_cevre.png"
+  ],
+  "sikistirma": {
+    "arac": "gltf-transform 4.5.1 optimize",
+    "ayar": {
+      "meshopt": true,
+      "doku_en_cok": 1024,
+      "normal_en_cok": 512,
+      "sadelestirme": false
+    },
+    "on_islem": {
+      "doku_temizle": {},
+      "deriye_isle": {},
+      "doku_rengi": []
+    },
+    "dosyalar": {
+      "webp": {
+        "dosya": "saray-cevre-meydan.glb",
+        "bayt": 759768,
+        "doku_bayt": 649354,
+        "ucgen": 5994,
+        "cizim": 6,
+        "gpu_doku_mb": 13.98,
+        "dogrulayici": {
+          "hata": 0,
+          "uyari": 2
+        }
+      }
+    }
+  },
+  "ad": "İshak Paşa Sarayı çevresi 1: kapı önü meydan, otopark, yollar, direkler",
+  "uretim": {
+    "betik": "blender/saray_cevre_meydan.py",
+    "dal": "gemini/saray-cevre",
+    "commit": "cd22b5a",
+    "kosu": 48840487215
+  },
+  "lisans": [
+    {
+      "id": "model",
+      "metin": "Saray çevresi meydan modeli: proje içi üretim (blender/saray_cevre_meydan.py); yollar ve otopark © OpenStreetMap katkıda bulunanları (ODbL)"
+    },
+    {
+      "id": "polyhaven",
+      "metin": "Poly Haven dokuları (CC0)"
+    }
+  ]
+}
