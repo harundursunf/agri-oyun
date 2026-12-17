@@ -11,13 +11,30 @@
     "malzeme_tipi": "GAMEENGINE",
     "alt_bolum": 0,
     "fps": 30,
-    "klipler": { "bekle": "Idle_Loop", "yuru": "Walk_Loop", "kos": "Jog_Fwd_Loop", "hizli_kos": "Sprint_Loop" },
+    "klipler": {
+      "bekle": "Idle_Loop",
+      "yuru": "Walk_Loop",
+      "kos": "Jog_Fwd_Loop",
+      "hizli_kos": "Sprint_Loop"
+    },
     "tpoz_klibi": "A_TPose",
     "alfa": {
       "not": "MASK parçalar (saç, kaş, kirpik) Blender'da Math ROUND ile 0,5 eşiğiyle çıkar; eşikler sikistir.ts'te buradaki değerlere çekilir. Kaş artık deriye işlenir ve GLB'den çıkarılır (deriye_isle); kirpik dokusunun RGB'si tek renge (kirpik_rengi) çevrilir, alfa korunur. Diğer parçalar OPAQUE ve tek yüzlü.",
-      "maske": ["sac", "kaslar", "kirpikler"],
-      "esik": { "sac": 0.5, "kaslar": 0.15, "kirpikler": 0.4 },
-      "kirpik_rengi": [0.1, 0.08, 0.07]
+      "maske": [
+        "sac",
+        "kaslar",
+        "kirpikler"
+      ],
+      "esik": {
+        "sac": 0.5,
+        "kaslar": 0.15,
+        "kirpikler": 0.4
+      },
+      "kirpik_rengi": [
+        0.1,
+        0.08,
+        0.07
+      ]
     },
     "puruzluluk": {
       "not": "Principled BSDF pürüzlülüğü (görsel seçim); metalik hep 0.",
@@ -49,28 +66,60 @@
       "dokular": {
         "female_casualsuit01_diffuse": [
           {
-            "hedef": [0.6934, 0.1367, 0.8838, 0.3262],
-            "kaynak": [0.1953, 0.1367],
+            "hedef": [
+              0.6934,
+              0.1367,
+              0.8838,
+              0.3262
+            ],
+            "kaynak": [
+              0.1953,
+              0.1367
+            ],
             "yumusak": 0.1,
             "not": "önde göğüs logosu; kaynak arka paneldeki düz kumaş"
           }
         ],
         "male_casualsuit06_diffuse": [
           {
-            "hedef": [0.1914, 0.1094, 0.2979, 0.166],
-            "kaynak": [0.1914, 0.1855],
+            "hedef": [
+              0.1914,
+              0.1094,
+              0.2979,
+              0.166
+            ],
+            "kaynak": [
+              0.1914,
+              0.1855
+            ],
             "yumusak": 0.15,
             "not": "önde küçük göğüs logosu"
           },
           {
-            "hedef": [0.4355, 0.1113, 0.6318, 0.2129],
-            "kaynak": [0.4355, 0.2188],
+            "hedef": [
+              0.4355,
+              0.1113,
+              0.6318,
+              0.2129
+            ],
+            "kaynak": [
+              0.4355,
+              0.2188
+            ],
             "yumusak": 0.15,
             "not": "arkada büyük logo"
           },
           {
-            "hedef": [0.7305, 0.1484, 0.7539, 0.1797],
-            "kaynak": [0.7305, 0.1875],
+            "hedef": [
+              0.7305,
+              0.1484,
+              0.7539,
+              0.1797
+            ],
+            "kaynak": [
+              0.7305,
+              0.1875
+            ],
             "yumusak": 0.25,
             "not": "kolda turuncu parça"
           }
@@ -80,8 +129,19 @@
     "deriye_isle": {
       "not": "sikistir.ts (araclar/model/deri.ts deriyeIsleBelge): parçanın gövdeye en_cok_uzaklik_m içindeki üçgenleri gövdenin UV'sine izdüşürülüp dokusu deri dokusuna yumuşak alfa ile boyanır. Kaş: MASK kesimiyle keskin siyah bir çıkartma gibi duruyordu; deride boyanır, parça GLB'den çıkarılır (renk: karakterin kas_rengi). Saç: kafa derisine yakın katman deriye boyanır; MASK'lı saçın alın çizgisi altında deri yerine saç rengi kalır, tırtıklı kesim yumuşar. kazanc: ince kılların ortalama alfası soluk kalmasın. ince_haric_m: bu kalınlıktan ince gövde parçalarına (kulak) saç işlenmez; short04 kulağın üstüne yaslandığı için kulak sırtında yine de hafif koyuluk kalıyor (2026-12-11 görüntüleri).",
       "parcalar": {
-        "kaslar": { "en_cok_uzaklik_m": 0.012, "agirlik": 0.9, "kazanc": 2, "parcayi_sil": true },
-        "sac": { "en_cok_uzaklik_m": 0.025, "ince_haric_m": 0.02, "agirlik": 0.9, "kazanc": 1.3, "koyulastir": 0.85 }
+        "kaslar": {
+          "en_cok_uzaklik_m": 0.012,
+          "agirlik": 0.9,
+          "kazanc": 2,
+          "parcayi_sil": true
+        },
+        "sac": {
+          "en_cok_uzaklik_m": 0.025,
+          "ince_haric_m": 0.02,
+          "agirlik": 0.9,
+          "kazanc": 1.3,
+          "koyulastir": 0.85
+        }
       }
     }
   },
@@ -99,16 +159,30 @@
         "height": 0.5,
         "cupsize": 0.5,
         "firmness": 0.5,
-        "race": { "caucasian": 0.8, "asian": 0.1, "african": 0.1 }
+        "race": {
+          "caucasian": 0.8,
+          "asian": 0.1,
+          "african": 0.1
+        }
       },
       "ten": "young_caucasian_female",
       "sac": "ponytail01",
       "kas": "eyebrow010",
-      "kas_rengi": [0.27, 0.19, 0.13],
+      "kas_rengi": [
+        0.27,
+        0.19,
+        0.13
+      ],
       "kirpik": "eyelashes02",
       "giysiler": [
-        { "varlik": "female_casualsuit01", "parca": "giysi" },
-        { "varlik": "shoes02", "parca": "ayakkabi" }
+        {
+          "varlik": "female_casualsuit01",
+          "parca": "giysi"
+        },
+        {
+          "varlik": "shoes02",
+          "parca": "ayakkabi"
+        }
       ],
       "not": "Tişört ve kot pantolon (female_casualsuit01; göğüsteki logo doku_temizle ile silinir), kahverengi deri gündelik ayakkabı (shoes02; önceki shoes05'te marka deseni vardı), at kuyruğu saç (ponytail01). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
     },
@@ -125,18 +199,149 @@
         "height": 0.5,
         "cupsize": 0.5,
         "firmness": 0.5,
-        "race": { "caucasian": 0.8, "asian": 0.1, "african": 0.1 }
+        "race": {
+          "caucasian": 0.8,
+          "asian": 0.1,
+          "african": 0.1
+        }
       },
       "ten": "young_caucasian_male",
       "sac": "short04",
       "kas": "eyebrow001",
-      "kas_rengi": [0.16, 0.13, 0.11],
+      "kas_rengi": [
+        0.16,
+        0.13,
+        0.11
+      ],
       "kirpik": "eyelashes01",
       "giysiler": [
-        { "varlik": "male_casualsuit06", "parca": "giysi" },
-        { "varlik": "shoes02", "parca": "ayakkabi" }
+        {
+          "varlik": "male_casualsuit06",
+          "parca": "giysi"
+        },
+        {
+          "varlik": "shoes02",
+          "parca": "ayakkabi"
+        }
       ],
       "not": "Beyaz tişört ve kot pantolon (male_casualsuit06; logolar doku_temizle ile silinir), kahverengi deri gündelik ayakkabı (shoes02), kısa siyah saç (short04; short02 ile üçgen bütçesi 16k'yı aşıyordu: 16.536). age 0.5 ≈ 25 yaş (MakeHuman ölçeği)."
+    },
+    "apo-ceket": {
+      "ad": "Apo (çay ocağı, ceketli)",
+      "proxy": "male1591",
+      "fenotip": {
+        "gender": 1.0,
+        "age": 0.8,
+        "muscle": 0.42,
+        "weight": 0.62,
+        "proportions": 0.5,
+        "height": 0.45,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "caucasian": 0.7,
+          "asian": 0.15,
+          "african": 0.15
+        }
+      },
+      "ten": "old_caucasian_male",
+      "sac": "short04",
+      "kas": "eyebrow001",
+      "kas_rengi": [
+        0.42,
+        0.4,
+        0.37
+      ],
+      "kirpik": "eyelashes01",
+      "giysiler": [
+        {
+          "varlik": "male_elegantsuit01",
+          "parca": "giysi"
+        },
+        {
+          "varlik": "shoes02",
+          "parca": "ayakkabi"
+        }
+      ],
+      "not": "Rota Ağrı (agridaoyun) çay ocağındaki Apo için: age 0.8 ≈ 64 yaş, yaşlı ten (old_caucasian_male), kır kaş. Takım elbise ceketi: kasketli yaşlı amca görünüşü. Kasket ve bıyık oyunda kodla eklenir (MakeHuman CC0 paketinde yok)."
+    },
+    "apo-is": {
+      "ad": "Apo (çay ocağı, iş giysili)",
+      "proxy": "male1591",
+      "fenotip": {
+        "gender": 1.0,
+        "age": 0.8,
+        "muscle": 0.42,
+        "weight": 0.62,
+        "proportions": 0.5,
+        "height": 0.45,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "caucasian": 0.7,
+          "asian": 0.15,
+          "african": 0.15
+        }
+      },
+      "ten": "old_caucasian_male",
+      "sac": "short04",
+      "kas": "eyebrow001",
+      "kas_rengi": [
+        0.42,
+        0.4,
+        0.37
+      ],
+      "kirpik": "eyelashes01",
+      "giysiler": [
+        {
+          "varlik": "male_worksuit01",
+          "parca": "giysi"
+        },
+        {
+          "varlik": "shoes02",
+          "parca": "ayakkabi"
+        }
+      ],
+      "not": "Rota Ağrı (agridaoyun) çay ocağındaki Apo için: age 0.8 ≈ 64 yaş, yaşlı ten (old_caucasian_male), kır kaş. İş giysisi. Kasket ve bıyık oyunda kodla eklenir (MakeHuman CC0 paketinde yok)."
+    },
+    "apo-gundelik": {
+      "ad": "Apo (çay ocağı, gündelik)",
+      "proxy": "male1591",
+      "fenotip": {
+        "gender": 1.0,
+        "age": 0.8,
+        "muscle": 0.42,
+        "weight": 0.62,
+        "proportions": 0.5,
+        "height": 0.45,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "caucasian": 0.7,
+          "asian": 0.15,
+          "african": 0.15
+        }
+      },
+      "ten": "old_caucasian_male",
+      "sac": "short04",
+      "kas": "eyebrow001",
+      "kas_rengi": [
+        0.42,
+        0.4,
+        0.37
+      ],
+      "kirpik": "eyelashes01",
+      "giysiler": [
+        {
+          "varlik": "male_casualsuit02",
+          "parca": "giysi"
+        },
+        {
+          "varlik": "shoes02",
+          "parca": "ayakkabi"
+        }
+      ],
+      "not": "Rota Ağrı (agridaoyun) çay ocağındaki Apo için: age 0.8 ≈ 64 yaş, yaşlı ten (old_caucasian_male), kır kaş. Gündelik giysi. Kasket ve bıyık oyunda kodla eklenir (MakeHuman CC0 paketinde yok)."
     }
   }
 }
